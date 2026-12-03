@@ -364,13 +364,16 @@ impl Db {
     ) -> Result<Vec<DeploymentRow>, sqlx::Error> {
         let (after_at, after_id) = f.after.clone().unzip();
         sqlx::query_as(
-            "select id, repo, version, image_ref, digest, sha, started_at, source, received_at from deployments
-             where id not in (select target from voids where kind = 'deployment')
-               and (?1 is null or repo = ?1)
-               and (?2 is null or started_at >= ?2)
-               and (?3 is null or started_at < ?3)
-               and (?4 is null or (started_at, id) > (?4, ?5))
-             order by started_at, id limit ?6",
+            "select d.id, d.repo, coalesce(d.version, iv.version) as version, d.image_ref, d.digest, d.sha,
+                    d.started_at, d.source, d.received_at
+             from deployments d
+             left join image_versions iv on iv.repo = d.repo and iv.digest = d.digest and d.version is null
+             where d.id not in (select target from voids where kind = 'deployment')
+               and (?1 is null or d.repo = ?1)
+               and (?2 is null or d.started_at >= ?2)
+               and (?3 is null or d.started_at < ?3)
+               and (?4 is null or (d.started_at, d.id) > (?4, ?5))
+             order by d.started_at, d.id limit ?6",
         )
         .bind(f.repo)
         .bind(&f.from)
@@ -385,9 +388,12 @@ impl Db {
     /// 1 つの repo のデプロイをみな（障害を結ぶため）。
     pub async fn deployments_of(&self, repo: &str) -> Result<Vec<DeploymentRow>, sqlx::Error> {
         sqlx::query_as(
-            "select id, repo, version, image_ref, digest, sha, started_at, source, received_at from deployments
-             where repo = ?1 and id not in (select target from voids where kind = 'deployment')
-             order by started_at, id",
+            "select d.id, d.repo, coalesce(d.version, iv.version) as version, d.image_ref, d.digest, d.sha,
+                    d.started_at, d.source, d.received_at
+             from deployments d
+             left join image_versions iv on iv.repo = d.repo and iv.digest = d.digest and d.version is null
+             where d.repo = ?1 and d.id not in (select target from voids where kind = 'deployment')
+             order by d.started_at, d.id",
         )
         .bind(repo)
         .fetch_all(&self.read)
@@ -582,6 +588,44 @@ impl Db {
         Ok((added, i64::try_from(releases.len()).unwrap_or(0) - added))
     }
 
+    /// image の digest の版を足す（repo と digest で 1 件）。足した数・同じ物がもうあった数・違う版がもうあった数を返す。
+    pub async fn put_image_versions(
+        &self,
+        repo: &str,
+        versions: &[(String, String)],
+    ) -> Result<(i64, i64, i64), WriteError> {
+        let mut tx = self.write.begin().await?;
+        let received = now();
+        let (mut added, mut known, mut conflicts) = (0, 0, 0);
+        for (digest, version) in versions {
+            let before: Option<(String,)> = sqlx::query_as(
+                "select version from image_versions where repo = ?1 and digest = ?2",
+            )
+            .bind(repo)
+            .bind(digest)
+            .fetch_optional(&mut *tx)
+            .await?;
+            match before {
+                Some((v,)) if &v == version => known += 1,
+                Some(_) => conflicts += 1,
+                None => {
+                    sqlx::query(
+                        "insert into image_versions(repo, digest, version, received_at) values (?1, ?2, ?3, ?4)",
+                    )
+                    .bind(repo)
+                    .bind(digest)
+                    .bind(version)
+                    .bind(&received)
+                    .execute(&mut *tx)
+                    .await?;
+                    added += 1;
+                }
+            }
+        }
+        tx.commit().await?;
+        Ok((added, known, conflicts))
+    }
+
     /// デプロイに入った commit を足す（デプロイと commit で 1 件）。デプロイが無ければ断る。
     pub async fn put_deployment_commits(
         &self,
@@ -728,7 +772,9 @@ impl Db {
     /// 1 つの repo の、記録のあるデプロイの版をみな（取り消した物も含む）。
     pub async fn recorded_versions_of(&self, repo: &str) -> Result<Vec<String>, sqlx::Error> {
         let rows: Vec<(String,)> = sqlx::query_as(
-            "select distinct version from deployments where repo = ?1 and version is not null",
+            "select distinct coalesce(d.version, iv.version) from deployments d
+             left join image_versions iv on iv.repo = d.repo and iv.digest = d.digest and d.version is null
+             where d.repo = ?1 and coalesce(d.version, iv.version) is not null",
         )
         .bind(repo)
         .fetch_all(&self.read)

@@ -159,6 +159,8 @@ mod put_deployment;
 
 mod put_deployment_commits;
 
+mod put_image_versions;
+
 mod put_releases;
 
 mod put_repo;

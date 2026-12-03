@@ -380,6 +380,44 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
+/// digest だけで起こしたデプロイの版を足す（CLI の sync が ghcr の packages から読んで送る。AI-55・review-24）。 デプロイの行は書き換えず、読む時（数・推し量り・候補・一覧）に、版の無いデプロイの版をこの記録から引く。 同じ digest にもう違う版があれば、前の物を残して conflicts に数える。
+pub struct PutImageVersions;
+
+impl ::aws_smithy_http_server::operation::OperationShape for PutImageVersions {
+    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
+        ::aws_smithy_http_server::shape_id::ShapeId::new(
+            "dev.fourkeys#PutImageVersions",
+            "dev.fourkeys",
+            "PutImageVersions",
+        );
+
+    type Input = crate::input::PutImageVersionsInput;
+    type Output = crate::output::PutImageVersionsOutput;
+    type Error = crate::error::PutImageVersionsError;
+}
+
+impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for PutImageVersions {
+    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        >,
+    >;
+    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+    >;
+
+    fn request_fmt() -> Self::RequestFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
+    }
+
+    fn response_fmt() -> Self::ResponseFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
+    }
+}
+
 /// デプロイに入った commit（前に動いたデプロイとの間。手元の git の履歴から）を足す。デプロイと commit で 1 件。
 pub struct PutDeploymentCommits;
 

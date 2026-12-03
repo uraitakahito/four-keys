@@ -9,6 +9,8 @@ pub use crate::types::_change::ChangeBuilder;
 
 pub use crate::types::_release::ReleaseBuilder;
 
+pub use crate::types::_image_version::ImageVersionBuilder;
+
 pub use crate::types::_sync_run::SyncRunBuilder;
 
 pub use crate::types::_repo_numbers::RepoNumbersBuilder;

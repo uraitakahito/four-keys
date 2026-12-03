@@ -79,6 +79,10 @@ pub fn app_with(db: Arc<Db>, timeout: Duration) -> Router {
             let db = db.clone();
             move |input| ingest::put_releases(db.clone(), input)
         })
+        .put_image_versions({
+            let db = db.clone();
+            move |input| ingest::put_image_versions(db.clone(), input)
+        })
         .put_deployment_commits({
             let db = db.clone();
             move |input| ingest::put_deployment_commits(db.clone(), input)

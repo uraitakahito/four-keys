@@ -1666,6 +1666,57 @@ impl crate::constrained::Constrained for ReleaseList {
 #[allow(missing_docs)] // documentation missing in model
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`ImageVersionList::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct ImageVersionList(pub(crate) ::std::vec::Vec<crate::model::ImageVersion>);
+impl ImageVersionList {
+    /// Consumes the value, returning the underlying [`::std::vec::Vec<crate::model::ImageVersion>`].
+    pub fn into_inner(self) -> ::std::vec::Vec<crate::model::ImageVersion> {
+        self.0
+    }
+
+    fn check_length(
+        length: usize,
+    ) -> ::std::result::Result<(), crate::model::image_version_list_internal::ConstraintViolation>
+    {
+        if (0..=500).contains(&length) {
+            Ok(())
+        } else {
+            Err(crate::model::image_version_list_internal::ConstraintViolation::Length(length))
+        }
+    }
+}
+impl ::std::convert::TryFrom<::std::vec::Vec<crate::model::ImageVersion>> for ImageVersionList {
+    type Error = crate::model::image_version_list_internal::ConstraintViolation;
+
+    /// Constructs a `ImageVersionList` from an [`::std::vec::Vec<crate::model::ImageVersion>`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(
+        value: ::std::vec::Vec<crate::model::ImageVersion>,
+    ) -> ::std::result::Result<Self, Self::Error> {
+        Self::check_length(value.len())?;
+
+        Ok(Self(value))
+    }
+}
+
+impl ::std::convert::From<ImageVersionList> for ::std::vec::Vec<crate::model::ImageVersion> {
+    fn from(value: ImageVersionList) -> Self {
+        value.into_inner()
+    }
+}
+impl crate::constrained::Constrained for ImageVersionList {
+    type Unconstrained =
+        crate::unconstrained::image_version_list_unconstrained::ImageVersionListUnconstrained;
+}
+
+#[allow(missing_docs)] // documentation missing in model
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`ShaList::try_from`] to construct values of this type.
 ///
 /// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
@@ -2034,6 +2085,38 @@ impl Release {
     /// Creates a new builder-style object to manufacture [`Release`](crate::model::Release).
     pub fn builder() -> crate::model::release::Builder {
         crate::model::release::Builder::default()
+    }
+}
+
+/// image の digest の版（ghcr の packages の記録の、版と読める tag）。repo と digest で 1 件。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ImageVersion {
+    /// image の digest（`sha256:` と 64 字の小文字の 16 進）。
+    pub digest: ::std::string::String,
+    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    pub version: ::std::string::String,
+}
+impl ImageVersion {
+    /// image の digest（`sha256:` と 64 字の小文字の 16 進）。
+    pub fn digest(&self) -> &str {
+        use std::ops::Deref;
+        self.digest.deref()
+    }
+    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    pub fn version(&self) -> &str {
+        use std::ops::Deref;
+        self.version.deref()
+    }
+}
+impl crate::constrained::Constrained for crate::model::ImageVersion {
+    type Unconstrained = crate::model::image_version_internal::Builder;
+}
+impl ImageVersion {
+    /// Creates a new builder-style object to manufacture [`ImageVersion`](crate::model::ImageVersion).
+    pub fn builder() -> crate::model::image_version::Builder {
+        crate::model::image_version::Builder::default()
     }
 }
 
@@ -3771,6 +3854,55 @@ pub(crate) mod release_list_internal {
         }
     }
 }
+pub(crate) mod image_version_list_internal {
+
+    #[allow(clippy::enum_variant_names)]
+    #[derive(Debug, PartialEq)]
+    pub(crate) enum ConstraintViolation {
+        /// Constraint violation error when the list doesn't have the required length
+        Length(usize),
+        /// Constraint violation error when an element doesn't satisfy its own constraints.
+        /// The first component of the tuple is the index in the collection where the
+        /// first constraint violation was found.
+        #[doc(hidden)]
+        Member(
+            usize,
+            crate::model::image_version_internal::ConstraintViolation,
+        ),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Length(length) => {
+                    format!("Value with length {} provided for 'dev.fourkeys#ImageVersionList' failed to satisfy constraint: Member must have length between 0 and 500, inclusive", length)
+                }
+                Self::Member(index, failing_member) => format!(
+                    "Value at index {index} failed to satisfy constraint. {}",
+                    failing_member
+                ),
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                        Self::Length(length) => crate::model::ValidationExceptionField {
+                                message: format!("Value with length {} at '{}' failed to satisfy constraint: Member must have length between 0 and 500, inclusive", length, &path),
+                                path,
+                            },
+    Self::Member(index, member_constraint_violation) =>
+                        member_constraint_violation.as_validation_exception_field(path + "/" + &index.to_string())
+                    }
+        }
+    }
+}
 pub(crate) mod sha_list_internal {
 
     #[allow(clippy::enum_variant_names)]
@@ -5243,6 +5375,200 @@ pub mod release {
                 published_at: self
                     .published_at
                     .ok_or(ConstraintViolation::MissingPublishedAt)?,
+            })
+        }
+    }
+}
+/// See [`ImageVersion`](crate::model::ImageVersion).
+pub(crate) mod image_version_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `digest` was not provided but it is required when building `ImageVersion`.
+        MissingDigest,
+        /// Constraint violation occurred building member `digest` when building `ImageVersion`.
+        #[doc(hidden)]
+        Digest(crate::model::digest_internal::ConstraintViolation),
+        /// `version` was not provided but it is required when building `ImageVersion`.
+        MissingVersion,
+        /// Constraint violation occurred building member `version` when building `ImageVersion`.
+        #[doc(hidden)]
+        Version(crate::model::version_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingDigest => write!(f, "`digest` was not provided but it is required when building `ImageVersion`"),
+                ConstraintViolation::Digest(_) => write!(f, "constraint violation occurred building member `digest` when building `ImageVersion`"),
+                ConstraintViolation::MissingVersion => write!(f, "`version` was not provided but it is required when building `ImageVersion`"),
+                ConstraintViolation::Version(_) => write!(f, "constraint violation occurred building member `version` when building `ImageVersion`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingDigest => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/digest' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/digest",
+                                            },
+            ConstraintViolation::Digest(inner) => inner.as_validation_exception_field(path + "/digest"),
+            ConstraintViolation::MissingVersion => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/version' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/version",
+                                            },
+            ConstraintViolation::Version(inner) => inner.as_validation_exception_field(path + "/version"),
+        }
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::model::ImageVersion>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::model::ImageVersion {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ImageVersion`](crate::model::ImageVersion).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) digest:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Digest>>,
+        pub(crate) version:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Version>>,
+    }
+    impl Builder {
+        /// image の digest（`sha256:` と 64 字の小文字の 16 進）。
+        pub(crate) fn set_digest(
+            mut self,
+            input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Digest>>,
+        ) -> Self {
+            self.digest = Some(input.into());
+            self
+        }
+        /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+        pub(crate) fn set_version(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::Version>,
+            >,
+        ) -> Self {
+            self.version = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`ImageVersion`](crate::model::ImageVersion).
+        ///
+        /// The builder fails to construct a [`ImageVersion`](crate::model::ImageVersion) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::model::ImageVersion, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::model::ImageVersion, ConstraintViolation> {
+            Ok(crate::model::ImageVersion {
+                digest: self
+                    .digest
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Digest))
+                    .transpose()?
+                    .map(|v: crate::model::Digest| v.into())
+                    .ok_or(ConstraintViolation::MissingDigest)?,
+                version: self
+                    .version
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Version))
+                    .transpose()?
+                    .map(|v: crate::model::Version| v.into())
+                    .ok_or(ConstraintViolation::MissingVersion)?,
+            })
+        }
+    }
+}
+/// See [`ImageVersion`](crate::model::ImageVersion).
+pub mod image_version {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `digest` was not provided but it is required when building `ImageVersion`.
+        MissingDigest,
+        /// `version` was not provided but it is required when building `ImageVersion`.
+        MissingVersion,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingDigest => write!(
+                    f,
+                    "`digest` was not provided but it is required when building `ImageVersion`"
+                ),
+                ConstraintViolation::MissingVersion => write!(
+                    f,
+                    "`version` was not provided but it is required when building `ImageVersion`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::ImageVersion {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ImageVersion`](crate::model::ImageVersion).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) digest: ::std::option::Option<::std::string::String>,
+        pub(crate) version: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// image の digest（`sha256:` と 64 字の小文字の 16 進）。
+        pub fn digest(mut self, input: ::std::string::String) -> Self {
+            self.digest = Some(input);
+            self
+        }
+        /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+        pub fn version(mut self, input: ::std::string::String) -> Self {
+            self.version = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`ImageVersion`](crate::model::ImageVersion).
+        ///
+        /// The builder fails to construct a [`ImageVersion`](crate::model::ImageVersion) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::ImageVersion, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::ImageVersion, ConstraintViolation> {
+            Ok(crate::model::ImageVersion {
+                digest: self.digest.ok_or(ConstraintViolation::MissingDigest)?,
+                version: self.version.ok_or(ConstraintViolation::MissingVersion)?,
             })
         }
     }

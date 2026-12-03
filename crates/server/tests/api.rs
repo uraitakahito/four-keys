@@ -1014,3 +1014,81 @@ async fn 取り消した版は推し量りで生き返らず_記し始めた後�
     let (status, value) = app.send(Method::POST, "/api/incidents", Some(body)).await;
     assert_eq!(status, StatusCode::CONFLICT, "{value}");
 }
+
+#[tokio::test]
+async fn digest_だけのデプロイは送られた版で数え_同じ版の_release_を推し量らない() {
+    let app = App::new().await;
+    app.add_repo(
+        "uraitakahito/authzdesk",
+        json!({"deployFrom": "container", "image": "ghcr.io/uraitakahito/authzdesk"}),
+    )
+    .await;
+    // 記し始める前（repo を足した今より前）に出た release。
+    app.send(
+        Method::POST,
+        "/api/repos/uraitakahito/authzdesk/releases",
+        Some(json!({"releases": [
+            {"tag": "v0.1.0", "sha": SHA1, "publishedAt": "2026-11-01T00:00:00Z"}
+        ]})),
+    )
+    .await;
+    app.deploy(
+        "r-d",
+        json!({"imageRef": format!("ghcr.io/uraitakahito/authzdesk@{DIGEST}"), "startedAt": "2026-11-02T00:00:00Z", "source": "roster"}),
+    )
+    .await;
+    let metrics = "/api/metrics?from=2026-10-26T00%3A00%3A00Z&to=2026-11-09T00%3A00%3A00Z";
+    let (_, before) = app.send(Method::GET, metrics, None).await;
+    assert_eq!(
+        before["repos"][0]["total"]["deployments"], 2,
+        "版を送る前は、digest の記録と release の推し量りが重なる: {before}"
+    );
+
+    let (status, put) = app
+        .send(
+            Method::POST,
+            "/api/repos/uraitakahito/authzdesk/image-versions",
+            Some(json!({"versions": [{"digest": DIGEST, "version": "v0.1.0"}]})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{put}");
+    assert_eq!(put, json!({"added": 1, "known": 0, "conflicts": 0}));
+    let (_, again) = app
+        .send(
+            Method::POST,
+            "/api/repos/uraitakahito/authzdesk/image-versions",
+            Some(json!({"versions": [{"digest": DIGEST, "version": "v0.1.0"}, {"digest": DIGEST, "version": "v0.2.0"}]})),
+        )
+        .await;
+    assert_eq!(
+        again,
+        json!({"added": 0, "known": 1, "conflicts": 1}),
+        "同じ物は 1 件・違う版は前の物を残す"
+    );
+
+    let (_, after) = app.send(Method::GET, metrics, None).await;
+    assert_eq!(
+        after["repos"][0]["total"]["deployments"], 1,
+        "送った版で見ると、v0.1.0 は記録があるので推し量らない: {after}"
+    );
+    let (_, list) = app
+        .send(
+            Method::GET,
+            "/api/deployments?repo=uraitakahito/authzdesk",
+            None,
+        )
+        .await;
+    assert_eq!(
+        list["deployments"][0]["version"], "v0.1.0",
+        "一覧も送った版で見せる: {list}"
+    );
+
+    let (status, _) = app
+        .send(
+            Method::POST,
+            "/api/repos/uraitakahito/nothing/image-versions",
+            Some(json!({"versions": []})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}

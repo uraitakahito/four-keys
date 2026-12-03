@@ -160,6 +160,7 @@ struct Tally {
     linked: usize,
     unlinked: usize,
     no_sha: usize,
+    packages_unread: usize,
 }
 
 impl Tally {
@@ -175,6 +176,10 @@ impl Tally {
             (self.conflicts, "前と中身の違うデプロイ（409）を飛ばした"),
             (self.unlinked, "commit を結べなかったデプロイ"),
             (self.no_sha, "sha の読めないデプロイ"),
+            (
+                self.packages_unread,
+                "ghcr の packages を読めなかった（gh auth refresh -s read:packages）",
+            ),
         ] {
             if n > 0 {
                 let _ = write!(s, "・{what} {n}");
@@ -629,7 +634,44 @@ async fn deployment_commits(
             None => break,
         }
     }
-    let digest_tags = digest_tags(tools, &deployments).await;
+    let (digest_tags, unread) = digest_tags(tools, &deployments).await;
+    tally.packages_unread += unread;
+    // 読んだ版を server に残す（数・推し量り・候補が、digest だけのデプロイをその版で見る）。
+    let mut found: Vec<(String, String)> = deployments
+        .iter()
+        .filter(|d| d.version().is_none())
+        .filter_map(|d| {
+            let digest = d.digest()?;
+            Some((digest.to_owned(), digest_tags.get(digest)?.clone()))
+        })
+        .collect();
+    found.sort();
+    found.dedup();
+    if !found.is_empty() {
+        let (owner, name) = repo
+            .split_once('/')
+            .ok_or("repo の名が owner/name でない")?;
+        let versions = found
+            .iter()
+            .map(|(digest, version)| {
+                four_keys_client::types::ImageVersion::builder()
+                    .digest(digest)
+                    .version(version)
+                    .build()
+                    .map_err(|e| e.to_string())
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        for batch in versions.chunks(BATCH) {
+            client
+                .put_image_versions()
+                .owner(owner)
+                .name(name)
+                .set_versions(Some(batch.to_vec()))
+                .send()
+                .await
+                .map_err(|e| sdk("image の版を送る", e).0)?;
+        }
+    }
     let mut prev: Option<String> = None;
     for d in &deployments {
         // digest だけで起こしたデプロイは、ghcr の packages の記録の tag を版とする。
@@ -688,7 +730,11 @@ async fn deployment_commits(
 
 /// 版も sha も無い、digest で起こしたデプロイの digest を、ghcr の packages の記録の版の tag に読み替える表。
 /// gh の token に `read:packages` が要る。読めない package（scope が無い・package が無い）は飛ばし、そのデプロイは版の無いまま。
-async fn digest_tags(tools: &dyn Tools, deployments: &[Deployment]) -> HashMap<String, String> {
+/// 返すのは表と、読めなかった package の数。
+async fn digest_tags(
+    tools: &dyn Tools,
+    deployments: &[Deployment],
+) -> (HashMap<String, String>, usize) {
     let mut packages: Vec<(String, String)> = deployments
         .iter()
         .filter(|d| d.version().is_none() && d.sha().is_none())
@@ -702,7 +748,9 @@ async fn digest_tags(tools: &dyn Tools, deployments: &[Deployment]) -> HashMap<S
     packages.sort();
     packages.dedup();
     let mut tags = HashMap::new();
+    let mut unread = 0;
     for (owner, package) in packages {
+        let mut read = false;
         let package = package.replace('/', "%2F");
         // 人の package と組織の package で道が違う。先に人を引き、無ければ組織を引く。
         for scope in ["users", "orgs"] {
@@ -725,10 +773,14 @@ async fn digest_tags(tools: &dyn Tools, deployments: &[Deployment]) -> HashMap<S
                     tags.insert(digest.to_owned(), tag.to_owned());
                 }
             }
+            read = true;
             break;
         }
+        if !read {
+            unread += 1;
+        }
     }
-    tags
+    (tags, unread)
 }
 
 #[allow(clippy::too_many_arguments)]

@@ -405,6 +405,15 @@ async fn digest_だけのデプロイは_packages_の_tag_を版として_commit
         ),
         "{out}"
     );
+    // 読んだ版は server に残り、一覧（と数・推し量り・候補）がその版で見る。
+    let listed = c
+        .list_deployments()
+        .repo("uraitakahito/authzdesk")
+        .send()
+        .await
+        .unwrap();
+    let versions: Vec<Option<&str>> = listed.deployments().iter().map(|d| d.version()).collect();
+    assert_eq!(versions, [Some("v1.0.0"), Some("v1.0.1"), None]);
     let calls = fake.calls.lock().unwrap().clone();
     assert_eq!(
         calls

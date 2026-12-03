@@ -254,6 +254,39 @@ impl PutReleasesOutput {
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
+pub struct PutImageVersionsOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub added: i32,
+    #[allow(missing_docs)] // documentation missing in model
+    pub known: i32,
+    /// 同じ digest に、もう違う版があった数。
+    pub conflicts: i32,
+}
+impl PutImageVersionsOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn added(&self) -> i32 {
+        self.added
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn known(&self) -> i32 {
+        self.known
+    }
+    /// 同じ digest に、もう違う版があった数。
+    pub fn conflicts(&self) -> i32 {
+        self.conflicts
+    }
+}
+impl PutImageVersionsOutput {
+    /// Creates a new builder-style object to manufacture [`PutImageVersionsOutput`](crate::output::PutImageVersionsOutput).
+    pub fn builder() -> crate::output::put_image_versions_output::Builder {
+        crate::output::put_image_versions_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
 pub struct PutDeploymentCommitsOutput {
     #[allow(missing_docs)] // documentation missing in model
     pub added: i32,
@@ -1014,6 +1047,80 @@ pub mod put_releases_output {
             Ok(crate::output::PutReleasesOutput {
                 added: self.added.ok_or(ConstraintViolation::MissingAdded)?,
                 known: self.known.ok_or(ConstraintViolation::MissingKnown)?,
+            })
+        }
+    }
+}
+/// See [`PutImageVersionsOutput`](crate::output::PutImageVersionsOutput).
+pub mod put_image_versions_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `added` was not provided but it is required when building `PutImageVersionsOutput`.
+        MissingAdded,
+        /// `known` was not provided but it is required when building `PutImageVersionsOutput`.
+        MissingKnown,
+        /// `conflicts` was not provided but it is required when building `PutImageVersionsOutput`.
+        MissingConflicts,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingAdded => write!(f, "`added` was not provided but it is required when building `PutImageVersionsOutput`"),
+                ConstraintViolation::MissingKnown => write!(f, "`known` was not provided but it is required when building `PutImageVersionsOutput`"),
+                ConstraintViolation::MissingConflicts => write!(f, "`conflicts` was not provided but it is required when building `PutImageVersionsOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::PutImageVersionsOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutImageVersionsOutput`](crate::output::PutImageVersionsOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) added: ::std::option::Option<i32>,
+        pub(crate) known: ::std::option::Option<i32>,
+        pub(crate) conflicts: ::std::option::Option<i32>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn added(mut self, input: i32) -> Self {
+            self.added = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn known(mut self, input: i32) -> Self {
+            self.known = Some(input);
+            self
+        }
+        /// 同じ digest に、もう違う版があった数。
+        pub fn conflicts(mut self, input: i32) -> Self {
+            self.conflicts = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`PutImageVersionsOutput`](crate::output::PutImageVersionsOutput).
+        ///
+        /// The builder fails to construct a [`PutImageVersionsOutput`](crate::output::PutImageVersionsOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::PutImageVersionsOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::PutImageVersionsOutput, ConstraintViolation> {
+            Ok(crate::output::PutImageVersionsOutput {
+                added: self.added.ok_or(ConstraintViolation::MissingAdded)?,
+                known: self.known.ok_or(ConstraintViolation::MissingKnown)?,
+                conflicts: self
+                    .conflicts
+                    .ok_or(ConstraintViolation::MissingConflicts)?,
             })
         }
     }
