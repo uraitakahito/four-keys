@@ -23,6 +23,8 @@ const M2: &str = "2222222222222222222222222222222222222222";
 /// 作り物の gh と git。打たれた命令を覚える。
 struct Fake {
     calls: Mutex<Vec<String>>,
+    /// true の間、release の一覧を落とす。
+    fail_releases: std::sync::atomic::AtomicBool,
 }
 
 type Boxed<'a> = Pin<Box<dyn std::future::Future<Output = Result<String, String>> + Send + 'a>>;
@@ -63,11 +65,16 @@ impl Tools for Fake {
                 ]}}}});
                 return Ok(format!("{p1}{p2}"));
             }
+            if joined.contains("/releases") && self.fail_releases.load(Ordering::SeqCst) {
+                return Err("gh api が落ちた（作り物）".to_owned());
+            }
             if joined.contains("callboard/releases") {
                 return Ok(json!([
                     {"tag_name": "v1.0.1", "draft": false, "prerelease": false, "published_at": "2026-12-02T12:00:00Z"},
                     {"tag_name": "v1.1.0-rc.1", "draft": false, "prerelease": true, "published_at": "2026-12-02T13:00:00Z"},
-                    {"tag_name": "v1.0.0", "draft": false, "prerelease": false, "published_at": "2026-12-01T12:00:00Z"}
+                    {"tag_name": "v1.0.0", "draft": false, "prerelease": false, "published_at": "2026-12-01T12:00:00Z"},
+                    {"tag_name": "release-2024.01", "draft": false, "prerelease": false, "published_at": "2026-11-30T12:00:00Z"},
+                    {"tag_name": "v9.9.9", "draft": false, "prerelease": false, "published_at": "2026-11-29T12:00:00Z"}
                 ]).to_string());
             }
             Ok("[]".to_owned())
@@ -83,9 +90,12 @@ impl Tools for Fake {
         Box::pin(async move {
             Ok(match joined.as_str() {
                 "rev-list -n 1 v1.0.0" => format!("{A}\n"),
+                "rev-list -n 1 v9.9.9" => return Err("unknown revision".to_owned()),
+                "rev-list -n 1 release-2024.01" => format!("{C}\n"),
                 "rev-list -n 1 v1.0.1" => format!("{B}\n"),
                 s if s == format!("rev-list {A}..{B}") => format!("{B}\n{C}\n"),
                 s if s == format!("rev-list {M1}..{M2}") => format!("{M2}\n"),
+                s if s == format!("rev-list {M1}^1..{M1}") => format!("{M1}\n"),
                 _ => String::new(),
             })
         })
@@ -141,6 +151,7 @@ async fn merge_と_release_を取り込み_デプロイの間の_commit_を結�
     let s = server().await;
     let fake = Fake {
         calls: Mutex::new(Vec::new()),
+        fail_releases: false.into(),
     };
     let git_dir = s.dir.join("git").to_string_lossy().into_owned();
     four_keys(
@@ -179,8 +190,14 @@ async fn merge_と_release_を取り込み_デプロイの間の_commit_を結�
     )
     .await
     .unwrap();
-    assert!(out.contains("uraitakahito/roster: 変更 2 件（新しく 2）・release 0 件・デプロイとして送った 2 件・commit を結んだデプロイ 1"), "{out}");
-    assert!(out.contains("uraitakahito/callboard: 変更 0 件（新しく 0）・release 2 件・デプロイとして送った 2 件・commit を結んだデプロイ 1"), "{out}");
+    assert!(
+        out.contains("uraitakahito/roster: 変更 2 件（新しく 2）・release 0 件・デプロイとして送った 2 件・commit を結んだデプロイ 2・既定でない branch への merge を除いた 1"),
+        "最初の merge も初めの親から結ぶ: {out}"
+    );
+    assert!(
+        out.contains("uraitakahito/callboard: 変更 0 件（新しく 0）・release 3 件・デプロイとして送った 2 件・commit を結んだデプロイ 1・commit を引けない tag を飛ばした 1・版と読めない tag の release を飛ばした 1・commit を結べなかったデプロイ 1"),
+        "最初の release は前の版が無いので結べない: {out}"
+    );
     let calls = fake.calls.lock().unwrap().clone();
     assert!(
         calls.iter().any(|c| c.starts_with(
@@ -219,7 +236,7 @@ async fn merge_と_release_を取り込み_デプロイの間の_commit_を結�
         "pre-release は除く"
     );
 
-    // 2 度目の sync は、前の回の印（最も新しい merge）の続きから取り、同じ物は足さない。
+    // 2 度目の sync は、前の回の印（最も新しい merge）の 10 分前から読み直し、同じ物は足さない。
     let out = four_keys(
         &s,
         &fake,
@@ -228,7 +245,7 @@ async fn merge_と_release_を取り込み_デプロイの間の_commit_を結�
     .await
     .unwrap();
     assert!(
-        out.contains("uraitakahito/roster: 変更 0 件（新しく 0）"),
+        out.contains("uraitakahito/roster: 変更 1 件（新しく 0）"),
         "{out}"
     );
     let state = c
@@ -240,4 +257,76 @@ async fn merge_と_release_を取り込み_デプロイの間の_commit_を結�
         .unwrap();
     let changes = state.runs().iter().find(|r| r.kind() == "changes").unwrap();
     assert_eq!(changes.cursor(), Some("2026-12-02T11:00:00Z"));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn release_が落ちた回の_merge_のデプロイは次の回に送る() {
+    let s = server().await;
+    let fake = Fake {
+        calls: Mutex::new(Vec::new()),
+        fail_releases: true.into(),
+    };
+    let git_dir = s.dir.join("git").to_string_lossy().into_owned();
+    four_keys(
+        &s,
+        &fake,
+        &["repo", "add", "uraitakahito/roster", "--deploy", "merge"],
+    )
+    .await
+    .unwrap();
+    let e = four_keys(
+        &s,
+        &fake,
+        &["init", "--since", "2026-11-21", "--git-dir", &git_dir],
+    )
+    .await
+    .unwrap_err();
+    assert!(e.contains("落ちた"), "{e}");
+    let c = client(&s.url);
+    assert_eq!(
+        c.list_deployments()
+            .send()
+            .await
+            .unwrap()
+            .deployments()
+            .len(),
+        0
+    );
+    let state = c
+        .get_sync_state()
+        .owner("uraitakahito")
+        .name("roster")
+        .send()
+        .await
+        .unwrap();
+    assert!(
+        state.runs().iter().all(|r| r.kind() != "changes"),
+        "印はまだ記していない"
+    );
+
+    fake.fail_releases.store(false, Ordering::SeqCst);
+    let e = four_keys(&s, &fake, &["sync", "--git-dir", &git_dir])
+        .await
+        .unwrap_err();
+    assert!(
+        e.contains("four-keys init --since"),
+        "印が無いので、init を打ち直す: {e}"
+    );
+    four_keys(
+        &s,
+        &fake,
+        &["init", "--since", "2026-11-21", "--git-dir", &git_dir],
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        c.list_deployments()
+            .send()
+            .await
+            .unwrap()
+            .deployments()
+            .len(),
+        2,
+        "次の回で merge のデプロイが届く"
+    );
 }

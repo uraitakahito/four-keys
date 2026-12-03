@@ -52,9 +52,12 @@ four-keys sync                             # 次から: 前の回の続きから
 four-keys sync --repo roster               # 1 つの repo だけ
 ```
 
-- GitHub は手元の `gh api` で読む（`gh` の token。server には渡さない）。git の履歴は、repo ごとの bare clone（`~/.local/share/four-keys/git/<owner>/<名>.git`。`--git-dir` で替えられる）で読む。
+- GitHub は手元の `gh api` で読む（`gh` の token。server には渡さない）。git の履歴は、repo ごとの bare clone（`~/.local/share/four-keys/git/<owner>/<名>.git`。`--git-dir` で替えられる）で読む。clone は資格を持たないので、公開の repo だけを読む（端末で名を聞いて止まらないよう、`GIT_TERMINAL_PROMPT=0` で打つ）。
+- `sync` は、前の回の印（最も新しい merge の時）の 10 分前から読み直す（同じ変更は server が足さない）。印は、merge のデプロイを送り終えた後に記すので、途中で落ちた回の merge は、次の回に読み直す。
 - 取る物: 既定の branch へ merge した PR（最初の commit・最初の review・merge の commit）・release（下書きと pre-release を除く。tag の commit は手元の git で引く）。
 - `--deploy merge` の repo は merge を、`--deploy release` の repo は release を、デプロイとして送る。`--deploy container` の repo のデプロイは、roster か `four-keys deploy` が送る。
 - デプロイを動き始めた順に並べ、前に動いた commit と違う時だけ、その間の commit を送る（リードタイムの「出す」の区間に使う）。roster が送るデプロイは版だけなので、release の tag から commit を引く。
 - 1 つの repo が落ちても、ほかの repo は続ける（落ちた repo は出力の行に出て、命令は 1 で終わる）。
+- 1 つの変わった物は、数えて飛ばし、repo の取り込みを止めない: 既定でない branch への merge・commit を引けない tag・版と読めない tag の release（`--deploy release` の時）・前と中身の違うデプロイ（tag の付け替え。409）・commit を結べないデプロイ（手元に無い commit）。数は出力の行に出る。
+- 並べた最初のデプロイも、merge なら初めの親から、版のあるデプロイなら前の版の release の tag から、commit を結ぶ。
 - digest だけで起こしたデプロイ（authzdesk）の版は、まだ読まない（ghcr の packages を読むには、`gh` の token に `read:packages` が要る）。

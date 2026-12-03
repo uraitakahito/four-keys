@@ -3,11 +3,13 @@
 //!
 //! repo ごとに:
 //! 1. bare clone を作るか取り直す（`<git の置き場>/<owner>/<name>.git`）。
-//! 2. merge した変更（既定の branch へ merge した PR）を、前の回の印（merge の時）より後から取って送る。
+//! 2. merge した変更（既定の branch へ merge した PR）を、前の回の印（merge の時）の少し前から取って送る。
 //! 3. release（下書きでも pre-release でもない物）を取り、tag の commit を手元の git で引いて送る。
 //! 4. deploy_from が merge なら merge を、release なら release をデプロイとして送る（container は roster と CLI が送る）。
 //! 5. デプロイを動き始めた順に並べ、前に動いた版と違う commit の間の commit を、手元の git で出して送る。
-//! 6. 種類ごとに、取り込みの回を記す。
+//! 6. 種類ごとに、取り込みの回を記す（changes の印は、merge のデプロイを送り終えた後）。
+//!
+//! 1 つの変わった物（版と読めない tag・付け替えた tag・手元に無い commit）は、数えて飛ばし、repo の取り込みを止めない。
 use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::future::Future;
@@ -20,6 +22,8 @@ use four_keys_client::types::{Change, Release};
 use serde_json::Value;
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
+
+use four_keys_core::version::Version;
 
 use crate::{Failure, sdk};
 
@@ -50,7 +54,11 @@ impl Tools for Real {
 
 async fn run(program: &str, dir: Option<&Path>, args: &[String]) -> Result<String, String> {
     let mut command = tokio::process::Command::new(program);
-    command.args(args).kill_on_drop(true);
+    // git が端末で名や pass を聞いて止まらないように（clone は公開の repo だけを読む）。
+    command
+        .args(args)
+        .kill_on_drop(true)
+        .env("GIT_TERMINAL_PROMPT", "0");
     if let Some(dir) = dir {
         command.current_dir(dir);
     }
@@ -134,6 +142,47 @@ pub async fn sync(
     Ok(out)
 }
 
+/// 前の回の印から、少し戻して読む（頁を読む間に、読み終えた頁へ動いた PR を次の回で拾うため。2 度目は server が足さない）。
+const OVERLAP_SECONDS: i64 = 10 * 60;
+
+/// 1 回の取り込みで数えた物。
+#[derive(Default)]
+struct Tally {
+    changes: usize,
+    added: i32,
+    other_branch: usize,
+    releases: usize,
+    unreadable_tags: usize,
+    deployed: usize,
+    not_version: usize,
+    conflicts: usize,
+    linked: usize,
+    unlinked: usize,
+    no_sha: usize,
+}
+
+impl Tally {
+    fn line(&self) -> String {
+        let mut s = format!(
+            "変更 {} 件（新しく {}）・release {} 件・デプロイとして送った {} 件・commit を結んだデプロイ {}",
+            self.changes, self.added, self.releases, self.deployed, self.linked
+        );
+        for (n, what) in [
+            (self.other_branch, "既定でない branch への merge を除いた"),
+            (self.unreadable_tags, "commit を引けない tag を飛ばした"),
+            (self.not_version, "版と読めない tag の release を飛ばした"),
+            (self.conflicts, "前と中身の違うデプロイ（409）を飛ばした"),
+            (self.unlinked, "commit を結べなかったデプロイ"),
+            (self.no_sha, "sha の読めないデプロイ"),
+        ] {
+            if n > 0 {
+                let _ = write!(s, "・{what} {n}");
+            }
+        }
+        s
+    }
+}
+
 async fn one(
     client: &Client,
     tools: &dyn Tools,
@@ -147,8 +196,9 @@ async fn one(
         .split_once('/')
         .ok_or("repo の名が owner/name でない")?;
     let git = clone(tools, &options.git_dir, owner, repo).await?;
+    let mut tally = Tally::default();
 
-    // 2. merge した変更。
+    // 2. merge した変更（前の回の印から少し戻して）。
     let state = client
         .get_sync_state()
         .owner(owner)
@@ -166,12 +216,16 @@ async fn one(
                 .map_err(|e| format!("前の回の印を読めない: {e}"))
         })
         .transpose()?;
-    let since = options
-        .since
-        .or(cursor)
-        .ok_or("前の回が無い。初めは four-keys init --since <日> で取る")?;
-    let changes = merged_changes(tools, owner, repo, &since).await?;
-    let mut added = 0;
+    let since = match (options.since, cursor) {
+        (Some(since), _) => since,
+        (None, Some(cursor)) => DateTime::from_secs(cursor.secs() - OVERLAP_SECONDS),
+        (None, None) => {
+            return Err("前の回が無い。初めは four-keys init --since <日> で取る".to_owned());
+        }
+    };
+    let (changes, other_branch) = merged_changes(tools, owner, repo, &since).await?;
+    tally.changes = changes.len();
+    tally.other_branch = other_branch;
     for batch in changes.chunks(BATCH) {
         let out = client
             .put_changes()
@@ -181,28 +235,13 @@ async fn one(
             .send()
             .await
             .map_err(|e| sdk("変更を送る", e).0)?;
-        added += out.added();
+        tally.added += out.added();
     }
-    let newest = changes
-        .iter()
-        .map(Change::merged_at)
-        .max()
-        .copied()
-        .unwrap_or(since);
-    record(
-        client,
-        owner,
-        repo,
-        "changes",
-        Some(newest.to_string()),
-        &started,
-        now,
-        &format!("{} 件（新しく {added}）", changes.len()),
-    )
-    .await?;
 
-    // 3. release。
-    let releases = releases(tools, &git, owner, repo).await?;
+    // 3. release（commit を引けない tag は飛ばす）。
+    let (releases, unreadable) = releases(tools, &git, owner, repo).await?;
+    tally.releases = releases.len();
+    tally.unreadable_tags = unreadable;
     for batch in releases.chunks(BATCH) {
         client
             .put_releases()
@@ -229,13 +268,12 @@ async fn one(
     )
     .await?;
 
-    // 4. merge・release をデプロイとして送る。
-    let mut deployed = 0;
+    // 4. merge・release をデプロイとして送る（前と中身の違う物は飛ばして続ける）。
     match deploy_from {
         "merge" => {
             for c in &changes {
                 let id = format!("merge:{owner}.{repo}:{}", c.number());
-                put_deployment(
+                match put_deployment(
                     client,
                     &id,
                     name,
@@ -244,14 +282,21 @@ async fn one(
                     c.merged_at(),
                     "merge",
                 )
-                .await?;
-                deployed += 1;
+                .await?
+                {
+                    Sent::Ok => tally.deployed += 1,
+                    Sent::Conflict => tally.conflicts += 1,
+                }
             }
         }
         "release" => {
             for r in &releases {
-                let id = format!("release:{owner}.{repo}:{}", r.tag());
-                put_deployment(
+                if Version::parse(r.tag()).is_none() {
+                    tally.not_version += 1;
+                    continue;
+                }
+                let id = bounded_id(&format!("release:{owner}.{repo}:{}", r.tag()));
+                match put_deployment(
                     client,
                     &id,
                     name,
@@ -260,19 +305,51 @@ async fn one(
                     r.published_at(),
                     "release",
                 )
-                .await?;
-                deployed += 1;
+                .await?
+                {
+                    Sent::Ok => tally.deployed += 1,
+                    Sent::Conflict => tally.conflicts += 1,
+                }
             }
         }
         _ => {}
     }
 
-    // 5. デプロイの間の commit。
-    let tag_sha: HashMap<String, String> = releases
+    // changes の印は、merge のデプロイを送り終えた後に記す（途中で落ちても、次の回がその merge を読み直す）。
+    let newest = changes
         .iter()
-        .map(|r| (canonical(r.tag()), r.sha().to_owned()))
-        .collect();
-    let (linked, skipped) = deployment_commits(client, tools, &git, name, &tag_sha).await?;
+        .map(Change::merged_at)
+        .max()
+        .copied()
+        .unwrap_or(since);
+    let newest = if newest.as_nanos() < since.as_nanos() {
+        since
+    } else {
+        newest
+    };
+    record(
+        client,
+        owner,
+        repo,
+        "changes",
+        Some(newest.to_string()),
+        &started,
+        now,
+        &format!("{} 件（新しく {}）", tally.changes, tally.added),
+    )
+    .await?;
+
+    // 5. デプロイの間の commit（結べない組は数えて続ける）。
+    deployment_commits(
+        client,
+        tools,
+        &git,
+        name,
+        deploy_from,
+        &releases,
+        &mut tally,
+    )
+    .await?;
     record(
         client,
         owner,
@@ -281,18 +358,28 @@ async fn one(
         None,
         &started,
         now,
-        &format!("デプロイ {linked} つに commit を結んだ（sha の読めない物 {skipped}）"),
+        &format!(
+            "デプロイ {} つに commit を結んだ（結べなかった {}・sha の読めない {}）",
+            tally.linked, tally.unlinked, tally.no_sha
+        ),
     )
     .await?;
-
-    Ok(format!(
-        "変更 {} 件（新しく {added}）・release {} 件・デプロイとして送った {deployed} 件・commit を結んだデプロイ {linked}（sha の読めない物 {skipped}）",
-        changes.len(),
-        releases.len()
-    ))
+    Ok(tally.line())
 }
 
-/// bare clone を作るか、取り直す。
+/// id が定義の上限（128 字）を越えるなら、後ろを短い hash にする。
+fn bounded_id(id: &str) -> String {
+    if id.len() <= 128 {
+        return id.to_owned();
+    }
+    let head: String = id.chars().take(100).collect();
+    let hash = id.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
+        (h ^ u64::from(b)).wrapping_mul(0x0000_0100_0000_01b3)
+    });
+    format!("{head}:{hash:016x}")
+}
+
+/// bare clone を作るか、取り直す（tag は付け替えも取り直す）。
 async fn clone(tools: &dyn Tools, root: &Path, owner: &str, repo: &str) -> Result<PathBuf, String> {
     let dir = root.join(owner).join(format!("{repo}.git"));
     if tokio::fs::try_exists(dir.join("HEAD"))
@@ -303,9 +390,9 @@ async fn clone(tools: &dyn Tools, root: &Path, owner: &str, repo: &str) -> Resul
             "fetch",
             "--quiet",
             "--prune",
-            "--tags",
             "origin",
             "+refs/heads/*:refs/heads/*",
+            "+refs/tags/*:refs/tags/*",
         ]);
         tools.git(Some(&dir), &args).await?;
     } else {
@@ -338,26 +425,28 @@ const CHANGES_QUERY: &str = "query($owner: String!, $name: String!, $endCursor: 
   }
 }";
 
-/// 既定の branch へ `since` より後に merge した PR。
+/// 既定の branch へ `since` より後に merge した PR と、既定でない branch へ merge して除いた数。
 async fn merged_changes(
     tools: &dyn Tools,
     owner: &str,
     repo: &str,
     since: &DateTime,
-) -> Result<Vec<Change>, String> {
+) -> Result<(Vec<Change>, usize), String> {
+    // -f は字のまま渡す（-F は 2048・true などを数や真偽にし、query の String! と合わない）。
     let args = vec![
         "api".to_owned(),
         "graphql".to_owned(),
         "--paginate".to_owned(),
-        "-F".to_owned(),
+        "-f".to_owned(),
         format!("owner={owner}"),
-        "-F".to_owned(),
+        "-f".to_owned(),
         format!("name={repo}"),
         "-f".to_owned(),
         format!("query={CHANGES_QUERY}"),
     ];
     let out = tools.gh(&args).await?;
     let mut changes = Vec::new();
+    let mut other_branch = 0;
     for page in serde_json::Deserializer::from_str(&out).into_iter::<Value>() {
         let page = page.map_err(|e| format!("GitHub の答えを読めない: {e}"))?;
         let repository = &page["data"]["repository"];
@@ -369,11 +458,12 @@ async fn merged_changes(
             .into_iter()
             .flatten()
         {
-            if pr["baseRefName"].as_str() != Some(default) {
-                continue;
-            }
             let merged_at = time_of(&pr["mergedAt"]).ok_or("PR の mergedAt を読めない")?;
             if merged_at.as_nanos() <= since.as_nanos() {
+                continue;
+            }
+            if pr["baseRefName"].as_str() != Some(default) {
+                other_branch += 1;
                 continue;
             }
             let Some(merge_sha) = pr["mergeCommit"]["oid"].as_str() else {
@@ -400,16 +490,16 @@ async fn merged_changes(
     }
     changes.sort_by_key(|c| (c.merged_at().as_nanos(), c.number()));
     changes.dedup_by_key(|c| c.number());
-    Ok(changes)
+    Ok((changes, other_branch))
 }
 
-/// release（下書きでも pre-release でもない物）と、tag の commit（手元の git で引く）。
+/// release（下書きでも pre-release でもない物）と、tag の commit（手元の git で引く）。引けない tag の数も返す。
 async fn releases(
     tools: &dyn Tools,
     git: &Path,
     owner: &str,
     repo: &str,
-) -> Result<Vec<Release>, String> {
+) -> Result<(Vec<Release>, usize), String> {
     let args = vec![
         "api".to_owned(),
         "--paginate".to_owned(),
@@ -417,6 +507,7 @@ async fn releases(
     ];
     let out = tools.gh(&args).await?;
     let mut releases = Vec::new();
+    let mut unreadable = 0;
     for page in serde_json::Deserializer::from_str(&out).into_iter::<Value>() {
         let page = page.map_err(|e| format!("GitHub の答えを読めない: {e}"))?;
         for r in page.as_array().into_iter().flatten() {
@@ -429,17 +520,36 @@ async fn releases(
                 continue;
             };
             let args = strings(&["rev-list", "-n", "1", tag]);
-            let sha = tools.git(Some(git), &args).await?.trim().to_owned();
-            let release = Release::builder()
-                .tag(tag)
-                .sha(sha)
-                .published_at(published)
-                .build()
-                .map_err(|e| format!("release {tag} を送る形にできない: {e}"))?;
+            let sha = match tools.git(Some(git), &args).await {
+                Ok(out) => out.trim().to_owned(),
+                Err(_) => String::new(),
+            };
+            let Some(release) = (sha.len() == 40)
+                .then(|| {
+                    Release::builder()
+                        .tag(tag)
+                        .sha(&sha)
+                        .published_at(published)
+                        .build()
+                        .ok()
+                })
+                .flatten()
+                .filter(|_| tag.len() <= 255)
+            else {
+                unreadable += 1;
+                continue;
+            };
             releases.push(release);
         }
     }
-    Ok(releases)
+    Ok((releases, unreadable))
+}
+
+/// デプロイを送った結果。
+enum Sent {
+    Ok,
+    /// 同じ id で前と中身が違う（409。tag の付け替えなど）。飛ばして続ける。
+    Conflict,
 }
 
 async fn put_deployment(
@@ -450,8 +560,8 @@ async fn put_deployment(
     sha: &str,
     started_at: &DateTime,
     source: &str,
-) -> Result<(), String> {
-    client
+) -> Result<Sent, String> {
+    let sent = client
         .put_deployment()
         .id(id)
         .repo(repo)
@@ -460,19 +570,35 @@ async fn put_deployment(
         .started_at(*started_at)
         .source(source)
         .send()
-        .await
-        .map_err(|e| sdk(&format!("デプロイ {id} を送る"), e).0)?;
-    Ok(())
+        .await;
+    match sent {
+        Ok(_) => Ok(Sent::Ok),
+        Err(e) if e.as_service_error().is_some_and(|s| s.is_conflict()) => Ok(Sent::Conflict),
+        Err(e) => Err(sdk(&format!("デプロイ {id} を送る"), e).0),
+    }
 }
 
-/// デプロイを動き始めた順に並べ、前に動いた commit と違えば、その間の commit を送る。結んだ数と、sha の読めない数。
+/// デプロイを動き始めた順に並べ、前に動いた commit と違えば、その間の commit を送る。
+/// 並べた最初のデプロイは、merge なら初めの親から（`sha^1..sha`）、版のあるデプロイなら前の版の release の tag から結ぶ。
 async fn deployment_commits(
     client: &Client,
     tools: &dyn Tools,
     git: &Path,
     repo: &str,
-    tag_sha: &HashMap<String, String>,
-) -> Result<(usize, usize), String> {
+    deploy_from: &str,
+    releases: &[Release],
+    tally: &mut Tally,
+) -> Result<(), String> {
+    let tag_sha: HashMap<String, String> = releases
+        .iter()
+        .map(|r| (canonical(r.tag()), r.sha().to_owned()))
+        .collect();
+    let mut by_version: Vec<(Version, &str)> = releases
+        .iter()
+        .filter_map(|r| Some((Version::parse(r.tag())?, r.sha())))
+        .collect();
+    by_version.sort_by(|a, b| a.0.cmp(&b.0));
+
     let mut deployments = Vec::new();
     let mut next: Option<String> = None;
     loop {
@@ -491,40 +617,53 @@ async fn deployment_commits(
         }
     }
     let mut prev: Option<String> = None;
-    let (mut linked, mut skipped) = (0, 0);
     for d in &deployments {
         let sha = d.sha().map(str::to_owned).or_else(|| {
             d.version()
                 .and_then(|v| tag_sha.get(&canonical(v)).cloned())
         });
         let Some(sha) = sha else {
-            skipped += 1;
+            tally.no_sha += 1;
             continue;
         };
-        if let Some(before) = &prev
-            && before != &sha
-        {
-            let args = vec!["rev-list".to_owned(), format!("{before}..{sha}")];
-            let shas: Vec<String> = tools
-                .git(Some(git), &args)
-                .await?
-                .lines()
-                .map(str::to_owned)
-                .collect();
-            for batch in shas.chunks(5000) {
-                client
-                    .put_deployment_commits()
-                    .id(d.id())
-                    .set_shas(Some(batch.to_vec()))
-                    .send()
-                    .await
-                    .map_err(|e| sdk("デプロイの commit を送る", e).0)?;
+        let base = match &prev {
+            Some(before) if before == &sha => {
+                continue;
             }
-            linked += 1;
+            Some(before) => Some(before.clone()),
+            // 並べた最初のデプロイ。
+            None if deploy_from == "merge" => Some(format!("{sha}^1")),
+            None => d.version().and_then(Version::parse).and_then(|v| {
+                by_version
+                    .iter()
+                    .rev()
+                    .find(|(w, _)| *w < v)
+                    .map(|(_, s)| (*s).to_owned())
+            }),
+        };
+        prev = Some(sha.clone());
+        let Some(base) = base else {
+            tally.unlinked += 1;
+            continue;
+        };
+        let args = vec!["rev-list".to_owned(), format!("{base}..{sha}")];
+        let Ok(out) = tools.git(Some(git), &args).await else {
+            tally.unlinked += 1;
+            continue;
+        };
+        let shas: Vec<String> = out.lines().map(str::to_owned).collect();
+        for batch in shas.chunks(5000) {
+            client
+                .put_deployment_commits()
+                .id(d.id())
+                .set_shas(Some(batch.to_vec()))
+                .send()
+                .await
+                .map_err(|e| sdk("デプロイの commit を送る", e).0)?;
         }
-        prev = Some(sha);
+        tally.linked += 1;
     }
-    Ok((linked, skipped))
+    Ok(())
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -557,7 +696,7 @@ async fn record(
 
 /// 版の字を、頭の v を付けた形にそろえる（読めない版はそのまま）。
 fn canonical(v: &str) -> String {
-    four_keys_core::version::Version::parse(v).map_or_else(|| v.to_owned(), |p| format!("v{p}"))
+    Version::parse(v).map_or_else(|| v.to_owned(), |p| format!("v{p}"))
 }
 
 fn time_of(v: &Value) -> Option<DateTime> {
