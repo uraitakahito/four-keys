@@ -1,0 +1,96 @@
+//! merge した変更（PR）から読む物。
+//!
+//! 課題の Key は、hexascope が AI の使用量（アクターの名と課題の Key）と変更を結ぶのに使う。
+
+/// branch の名か題から、課題の Key を読む。読む順:
+/// 1. branch の名の初めの `/` の前（roster の決まりの `<Key を小文字に>/<段>`。`ai-55/impl` は `AI-55`、`t-x7k2/impl` は `t-x7k2`）。
+/// 2. 題の中の Jira の Key（`AI-55`・`CAPTURE-366`。英大文字で始まる語 + `-` + 数）。
+/// 3. 題の中の roster の課題の Key（`t-x7k2`。`t-` + 英小文字と数字の 4 字）。
+///
+/// 題の 2 は、`UTF-8` のような語も Key と読む（branch が決まりの形でない時だけの手がかり）。
+pub fn issue_key(title: &str, head_ref: &str) -> Option<String> {
+    head_ref
+        .split_once('/')
+        .and_then(|(head, _)| {
+            if is_task(head) {
+                Some(head.to_owned())
+            } else {
+                let upper = head.to_ascii_uppercase();
+                is_jira(&upper).then_some(upper)
+            }
+        })
+        .or_else(|| words(title).find(|w| is_jira(w)).map(str::to_owned))
+        .or_else(|| words(title).find(|w| is_task(w)).map(str::to_owned))
+}
+
+/// 英数字と `-` の続き（ほかの字で割る）。
+fn words(s: &str) -> impl Iterator<Item = &str> {
+    s.split(|c: char| !(c.is_ascii_alphanumeric() || c == '-'))
+        .filter(|w| !w.is_empty())
+}
+
+/// `AI-55` の形: 英大文字で始まり英大文字と数字が続く頭・`-`・数。
+fn is_jira(w: &str) -> bool {
+    let Some((head, n)) = w.split_once('-') else {
+        return false;
+    };
+    head.starts_with(|c: char| c.is_ascii_uppercase())
+        && head
+            .bytes()
+            .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
+        && !n.is_empty()
+        && n.bytes().all(|b| b.is_ascii_digit())
+}
+
+/// `t-x7k2` の形。
+fn is_task(w: &str) -> bool {
+    w.strip_prefix("t-").is_some_and(|rest| {
+        rest.len() == 4
+            && rest
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::issue_key;
+
+    #[test]
+    fn reads_the_branch_first_then_the_title() {
+        assert_eq!(
+            issue_key("AI-55 段 3: server を置く", "ai-55/server").as_deref(),
+            Some("AI-55")
+        );
+        assert_eq!(
+            issue_key("AI-55 段 3", "x/y").as_deref(),
+            Some("AI-55"),
+            "branch が決まりの形でなければ題"
+        );
+        assert_eq!(
+            issue_key("roster の CAPTURE-366 を直す", "main").as_deref(),
+            Some("CAPTURE-366")
+        );
+        assert_eq!(
+            issue_key("t-x7k2: 図を直す", "a/b").as_deref(),
+            Some("t-x7k2")
+        );
+        assert_eq!(
+            issue_key("移行を直す", "ai-59/released").as_deref(),
+            Some("AI-59")
+        );
+        assert_eq!(
+            issue_key("図を直す", "t-p9s6/stage-4").as_deref(),
+            Some("t-p9s6")
+        );
+        assert_eq!(
+            issue_key("Bump serde from 1.0 to 1.1", "dependabot/cargo/serde-1.1").as_deref(),
+            None
+        );
+        assert_eq!(
+            issue_key("UTF-8 を直す", "ai-60/utf8").as_deref(),
+            Some("AI-60"),
+            "branch が先"
+        );
+    }
+}

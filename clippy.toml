@@ -11,4 +11,9 @@ disallowed-methods = [
   { path = "std::fs::File::open", reason = "糸を塞ぐ。tokio::fs を使う" },
   { path = "std::fs::File::create", reason = "糸を塞ぐ。tokio::fs を使う" },
   { path = "std::net::TcpStream::connect", reason = "糸を塞ぐ。tokio::net を使う" },
+  { path = "std::process::Command::output", reason = "糸を塞ぐ。tokio::process を使う（CLI の sync が gh と git を起こす）" },
+  { path = "std::process::Command::status", reason = "糸を塞ぐ。tokio::process を使う" },
+  { path = "std::fs::create_dir_all", reason = "糸を塞ぐ。tokio::fs を使う" },
+  { path = "std::fs::read_dir", reason = "糸を塞ぐ。tokio::fs を使う" },
+  { path = "std::path::Path::exists", reason = "糸を塞ぐ。tokio::fs::try_exists を使う" },
 ]

@@ -4,3 +4,9 @@ pub use crate::types::_repo::RepoBuilder;
 pub use crate::types::_deployment::DeploymentBuilder;
 
 pub use crate::types::_incident::IncidentBuilder;
+
+pub use crate::types::_change::ChangeBuilder;
+
+pub use crate::types::_release::ReleaseBuilder;
+
+pub use crate::types::_sync_run::SyncRunBuilder;

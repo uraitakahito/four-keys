@@ -355,6 +355,213 @@ impl ListIncidentsInput {
         crate::input::list_incidents_input::Builder::default()
     }
 }
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct PutChangesInput {
+    /// GitHub の owner。
+    pub owner: ::std::string::String,
+    /// GitHub の repo の名（owner を除く）。
+    pub name: ::std::string::String,
+    /// 取り込みの 1 回で送る数の上限。
+    pub changes: ::std::vec::Vec<crate::model::Change>,
+}
+impl PutChangesInput {
+    /// GitHub の owner。
+    pub fn owner(&self) -> &str {
+        use std::ops::Deref;
+        self.owner.deref()
+    }
+    /// GitHub の repo の名（owner を除く）。
+    pub fn name(&self) -> &str {
+        use std::ops::Deref;
+        self.name.deref()
+    }
+    /// 取り込みの 1 回で送る数の上限。
+    pub fn changes(&self) -> &[crate::model::Change] {
+        use std::ops::Deref;
+        self.changes.deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::PutChangesInput {
+    type Unconstrained = crate::input::put_changes_input_internal::Builder;
+}
+impl PutChangesInput {
+    /// Creates a new builder-style object to manufacture [`PutChangesInput`](crate::input::PutChangesInput).
+    pub fn builder() -> crate::input::put_changes_input::Builder {
+        crate::input::put_changes_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct PutReleasesInput {
+    /// GitHub の owner。
+    pub owner: ::std::string::String,
+    /// GitHub の repo の名（owner を除く）。
+    pub name: ::std::string::String,
+    #[allow(missing_docs)] // documentation missing in model
+    pub releases: ::std::vec::Vec<crate::model::Release>,
+}
+impl PutReleasesInput {
+    /// GitHub の owner。
+    pub fn owner(&self) -> &str {
+        use std::ops::Deref;
+        self.owner.deref()
+    }
+    /// GitHub の repo の名（owner を除く）。
+    pub fn name(&self) -> &str {
+        use std::ops::Deref;
+        self.name.deref()
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn releases(&self) -> &[crate::model::Release] {
+        use std::ops::Deref;
+        self.releases.deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::PutReleasesInput {
+    type Unconstrained = crate::input::put_releases_input_internal::Builder;
+}
+impl PutReleasesInput {
+    /// Creates a new builder-style object to manufacture [`PutReleasesInput`](crate::input::PutReleasesInput).
+    pub fn builder() -> crate::input::put_releases_input::Builder {
+        crate::input::put_releases_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct PutDeploymentCommitsInput {
+    /// 送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。
+    pub id: ::std::string::String,
+    #[allow(missing_docs)] // documentation missing in model
+    pub shas: ::std::vec::Vec<::std::string::String>,
+}
+impl PutDeploymentCommitsInput {
+    /// 送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。
+    pub fn id(&self) -> &str {
+        use std::ops::Deref;
+        self.id.deref()
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn shas(&self) -> &[::std::string::String] {
+        use std::ops::Deref;
+        self.shas.deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::PutDeploymentCommitsInput {
+    type Unconstrained = crate::input::put_deployment_commits_input_internal::Builder;
+}
+impl PutDeploymentCommitsInput {
+    /// Creates a new builder-style object to manufacture [`PutDeploymentCommitsInput`](crate::input::PutDeploymentCommitsInput).
+    pub fn builder() -> crate::input::put_deployment_commits_input::Builder {
+        crate::input::put_deployment_commits_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct PutSyncRunInput {
+    /// GitHub の owner。
+    pub owner: ::std::string::String,
+    /// GitHub の repo の名（owner を除く）。
+    pub name: ::std::string::String,
+    /// 取り込みの種類: `changes`（merge した変更）・`releases`・`commits`（デプロイの間の commit）。
+    pub kind: ::std::string::String,
+    /// 次の回の印（changes は取れた中で最も新しい merge の時）。
+    pub cursor: ::std::option::Option<::std::string::String>,
+    /// 時刻（RFC 3339）。
+    pub started_at: ::aws_smithy_types::DateTime,
+    /// 時刻（RFC 3339）。
+    pub finished_at: ::aws_smithy_types::DateTime,
+    /// 何件取ったか・何が落ちたか（人が読む字）。名を result にしないのは、生成した Rust の Result と重なるため。
+    pub summary: ::std::string::String,
+}
+impl PutSyncRunInput {
+    /// GitHub の owner。
+    pub fn owner(&self) -> &str {
+        use std::ops::Deref;
+        self.owner.deref()
+    }
+    /// GitHub の repo の名（owner を除く）。
+    pub fn name(&self) -> &str {
+        use std::ops::Deref;
+        self.name.deref()
+    }
+    /// 取り込みの種類: `changes`（merge した変更）・`releases`・`commits`（デプロイの間の commit）。
+    pub fn kind(&self) -> &str {
+        use std::ops::Deref;
+        self.kind.deref()
+    }
+    /// 次の回の印（changes は取れた中で最も新しい merge の時）。
+    pub fn cursor(&self) -> ::std::option::Option<&str> {
+        self.cursor.as_deref()
+    }
+    /// 時刻（RFC 3339）。
+    pub fn started_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.started_at
+    }
+    /// 時刻（RFC 3339）。
+    pub fn finished_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.finished_at
+    }
+    /// 何件取ったか・何が落ちたか（人が読む字）。名を result にしないのは、生成した Rust の Result と重なるため。
+    pub fn summary(&self) -> &str {
+        use std::ops::Deref;
+        self.summary.deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::PutSyncRunInput {
+    type Unconstrained = crate::input::put_sync_run_input_internal::Builder;
+}
+impl PutSyncRunInput {
+    /// Creates a new builder-style object to manufacture [`PutSyncRunInput`](crate::input::PutSyncRunInput).
+    pub fn builder() -> crate::input::put_sync_run_input::Builder {
+        crate::input::put_sync_run_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct GetSyncStateInput {
+    /// GitHub の owner。
+    pub owner: ::std::string::String,
+    /// GitHub の repo の名（owner を除く）。
+    pub name: ::std::string::String,
+}
+impl GetSyncStateInput {
+    /// GitHub の owner。
+    pub fn owner(&self) -> &str {
+        use std::ops::Deref;
+        self.owner.deref()
+    }
+    /// GitHub の repo の名（owner を除く）。
+    pub fn name(&self) -> &str {
+        use std::ops::Deref;
+        self.name.deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::GetSyncStateInput {
+    type Unconstrained = crate::input::get_sync_state_input_internal::Builder;
+}
+impl GetSyncStateInput {
+    /// Creates a new builder-style object to manufacture [`GetSyncStateInput`](crate::input::GetSyncStateInput).
+    pub fn builder() -> crate::input::get_sync_state_input::Builder {
+        crate::input::get_sync_state_input::Builder::default()
+    }
+}
+
 /// See [`GetHealthInput`](crate::input::GetHealthInput).
 pub(crate) mod get_health_input_internal {
 
@@ -2143,6 +2350,1582 @@ pub mod list_incidents_input {
                 repo: self.repo,
                 open: self.open,
             }
+        }
+    }
+}
+/// See [`PutChangesInput`](crate::input::PutChangesInput).
+pub(crate) mod put_changes_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `owner` was not provided but it is required when building `PutChangesInput`.
+        MissingOwner,
+        /// Constraint violation occurred building member `owner` when building `PutChangesInput`.
+        #[doc(hidden)]
+        Owner(crate::model::owner_internal::ConstraintViolation),
+        /// `name` was not provided but it is required when building `PutChangesInput`.
+        MissingName,
+        /// Constraint violation occurred building member `name` when building `PutChangesInput`.
+        #[doc(hidden)]
+        Name(crate::model::name_internal::ConstraintViolation),
+        /// `changes` was not provided but it is required when building `PutChangesInput`.
+        MissingChanges,
+        /// Constraint violation occurred building member `changes` when building `PutChangesInput`.
+        #[doc(hidden)]
+        Changes(crate::model::change_list_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingOwner => write!(f, "`owner` was not provided but it is required when building `PutChangesInput`"),
+                ConstraintViolation::Owner(_) => write!(f, "constraint violation occurred building member `owner` when building `PutChangesInput`"),
+                ConstraintViolation::MissingName => write!(f, "`name` was not provided but it is required when building `PutChangesInput`"),
+                ConstraintViolation::Name(_) => write!(f, "constraint violation occurred building member `name` when building `PutChangesInput`"),
+                ConstraintViolation::MissingChanges => write!(f, "`changes` was not provided but it is required when building `PutChangesInput`"),
+                ConstraintViolation::Changes(_) => write!(f, "constraint violation occurred building member `changes` when building `PutChangesInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingOwner => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/owner' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/owner",
+                                            },
+            ConstraintViolation::Owner(inner) => inner.as_validation_exception_field(path + "/owner"),
+            ConstraintViolation::MissingName => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/name' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/name",
+                                            },
+            ConstraintViolation::Name(inner) => inner.as_validation_exception_field(path + "/name"),
+            ConstraintViolation::MissingChanges => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/changes' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/changes",
+                                            },
+            ConstraintViolation::Changes(inner) => inner.as_validation_exception_field(path + "/changes"),
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::PutChangesInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::PutChangesInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutChangesInput`](crate::input::PutChangesInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) owner:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Owner>>,
+        pub(crate) name:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        pub(crate) changes:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ChangeList>>,
+    }
+    impl Builder {
+        /// GitHub の owner。
+        pub(crate) fn set_owner(
+            mut self,
+            input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Owner>>,
+        ) -> Self {
+            self.owner = Some(input.into());
+            self
+        }
+        /// GitHub の repo の名（owner を除く）。
+        pub(crate) fn set_name(
+            mut self,
+            input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        ) -> Self {
+            self.name = Some(input.into());
+            self
+        }
+        /// 取り込みの 1 回で送る数の上限。
+        pub(crate) fn set_changes(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::ChangeList>,
+            >,
+        ) -> Self {
+            self.changes = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`PutChangesInput`](crate::input::PutChangesInput).
+        ///
+        /// The builder fails to construct a [`PutChangesInput`](crate::input::PutChangesInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::PutChangesInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::PutChangesInput, ConstraintViolation> {
+            Ok(crate::input::PutChangesInput {
+                owner: self
+                    .owner
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Owner))
+                    .transpose()?
+                    .map(|v: crate::model::Owner| v.into())
+                    .ok_or(ConstraintViolation::MissingOwner)?,
+                name: self
+                    .name
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Name))
+                    .transpose()?
+                    .map(|v: crate::model::Name| v.into())
+                    .ok_or(ConstraintViolation::MissingName)?,
+                changes: self
+                    .changes
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Changes))
+                    .transpose()?
+                    .map(|v: crate::model::ChangeList| v.into())
+                    .ok_or(ConstraintViolation::MissingChanges)?,
+            })
+        }
+    }
+}
+/// See [`PutChangesInput`](crate::input::PutChangesInput).
+pub mod put_changes_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `owner` was not provided but it is required when building `PutChangesInput`.
+        MissingOwner,
+        /// `name` was not provided but it is required when building `PutChangesInput`.
+        MissingName,
+        /// `changes` was not provided but it is required when building `PutChangesInput`.
+        MissingChanges,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingOwner => write!(
+                    f,
+                    "`owner` was not provided but it is required when building `PutChangesInput`"
+                ),
+                ConstraintViolation::MissingName => write!(
+                    f,
+                    "`name` was not provided but it is required when building `PutChangesInput`"
+                ),
+                ConstraintViolation::MissingChanges => write!(
+                    f,
+                    "`changes` was not provided but it is required when building `PutChangesInput`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::PutChangesInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutChangesInput`](crate::input::PutChangesInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) owner: ::std::option::Option<::std::string::String>,
+        pub(crate) name: ::std::option::Option<::std::string::String>,
+        pub(crate) changes: ::std::option::Option<::std::vec::Vec<crate::model::Change>>,
+    }
+    impl Builder {
+        /// GitHub の owner。
+        pub fn owner(mut self, input: ::std::string::String) -> Self {
+            self.owner = Some(input);
+            self
+        }
+        /// GitHub の repo の名（owner を除く）。
+        pub fn name(mut self, input: ::std::string::String) -> Self {
+            self.name = Some(input);
+            self
+        }
+        /// 取り込みの 1 回で送る数の上限。
+        pub fn changes(mut self, input: ::std::vec::Vec<crate::model::Change>) -> Self {
+            self.changes = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`PutChangesInput`](crate::input::PutChangesInput).
+        ///
+        /// The builder fails to construct a [`PutChangesInput`](crate::input::PutChangesInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::PutChangesInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::PutChangesInput, ConstraintViolation> {
+            Ok(crate::input::PutChangesInput {
+                owner: self.owner.ok_or(ConstraintViolation::MissingOwner)?,
+                name: self.name.ok_or(ConstraintViolation::MissingName)?,
+                changes: self.changes.ok_or(ConstraintViolation::MissingChanges)?,
+            })
+        }
+    }
+}
+/// See [`PutReleasesInput`](crate::input::PutReleasesInput).
+pub(crate) mod put_releases_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `owner` was not provided but it is required when building `PutReleasesInput`.
+        MissingOwner,
+        /// Constraint violation occurred building member `owner` when building `PutReleasesInput`.
+        #[doc(hidden)]
+        Owner(crate::model::owner_internal::ConstraintViolation),
+        /// `name` was not provided but it is required when building `PutReleasesInput`.
+        MissingName,
+        /// Constraint violation occurred building member `name` when building `PutReleasesInput`.
+        #[doc(hidden)]
+        Name(crate::model::name_internal::ConstraintViolation),
+        /// `releases` was not provided but it is required when building `PutReleasesInput`.
+        MissingReleases,
+        /// Constraint violation occurred building member `releases` when building `PutReleasesInput`.
+        #[doc(hidden)]
+        Releases(crate::model::release_list_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingOwner => write!(f, "`owner` was not provided but it is required when building `PutReleasesInput`"),
+                ConstraintViolation::Owner(_) => write!(f, "constraint violation occurred building member `owner` when building `PutReleasesInput`"),
+                ConstraintViolation::MissingName => write!(f, "`name` was not provided but it is required when building `PutReleasesInput`"),
+                ConstraintViolation::Name(_) => write!(f, "constraint violation occurred building member `name` when building `PutReleasesInput`"),
+                ConstraintViolation::MissingReleases => write!(f, "`releases` was not provided but it is required when building `PutReleasesInput`"),
+                ConstraintViolation::Releases(_) => write!(f, "constraint violation occurred building member `releases` when building `PutReleasesInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingOwner => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/owner' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/owner",
+                                            },
+            ConstraintViolation::Owner(inner) => inner.as_validation_exception_field(path + "/owner"),
+            ConstraintViolation::MissingName => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/name' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/name",
+                                            },
+            ConstraintViolation::Name(inner) => inner.as_validation_exception_field(path + "/name"),
+            ConstraintViolation::MissingReleases => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/releases' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/releases",
+                                            },
+            ConstraintViolation::Releases(inner) => inner.as_validation_exception_field(path + "/releases"),
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::PutReleasesInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::PutReleasesInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutReleasesInput`](crate::input::PutReleasesInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) owner:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Owner>>,
+        pub(crate) name:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        pub(crate) releases:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ReleaseList>>,
+    }
+    impl Builder {
+        /// GitHub の owner。
+        pub(crate) fn set_owner(
+            mut self,
+            input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Owner>>,
+        ) -> Self {
+            self.owner = Some(input.into());
+            self
+        }
+        /// GitHub の repo の名（owner を除く）。
+        pub(crate) fn set_name(
+            mut self,
+            input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        ) -> Self {
+            self.name = Some(input.into());
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub(crate) fn set_releases(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::ReleaseList>,
+            >,
+        ) -> Self {
+            self.releases = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`PutReleasesInput`](crate::input::PutReleasesInput).
+        ///
+        /// The builder fails to construct a [`PutReleasesInput`](crate::input::PutReleasesInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::PutReleasesInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::PutReleasesInput, ConstraintViolation> {
+            Ok(crate::input::PutReleasesInput {
+                owner: self
+                    .owner
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Owner))
+                    .transpose()?
+                    .map(|v: crate::model::Owner| v.into())
+                    .ok_or(ConstraintViolation::MissingOwner)?,
+                name: self
+                    .name
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Name))
+                    .transpose()?
+                    .map(|v: crate::model::Name| v.into())
+                    .ok_or(ConstraintViolation::MissingName)?,
+                releases: self
+                    .releases
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Releases))
+                    .transpose()?
+                    .map(|v: crate::model::ReleaseList| v.into())
+                    .ok_or(ConstraintViolation::MissingReleases)?,
+            })
+        }
+    }
+}
+/// See [`PutReleasesInput`](crate::input::PutReleasesInput).
+pub mod put_releases_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `owner` was not provided but it is required when building `PutReleasesInput`.
+        MissingOwner,
+        /// `name` was not provided but it is required when building `PutReleasesInput`.
+        MissingName,
+        /// `releases` was not provided but it is required when building `PutReleasesInput`.
+        MissingReleases,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingOwner => write!(f, "`owner` was not provided but it is required when building `PutReleasesInput`"),
+                ConstraintViolation::MissingName => write!(f, "`name` was not provided but it is required when building `PutReleasesInput`"),
+                ConstraintViolation::MissingReleases => write!(f, "`releases` was not provided but it is required when building `PutReleasesInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::PutReleasesInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutReleasesInput`](crate::input::PutReleasesInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) owner: ::std::option::Option<::std::string::String>,
+        pub(crate) name: ::std::option::Option<::std::string::String>,
+        pub(crate) releases: ::std::option::Option<::std::vec::Vec<crate::model::Release>>,
+    }
+    impl Builder {
+        /// GitHub の owner。
+        pub fn owner(mut self, input: ::std::string::String) -> Self {
+            self.owner = Some(input);
+            self
+        }
+        /// GitHub の repo の名（owner を除く）。
+        pub fn name(mut self, input: ::std::string::String) -> Self {
+            self.name = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn releases(mut self, input: ::std::vec::Vec<crate::model::Release>) -> Self {
+            self.releases = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`PutReleasesInput`](crate::input::PutReleasesInput).
+        ///
+        /// The builder fails to construct a [`PutReleasesInput`](crate::input::PutReleasesInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::PutReleasesInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::PutReleasesInput, ConstraintViolation> {
+            Ok(crate::input::PutReleasesInput {
+                owner: self.owner.ok_or(ConstraintViolation::MissingOwner)?,
+                name: self.name.ok_or(ConstraintViolation::MissingName)?,
+                releases: self.releases.ok_or(ConstraintViolation::MissingReleases)?,
+            })
+        }
+    }
+}
+/// See [`PutDeploymentCommitsInput`](crate::input::PutDeploymentCommitsInput).
+pub(crate) mod put_deployment_commits_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `id` was not provided but it is required when building `PutDeploymentCommitsInput`.
+        MissingId,
+        /// Constraint violation occurred building member `id` when building `PutDeploymentCommitsInput`.
+        #[doc(hidden)]
+        Id(crate::model::deployment_id_internal::ConstraintViolation),
+        /// `shas` was not provided but it is required when building `PutDeploymentCommitsInput`.
+        MissingShas,
+        /// Constraint violation occurred building member `shas` when building `PutDeploymentCommitsInput`.
+        #[doc(hidden)]
+        Shas(crate::model::sha_list_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingId => write!(f, "`id` was not provided but it is required when building `PutDeploymentCommitsInput`"),
+                ConstraintViolation::Id(_) => write!(f, "constraint violation occurred building member `id` when building `PutDeploymentCommitsInput`"),
+                ConstraintViolation::MissingShas => write!(f, "`shas` was not provided but it is required when building `PutDeploymentCommitsInput`"),
+                ConstraintViolation::Shas(_) => write!(f, "constraint violation occurred building member `shas` when building `PutDeploymentCommitsInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                ConstraintViolation::MissingId => crate::model::ValidationExceptionField {
+                    message: format!(
+                        "Value at '{}/id' failed to satisfy constraint: Member must not be null",
+                        path
+                    ),
+                    path: path + "/id",
+                },
+                ConstraintViolation::Id(inner) => inner.as_validation_exception_field(path + "/id"),
+                ConstraintViolation::MissingShas => crate::model::ValidationExceptionField {
+                    message: format!(
+                        "Value at '{}/shas' failed to satisfy constraint: Member must not be null",
+                        path
+                    ),
+                    path: path + "/shas",
+                },
+                ConstraintViolation::Shas(inner) => {
+                    inner.as_validation_exception_field(path + "/shas")
+                }
+            }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::PutDeploymentCommitsInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::PutDeploymentCommitsInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutDeploymentCommitsInput`](crate::input::PutDeploymentCommitsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) id:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::DeploymentId>>,
+        pub(crate) shas:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ShaList>>,
+    }
+    impl Builder {
+        /// 送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。
+        pub(crate) fn set_id(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::DeploymentId>,
+            >,
+        ) -> Self {
+            self.id = Some(input.into());
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub(crate) fn set_shas(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::ShaList>,
+            >,
+        ) -> Self {
+            self.shas = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`PutDeploymentCommitsInput`](crate::input::PutDeploymentCommitsInput).
+        ///
+        /// The builder fails to construct a [`PutDeploymentCommitsInput`](crate::input::PutDeploymentCommitsInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::PutDeploymentCommitsInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::PutDeploymentCommitsInput, ConstraintViolation> {
+            Ok(crate::input::PutDeploymentCommitsInput {
+                id: self
+                    .id
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Id))
+                    .transpose()?
+                    .map(|v: crate::model::DeploymentId| v.into())
+                    .ok_or(ConstraintViolation::MissingId)?,
+                shas: self
+                    .shas
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Shas))
+                    .transpose()?
+                    .map(|v: crate::model::ShaList| v.into())
+                    .ok_or(ConstraintViolation::MissingShas)?,
+            })
+        }
+    }
+}
+/// See [`PutDeploymentCommitsInput`](crate::input::PutDeploymentCommitsInput).
+pub mod put_deployment_commits_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `id` was not provided but it is required when building `PutDeploymentCommitsInput`.
+        MissingId,
+        /// `shas` was not provided but it is required when building `PutDeploymentCommitsInput`.
+        MissingShas,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingId => write!(f, "`id` was not provided but it is required when building `PutDeploymentCommitsInput`"),
+                ConstraintViolation::MissingShas => write!(f, "`shas` was not provided but it is required when building `PutDeploymentCommitsInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::PutDeploymentCommitsInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutDeploymentCommitsInput`](crate::input::PutDeploymentCommitsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) id: ::std::option::Option<::std::string::String>,
+        pub(crate) shas: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    }
+    impl Builder {
+        /// 送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。
+        pub fn id(mut self, input: ::std::string::String) -> Self {
+            self.id = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn shas(mut self, input: ::std::vec::Vec<::std::string::String>) -> Self {
+            self.shas = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`PutDeploymentCommitsInput`](crate::input::PutDeploymentCommitsInput).
+        ///
+        /// The builder fails to construct a [`PutDeploymentCommitsInput`](crate::input::PutDeploymentCommitsInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::PutDeploymentCommitsInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::PutDeploymentCommitsInput, ConstraintViolation> {
+            Ok(crate::input::PutDeploymentCommitsInput {
+                id: self.id.ok_or(ConstraintViolation::MissingId)?,
+                shas: self.shas.ok_or(ConstraintViolation::MissingShas)?,
+            })
+        }
+    }
+}
+/// See [`PutSyncRunInput`](crate::input::PutSyncRunInput).
+pub(crate) mod put_sync_run_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `owner` was not provided but it is required when building `PutSyncRunInput`.
+        MissingOwner,
+        /// Constraint violation occurred building member `owner` when building `PutSyncRunInput`.
+        #[doc(hidden)]
+        Owner(crate::model::owner_internal::ConstraintViolation),
+        /// `name` was not provided but it is required when building `PutSyncRunInput`.
+        MissingName,
+        /// Constraint violation occurred building member `name` when building `PutSyncRunInput`.
+        #[doc(hidden)]
+        Name(crate::model::name_internal::ConstraintViolation),
+        /// `kind` was not provided but it is required when building `PutSyncRunInput`.
+        MissingKind,
+        /// Constraint violation occurred building member `kind` when building `PutSyncRunInput`.
+        #[doc(hidden)]
+        Kind(crate::model::sync_kind_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `cursor` when building `PutSyncRunInput`.
+        #[doc(hidden)]
+        Cursor(crate::input::put_sync_run_input_internal::cursor_internal::ConstraintViolation),
+        /// `started_at` was not provided but it is required when building `PutSyncRunInput`.
+        MissingStartedAt,
+        /// `finished_at` was not provided but it is required when building `PutSyncRunInput`.
+        MissingFinishedAt,
+        /// `summary` was not provided but it is required when building `PutSyncRunInput`.
+        MissingSummary,
+        /// Constraint violation occurred building member `summary` when building `PutSyncRunInput`.
+        #[doc(hidden)]
+        Summary(crate::input::put_sync_run_input_internal::summary_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingOwner => write!(f, "`owner` was not provided but it is required when building `PutSyncRunInput`"),
+                ConstraintViolation::Owner(_) => write!(f, "constraint violation occurred building member `owner` when building `PutSyncRunInput`"),
+                ConstraintViolation::MissingName => write!(f, "`name` was not provided but it is required when building `PutSyncRunInput`"),
+                ConstraintViolation::Name(_) => write!(f, "constraint violation occurred building member `name` when building `PutSyncRunInput`"),
+                ConstraintViolation::MissingKind => write!(f, "`kind` was not provided but it is required when building `PutSyncRunInput`"),
+                ConstraintViolation::Kind(_) => write!(f, "constraint violation occurred building member `kind` when building `PutSyncRunInput`"),
+                ConstraintViolation::Cursor(_) => write!(f, "constraint violation occurred building member `cursor` when building `PutSyncRunInput`"),
+                ConstraintViolation::MissingStartedAt => write!(f, "`started_at` was not provided but it is required when building `PutSyncRunInput`"),
+                ConstraintViolation::MissingFinishedAt => write!(f, "`finished_at` was not provided but it is required when building `PutSyncRunInput`"),
+                ConstraintViolation::MissingSummary => write!(f, "`summary` was not provided but it is required when building `PutSyncRunInput`"),
+                ConstraintViolation::Summary(_) => write!(f, "constraint violation occurred building member `summary` when building `PutSyncRunInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingOwner => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/owner' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/owner",
+                                            },
+            ConstraintViolation::Owner(inner) => inner.as_validation_exception_field(path + "/owner"),
+            ConstraintViolation::MissingName => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/name' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/name",
+                                            },
+            ConstraintViolation::Name(inner) => inner.as_validation_exception_field(path + "/name"),
+            ConstraintViolation::MissingKind => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/kind' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/kind",
+                                            },
+            ConstraintViolation::Kind(inner) => inner.as_validation_exception_field(path + "/kind"),
+            ConstraintViolation::Cursor(inner) => inner.as_validation_exception_field(path + "/cursor"),
+            ConstraintViolation::MissingStartedAt => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/startedAt' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/startedAt",
+                                            },
+            ConstraintViolation::MissingFinishedAt => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/finishedAt' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/finishedAt",
+                                            },
+            ConstraintViolation::MissingSummary => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/summary' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/summary",
+                                            },
+            ConstraintViolation::Summary(inner) => inner.as_validation_exception_field(path + "/summary"),
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::PutSyncRunInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::PutSyncRunInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutSyncRunInput`](crate::input::PutSyncRunInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) owner:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Owner>>,
+        pub(crate) name:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        pub(crate) kind:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SyncKind>>,
+        pub(crate) cursor: ::std::option::Option<
+            crate::constrained::MaybeConstrained<crate::input::put_sync_run_input_internal::Cursor>,
+        >,
+        pub(crate) started_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) finished_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) summary: ::std::option::Option<
+            crate::constrained::MaybeConstrained<
+                crate::input::put_sync_run_input_internal::Summary,
+            >,
+        >,
+    }
+    impl Builder {
+        /// GitHub の owner。
+        pub(crate) fn set_owner(
+            mut self,
+            input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Owner>>,
+        ) -> Self {
+            self.owner = Some(input.into());
+            self
+        }
+        /// GitHub の repo の名（owner を除く）。
+        pub(crate) fn set_name(
+            mut self,
+            input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        ) -> Self {
+            self.name = Some(input.into());
+            self
+        }
+        /// 取り込みの種類: `changes`（merge した変更）・`releases`・`commits`（デプロイの間の commit）。
+        pub(crate) fn set_kind(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::SyncKind>,
+            >,
+        ) -> Self {
+            self.kind = Some(input.into());
+            self
+        }
+        /// 次の回の印（changes は取れた中で最も新しい merge の時）。
+        pub(crate) fn set_cursor(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<
+                        crate::input::put_sync_run_input_internal::Cursor,
+                    >,
+                >,
+            >,
+        ) -> Self {
+            self.cursor = input.map(|v| v.into());
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub(crate) fn set_started_at(
+            mut self,
+            input: impl ::std::convert::Into<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.started_at = Some(input.into());
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub(crate) fn set_finished_at(
+            mut self,
+            input: impl ::std::convert::Into<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.finished_at = Some(input.into());
+            self
+        }
+        /// 何件取ったか・何が落ちたか（人が読む字）。名を result にしないのは、生成した Rust の Result と重なるため。
+        pub(crate) fn set_summary(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<
+                    crate::input::put_sync_run_input_internal::Summary,
+                >,
+            >,
+        ) -> Self {
+            self.summary = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`PutSyncRunInput`](crate::input::PutSyncRunInput).
+        ///
+        /// The builder fails to construct a [`PutSyncRunInput`](crate::input::PutSyncRunInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::PutSyncRunInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::PutSyncRunInput, ConstraintViolation> {
+            Ok(crate::input::PutSyncRunInput {
+                owner: self
+                    .owner
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Owner))
+                    .transpose()?
+                    .map(|v: crate::model::Owner| v.into())
+                    .ok_or(ConstraintViolation::MissingOwner)?,
+                name: self
+                    .name
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Name))
+                    .transpose()?
+                    .map(|v: crate::model::Name| v.into())
+                    .ok_or(ConstraintViolation::MissingName)?,
+                kind: self
+                    .kind
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Kind))
+                    .transpose()?
+                    .map(|v: crate::model::SyncKind| v.into())
+                    .ok_or(ConstraintViolation::MissingKind)?,
+                cursor: self
+                    .cursor
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Cursor))
+                    .transpose()?
+                    .map(|v: crate::input::put_sync_run_input_internal::Cursor| v.into()),
+                started_at: self
+                    .started_at
+                    .ok_or(ConstraintViolation::MissingStartedAt)?,
+                finished_at: self
+                    .finished_at
+                    .ok_or(ConstraintViolation::MissingFinishedAt)?,
+                summary: self
+                    .summary
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Summary))
+                    .transpose()?
+                    .map(|v: crate::input::put_sync_run_input_internal::Summary| v.into())
+                    .ok_or(ConstraintViolation::MissingSummary)?,
+            })
+        }
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    ///
+    /// This is a constrained type because its corresponding modeled Smithy shape has one or more
+    /// [constraint traits]. Use [`Cursor::try_from`] to construct values of this type.
+    ///
+    /// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+    ///
+    #[derive(
+        ::std::clone::Clone,
+        ::std::cmp::Eq,
+        ::std::cmp::PartialEq,
+        ::std::fmt::Debug,
+        ::std::hash::Hash,
+    )]
+    pub(crate) struct Cursor(pub(crate) ::std::string::String);
+    #[allow(dead_code)]
+    impl Cursor {
+        /// Extracts a string slice containing the entire underlying `String`.
+        pub fn as_str(&self) -> &str {
+            &self.0
+        }
+
+        /// Returns an immutable reference to the underlying [`::std::string::String`].
+        pub fn inner(&self) -> &::std::string::String {
+            &self.0
+        }
+
+        /// Consumes the value, returning the underlying [`::std::string::String`].
+        pub fn into_inner(self) -> ::std::string::String {
+            self.0
+        }
+    }
+    impl Cursor {
+        fn check_length(
+            string: &str,
+        ) -> ::std::result::Result<
+            (),
+            crate::input::put_sync_run_input_internal::cursor_internal::ConstraintViolation,
+        > {
+            let length = string.chars().count();
+
+            if (1..=255).contains(&length) {
+                Ok(())
+            } else {
+                Err(crate::input::put_sync_run_input_internal::cursor_internal::ConstraintViolation::Length(length))
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for Cursor {
+        type Error =
+            crate::input::put_sync_run_input_internal::cursor_internal::ConstraintViolation;
+
+        /// Constructs a `Cursor` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+        fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+            Self::check_length(&value)?;
+
+            Ok(Self(value))
+        }
+    }
+    impl crate::constrained::Constrained for Cursor {
+        type Unconstrained = ::std::string::String;
+    }
+
+    impl ::std::convert::From<::std::string::String>
+        for crate::constrained::MaybeConstrained<crate::input::put_sync_run_input_internal::Cursor>
+    {
+        fn from(value: ::std::string::String) -> Self {
+            Self::Unconstrained(value)
+        }
+    }
+
+    impl ::std::fmt::Display for Cursor {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            self.0.fmt(f)
+        }
+    }
+
+    impl ::std::convert::From<Cursor> for ::std::string::String {
+        fn from(value: Cursor) -> Self {
+            value.into_inner()
+        }
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    ///
+    /// This is a constrained type because its corresponding modeled Smithy shape has one or more
+    /// [constraint traits]. Use [`Summary::try_from`] to construct values of this type.
+    ///
+    /// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+    ///
+    #[derive(
+        ::std::clone::Clone,
+        ::std::cmp::Eq,
+        ::std::cmp::PartialEq,
+        ::std::fmt::Debug,
+        ::std::hash::Hash,
+    )]
+    pub(crate) struct Summary(pub(crate) ::std::string::String);
+    #[allow(dead_code)]
+    impl Summary {
+        /// Extracts a string slice containing the entire underlying `String`.
+        pub fn as_str(&self) -> &str {
+            &self.0
+        }
+
+        /// Returns an immutable reference to the underlying [`::std::string::String`].
+        pub fn inner(&self) -> &::std::string::String {
+            &self.0
+        }
+
+        /// Consumes the value, returning the underlying [`::std::string::String`].
+        pub fn into_inner(self) -> ::std::string::String {
+            self.0
+        }
+    }
+    impl Summary {
+        fn check_length(
+            string: &str,
+        ) -> ::std::result::Result<
+            (),
+            crate::input::put_sync_run_input_internal::summary_internal::ConstraintViolation,
+        > {
+            let length = string.chars().count();
+
+            if (1..=1000).contains(&length) {
+                Ok(())
+            } else {
+                Err(crate::input::put_sync_run_input_internal::summary_internal::ConstraintViolation::Length(length))
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for Summary {
+        type Error =
+            crate::input::put_sync_run_input_internal::summary_internal::ConstraintViolation;
+
+        /// Constructs a `Summary` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+        fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+            Self::check_length(&value)?;
+
+            Ok(Self(value))
+        }
+    }
+    impl crate::constrained::Constrained for Summary {
+        type Unconstrained = ::std::string::String;
+    }
+
+    impl ::std::convert::From<::std::string::String>
+        for crate::constrained::MaybeConstrained<crate::input::put_sync_run_input_internal::Summary>
+    {
+        fn from(value: ::std::string::String) -> Self {
+            Self::Unconstrained(value)
+        }
+    }
+
+    impl ::std::fmt::Display for Summary {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            self.0.fmt(f)
+        }
+    }
+
+    impl ::std::convert::From<Summary> for ::std::string::String {
+        fn from(value: Summary) -> Self {
+            value.into_inner()
+        }
+    }
+
+    pub(crate) mod cursor_internal {
+
+        #[derive(Debug, PartialEq)]
+        pub enum ConstraintViolation {
+            /// Error when a string doesn't satisfy its `@length` requirements.
+            Length(usize),
+        }
+
+        impl ::std::fmt::Display for ConstraintViolation {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                let message = match self {
+                    Self::Length(length) => {
+                        format!("Value with length {} provided for 'dev.fourkeys.synthetic#PutSyncRunInputCursor' failed to satisfy constraint: Member must have length between 1 and 255, inclusive", length)
+                    }
+                };
+                write!(f, "{message}")
+            }
+        }
+
+        impl ::std::error::Error for ConstraintViolation {}
+        impl ConstraintViolation {
+            pub(crate) fn as_validation_exception_field(
+                self,
+                path: ::std::string::String,
+            ) -> crate::model::ValidationExceptionField {
+                match self {
+                                Self::Length(length) => crate::model::ValidationExceptionField {
+                                message: format!("Value with length {} at '{}' failed to satisfy constraint: Member must have length between 1 and 255, inclusive", length, &path),
+                                path,
+                            },
+                            }
+            }
+        }
+    }
+    pub(crate) mod summary_internal {
+
+        #[derive(Debug, PartialEq)]
+        pub enum ConstraintViolation {
+            /// Error when a string doesn't satisfy its `@length` requirements.
+            Length(usize),
+        }
+
+        impl ::std::fmt::Display for ConstraintViolation {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                let message = match self {
+                    Self::Length(length) => {
+                        format!("Value with length {} provided for 'dev.fourkeys.synthetic#PutSyncRunInputSummary' failed to satisfy constraint: Member must have length between 1 and 1000, inclusive", length)
+                    }
+                };
+                write!(f, "{message}")
+            }
+        }
+
+        impl ::std::error::Error for ConstraintViolation {}
+        impl ConstraintViolation {
+            pub(crate) fn as_validation_exception_field(
+                self,
+                path: ::std::string::String,
+            ) -> crate::model::ValidationExceptionField {
+                match self {
+                                Self::Length(length) => crate::model::ValidationExceptionField {
+                                message: format!("Value with length {} at '{}' failed to satisfy constraint: Member must have length between 1 and 1000, inclusive", length, &path),
+                                path,
+                            },
+                            }
+            }
+        }
+    }
+}
+/// See [`PutSyncRunInput`](crate::input::PutSyncRunInput).
+pub mod put_sync_run_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `owner` was not provided but it is required when building `PutSyncRunInput`.
+        MissingOwner,
+        /// `name` was not provided but it is required when building `PutSyncRunInput`.
+        MissingName,
+        /// `kind` was not provided but it is required when building `PutSyncRunInput`.
+        MissingKind,
+        /// `started_at` was not provided but it is required when building `PutSyncRunInput`.
+        MissingStartedAt,
+        /// `finished_at` was not provided but it is required when building `PutSyncRunInput`.
+        MissingFinishedAt,
+        /// `summary` was not provided but it is required when building `PutSyncRunInput`.
+        MissingSummary,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingOwner => write!(f, "`owner` was not provided but it is required when building `PutSyncRunInput`"),
+                ConstraintViolation::MissingName => write!(f, "`name` was not provided but it is required when building `PutSyncRunInput`"),
+                ConstraintViolation::MissingKind => write!(f, "`kind` was not provided but it is required when building `PutSyncRunInput`"),
+                ConstraintViolation::MissingStartedAt => write!(f, "`started_at` was not provided but it is required when building `PutSyncRunInput`"),
+                ConstraintViolation::MissingFinishedAt => write!(f, "`finished_at` was not provided but it is required when building `PutSyncRunInput`"),
+                ConstraintViolation::MissingSummary => write!(f, "`summary` was not provided but it is required when building `PutSyncRunInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::PutSyncRunInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutSyncRunInput`](crate::input::PutSyncRunInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) owner: ::std::option::Option<::std::string::String>,
+        pub(crate) name: ::std::option::Option<::std::string::String>,
+        pub(crate) kind: ::std::option::Option<::std::string::String>,
+        pub(crate) cursor: ::std::option::Option<::std::string::String>,
+        pub(crate) started_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) finished_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) summary: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// GitHub の owner。
+        pub fn owner(mut self, input: ::std::string::String) -> Self {
+            self.owner = Some(input);
+            self
+        }
+        /// GitHub の repo の名（owner を除く）。
+        pub fn name(mut self, input: ::std::string::String) -> Self {
+            self.name = Some(input);
+            self
+        }
+        /// 取り込みの種類: `changes`（merge した変更）・`releases`・`commits`（デプロイの間の commit）。
+        pub fn kind(mut self, input: ::std::string::String) -> Self {
+            self.kind = Some(input);
+            self
+        }
+        /// 次の回の印（changes は取れた中で最も新しい merge の時）。
+        pub fn cursor(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.cursor = input;
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn started_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.started_at = Some(input);
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn finished_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.finished_at = Some(input);
+            self
+        }
+        /// 何件取ったか・何が落ちたか（人が読む字）。名を result にしないのは、生成した Rust の Result と重なるため。
+        pub fn summary(mut self, input: ::std::string::String) -> Self {
+            self.summary = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`PutSyncRunInput`](crate::input::PutSyncRunInput).
+        ///
+        /// The builder fails to construct a [`PutSyncRunInput`](crate::input::PutSyncRunInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::PutSyncRunInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::PutSyncRunInput, ConstraintViolation> {
+            Ok(crate::input::PutSyncRunInput {
+                owner: self.owner.ok_or(ConstraintViolation::MissingOwner)?,
+                name: self.name.ok_or(ConstraintViolation::MissingName)?,
+                kind: self.kind.ok_or(ConstraintViolation::MissingKind)?,
+                cursor: self.cursor,
+                started_at: self
+                    .started_at
+                    .ok_or(ConstraintViolation::MissingStartedAt)?,
+                finished_at: self
+                    .finished_at
+                    .ok_or(ConstraintViolation::MissingFinishedAt)?,
+                summary: self.summary.ok_or(ConstraintViolation::MissingSummary)?,
+            })
+        }
+    }
+}
+/// See [`GetSyncStateInput`](crate::input::GetSyncStateInput).
+pub(crate) mod get_sync_state_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `owner` was not provided but it is required when building `GetSyncStateInput`.
+        MissingOwner,
+        /// Constraint violation occurred building member `owner` when building `GetSyncStateInput`.
+        #[doc(hidden)]
+        Owner(crate::model::owner_internal::ConstraintViolation),
+        /// `name` was not provided but it is required when building `GetSyncStateInput`.
+        MissingName,
+        /// Constraint violation occurred building member `name` when building `GetSyncStateInput`.
+        #[doc(hidden)]
+        Name(crate::model::name_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingOwner => write!(f, "`owner` was not provided but it is required when building `GetSyncStateInput`"),
+                ConstraintViolation::Owner(_) => write!(f, "constraint violation occurred building member `owner` when building `GetSyncStateInput`"),
+                ConstraintViolation::MissingName => write!(f, "`name` was not provided but it is required when building `GetSyncStateInput`"),
+                ConstraintViolation::Name(_) => write!(f, "constraint violation occurred building member `name` when building `GetSyncStateInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                ConstraintViolation::MissingOwner => crate::model::ValidationExceptionField {
+                    message: format!(
+                        "Value at '{}/owner' failed to satisfy constraint: Member must not be null",
+                        path
+                    ),
+                    path: path + "/owner",
+                },
+                ConstraintViolation::Owner(inner) => {
+                    inner.as_validation_exception_field(path + "/owner")
+                }
+                ConstraintViolation::MissingName => crate::model::ValidationExceptionField {
+                    message: format!(
+                        "Value at '{}/name' failed to satisfy constraint: Member must not be null",
+                        path
+                    ),
+                    path: path + "/name",
+                },
+                ConstraintViolation::Name(inner) => {
+                    inner.as_validation_exception_field(path + "/name")
+                }
+            }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::GetSyncStateInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::GetSyncStateInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetSyncStateInput`](crate::input::GetSyncStateInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) owner:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Owner>>,
+        pub(crate) name:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
+    }
+    impl Builder {
+        /// GitHub の owner。
+        pub(crate) fn set_owner(
+            mut self,
+            input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Owner>>,
+        ) -> Self {
+            self.owner = Some(input.into());
+            self
+        }
+        /// GitHub の repo の名（owner を除く）。
+        pub(crate) fn set_name(
+            mut self,
+            input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        ) -> Self {
+            self.name = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`GetSyncStateInput`](crate::input::GetSyncStateInput).
+        ///
+        /// The builder fails to construct a [`GetSyncStateInput`](crate::input::GetSyncStateInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::GetSyncStateInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::GetSyncStateInput, ConstraintViolation> {
+            Ok(crate::input::GetSyncStateInput {
+                owner: self
+                    .owner
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Owner))
+                    .transpose()?
+                    .map(|v: crate::model::Owner| v.into())
+                    .ok_or(ConstraintViolation::MissingOwner)?,
+                name: self
+                    .name
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Name))
+                    .transpose()?
+                    .map(|v: crate::model::Name| v.into())
+                    .ok_or(ConstraintViolation::MissingName)?,
+            })
+        }
+    }
+}
+/// See [`GetSyncStateInput`](crate::input::GetSyncStateInput).
+pub mod get_sync_state_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `owner` was not provided but it is required when building `GetSyncStateInput`.
+        MissingOwner,
+        /// `name` was not provided but it is required when building `GetSyncStateInput`.
+        MissingName,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingOwner => write!(
+                    f,
+                    "`owner` was not provided but it is required when building `GetSyncStateInput`"
+                ),
+                ConstraintViolation::MissingName => write!(
+                    f,
+                    "`name` was not provided but it is required when building `GetSyncStateInput`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::GetSyncStateInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetSyncStateInput`](crate::input::GetSyncStateInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) owner: ::std::option::Option<::std::string::String>,
+        pub(crate) name: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// GitHub の owner。
+        pub fn owner(mut self, input: ::std::string::String) -> Self {
+            self.owner = Some(input);
+            self
+        }
+        /// GitHub の repo の名（owner を除く）。
+        pub fn name(mut self, input: ::std::string::String) -> Self {
+            self.name = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`GetSyncStateInput`](crate::input::GetSyncStateInput).
+        ///
+        /// The builder fails to construct a [`GetSyncStateInput`](crate::input::GetSyncStateInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::GetSyncStateInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::GetSyncStateInput, ConstraintViolation> {
+            Ok(crate::input::GetSyncStateInput {
+                owner: self.owner.ok_or(ConstraintViolation::MissingOwner)?,
+                name: self.name.ok_or(ConstraintViolation::MissingName)?,
+            })
         }
     }
 }

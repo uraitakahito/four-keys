@@ -623,3 +623,110 @@ async fn 閉じた障害の同じ中身の打ち直しは_200() {
         .await;
     assert_eq!(status, StatusCode::CONFLICT, "違う版: {value}");
 }
+
+const SHA1: &str = "6548261d91f6d65508d6091447fe3d82655f9eb9";
+const SHA2: &str = "50030e2856e876b14382172b31106252c6182579";
+
+#[tokio::test]
+async fn 取り込みは同じ物を_2_度足さず_最後の回を種類ごとに返す() {
+    let app = App::new().await;
+    app.add_repo("uraitakahito/roster", json!({"deployFrom": "merge"}))
+        .await;
+    let change = json!({"number": 98, "title": "test: 移行を移す（AI-59）", "author": "uraitakahito", "isBot": false,
+        "headRef": "ai-59/released", "firstCommitAt": "2026-12-03T11:29:50Z", "createdAt": "2026-12-03T11:30:23Z",
+        "mergedAt": "2026-12-03T11:38:50Z", "mergeSha": SHA1});
+    let (status, value) = app
+        .send(
+            Method::POST,
+            "/api/repos/uraitakahito/roster/changes",
+            Some(json!({"changes": [change.clone()]})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{value}");
+    assert_eq!(value, json!({"added": 1, "known": 0}));
+    let (_, value) = app
+        .send(
+            Method::POST,
+            "/api/repos/uraitakahito/roster/changes",
+            Some(json!({"changes": [change]})),
+        )
+        .await;
+    assert_eq!(value, json!({"added": 0, "known": 1}));
+    let (status, _) = app
+        .send(
+            Method::POST,
+            "/api/repos/uraitakahito/none/changes",
+            Some(json!({"changes": []})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    let (_, value) = app
+        .send(
+            Method::POST,
+            "/api/repos/uraitakahito/roster/releases",
+            Some(json!({"releases": [{"tag": "v1.0.0", "sha": SHA1, "publishedAt": "2026-12-03T12:00:00Z"}]})),
+        )
+        .await;
+    assert_eq!(value, json!({"added": 1, "known": 0}));
+
+    // merge をデプロイと数える repo は sha だけで受ける。
+    let (status, value) = app
+        .deploy(
+            "merge:uraitakahito.roster:98",
+            json!({"repo": "uraitakahito/roster", "sha": SHA1, "startedAt": "2026-12-03T11:38:50Z", "source": "merge"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{value}");
+    let (_, value) = app
+        .send(
+            Method::POST,
+            "/api/deployments/merge:uraitakahito.roster:98/commits",
+            Some(json!({"shas": [SHA1, SHA2]})),
+        )
+        .await;
+    assert_eq!(value, json!({"added": 2, "known": 0}));
+    let (_, value) = app
+        .send(
+            Method::POST,
+            "/api/deployments/merge:uraitakahito.roster:98/commits",
+            Some(json!({"shas": [SHA1]})),
+        )
+        .await;
+    assert_eq!(value, json!({"added": 0, "known": 1}));
+    let (status, _) = app
+        .send(
+            Method::POST,
+            "/api/deployments/none/commits",
+            Some(json!({"shas": [SHA1]})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    for (kind, cursor, at) in [
+        ("changes", "2026-12-02T00:00:00Z", "2026-12-03T00:00:00Z"),
+        ("changes", "2026-12-03T11:38:50Z", "2026-12-04T00:00:00Z"),
+        ("releases", "v1.0.0", "2026-12-04T00:00:00Z"),
+    ] {
+        let (status, value) = app
+            .send(
+                Method::POST,
+                "/api/repos/uraitakahito/roster/sync-runs",
+                Some(json!({"kind": kind, "cursor": cursor, "startedAt": at, "finishedAt": at, "summary": "1 件"})),
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK, "{value}");
+    }
+    let (_, value) = app
+        .send(
+            Method::GET,
+            "/api/repos/uraitakahito/roster/sync-state",
+            None,
+        )
+        .await;
+    let runs = value["runs"].as_array().unwrap();
+    assert_eq!(runs.len(), 2, "{value}");
+    assert_eq!(runs[0]["kind"], "changes");
+    assert_eq!(runs[0]["cursor"], "2026-12-03T11:38:50Z", "最後の回");
+    assert_eq!(runs[1]["kind"], "releases");
+}

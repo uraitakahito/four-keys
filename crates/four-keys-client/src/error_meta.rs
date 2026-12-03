@@ -173,6 +173,57 @@ impl From<crate::operation::get_health::GetHealthError> for Error {
 impl<R>
     From<
         ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::get_sync_state::GetSyncStateError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::get_sync_state::GetSyncStateError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::get_sync_state::GetSyncStateError> for Error {
+    fn from(err: crate::operation::get_sync_state::GetSyncStateError) -> Self {
+        match err {
+            crate::operation::get_sync_state::GetSyncStateError::NotFound(inner) => {
+                Error::NotFound(inner)
+            }
+            crate::operation::get_sync_state::GetSyncStateError::Forbidden(inner) => {
+                Error::Forbidden(inner)
+            }
+            crate::operation::get_sync_state::GetSyncStateError::PayloadTooLarge(inner) => {
+                Error::PayloadTooLarge(inner)
+            }
+            crate::operation::get_sync_state::GetSyncStateError::InternalError(inner) => {
+                Error::InternalError(inner)
+            }
+            crate::operation::get_sync_state::GetSyncStateError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::get_sync_state::GetSyncStateError::Unhandled(inner) => {
+                Error::Unhandled(inner)
+            }
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
             crate::operation::list_deployments::ListDeploymentsError,
             R,
         >,
@@ -377,6 +428,57 @@ impl From<crate::operation::open_incident::OpenIncidentError> for Error {
 impl<R>
     From<
         ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::put_changes::PutChangesError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::put_changes::PutChangesError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::put_changes::PutChangesError> for Error {
+    fn from(err: crate::operation::put_changes::PutChangesError) -> Self {
+        match err {
+            crate::operation::put_changes::PutChangesError::NotFound(inner) => {
+                Error::NotFound(inner)
+            }
+            crate::operation::put_changes::PutChangesError::Forbidden(inner) => {
+                Error::Forbidden(inner)
+            }
+            crate::operation::put_changes::PutChangesError::PayloadTooLarge(inner) => {
+                Error::PayloadTooLarge(inner)
+            }
+            crate::operation::put_changes::PutChangesError::InternalError(inner) => {
+                Error::InternalError(inner)
+            }
+            crate::operation::put_changes::PutChangesError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::put_changes::PutChangesError::Unhandled(inner) => {
+                Error::Unhandled(inner)
+            }
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
             crate::operation::put_deployment::PutDeploymentError,
             R,
         >,
@@ -431,6 +533,96 @@ impl From<crate::operation::put_deployment::PutDeploymentError> for Error {
 impl<R>
     From<
         ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::put_deployment_commits::PutDeploymentCommitsError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::put_deployment_commits::PutDeploymentCommitsError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::put_deployment_commits::PutDeploymentCommitsError> for Error {
+    fn from(err: crate::operation::put_deployment_commits::PutDeploymentCommitsError) -> Self {
+        match err {
+            crate::operation::put_deployment_commits::PutDeploymentCommitsError::NotFound(inner) => Error::NotFound(inner),
+            crate::operation::put_deployment_commits::PutDeploymentCommitsError::Forbidden(inner) => Error::Forbidden(inner),
+            crate::operation::put_deployment_commits::PutDeploymentCommitsError::PayloadTooLarge(inner) => Error::PayloadTooLarge(inner),
+            crate::operation::put_deployment_commits::PutDeploymentCommitsError::InternalError(inner) => Error::InternalError(inner),
+            crate::operation::put_deployment_commits::PutDeploymentCommitsError::Unavailable(inner) => Error::Unavailable(inner),
+            crate::operation::put_deployment_commits::PutDeploymentCommitsError::Unhandled(inner) => Error::Unhandled(inner),
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::put_releases::PutReleasesError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::put_releases::PutReleasesError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::put_releases::PutReleasesError> for Error {
+    fn from(err: crate::operation::put_releases::PutReleasesError) -> Self {
+        match err {
+            crate::operation::put_releases::PutReleasesError::NotFound(inner) => {
+                Error::NotFound(inner)
+            }
+            crate::operation::put_releases::PutReleasesError::Forbidden(inner) => {
+                Error::Forbidden(inner)
+            }
+            crate::operation::put_releases::PutReleasesError::PayloadTooLarge(inner) => {
+                Error::PayloadTooLarge(inner)
+            }
+            crate::operation::put_releases::PutReleasesError::InternalError(inner) => {
+                Error::InternalError(inner)
+            }
+            crate::operation::put_releases::PutReleasesError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::put_releases::PutReleasesError::Unhandled(inner) => {
+                Error::Unhandled(inner)
+            }
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
             crate::operation::put_repo::PutRepoError,
             R,
         >,
@@ -469,6 +661,57 @@ impl From<crate::operation::put_repo::PutRepoError> for Error {
                 Error::Unavailable(inner)
             }
             crate::operation::put_repo::PutRepoError::Unhandled(inner) => Error::Unhandled(inner),
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::put_sync_run::PutSyncRunError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::put_sync_run::PutSyncRunError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::put_sync_run::PutSyncRunError> for Error {
+    fn from(err: crate::operation::put_sync_run::PutSyncRunError) -> Self {
+        match err {
+            crate::operation::put_sync_run::PutSyncRunError::NotFound(inner) => {
+                Error::NotFound(inner)
+            }
+            crate::operation::put_sync_run::PutSyncRunError::Forbidden(inner) => {
+                Error::Forbidden(inner)
+            }
+            crate::operation::put_sync_run::PutSyncRunError::PayloadTooLarge(inner) => {
+                Error::PayloadTooLarge(inner)
+            }
+            crate::operation::put_sync_run::PutSyncRunError::InternalError(inner) => {
+                Error::InternalError(inner)
+            }
+            crate::operation::put_sync_run::PutSyncRunError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::put_sync_run::PutSyncRunError::Unhandled(inner) => {
+                Error::Unhandled(inner)
+            }
         }
     }
 }

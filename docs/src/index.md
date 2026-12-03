@@ -11,6 +11,6 @@
 
 - 画面は持たない。API と CLI（`four-keys`）だけを持ち、画面は callboard と hexascope が API を読んで描く。
 - 障害は、人か担当が `four-keys incident open` と `close` の 2 行で記す。起こし直しは roster が送る。
-- GitHub と git の履歴は、手元の CLI が読んで送る（サーバーは秘密を持たない）。
+- GitHub と git の履歴は、手元の CLI（`four-keys sync`）が `gh` と `git` で読んで送る（サーバーは秘密を持たない）。
 
 作っている途中（まだ版を出していない）。作る段は [開発](development.md)。

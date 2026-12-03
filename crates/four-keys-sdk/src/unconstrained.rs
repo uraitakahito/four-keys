@@ -38,3 +38,107 @@ pub(crate) mod image_aliases_unconstrained {
         }
     }
 }
+pub(crate) mod change_list_unconstrained {
+
+    #[derive(Debug, Clone)]
+    pub(crate) struct ChangeListUnconstrained(
+        pub(crate) std::vec::Vec<crate::model::change_internal::Builder>,
+    );
+
+    impl From<ChangeListUnconstrained>
+        for crate::constrained::MaybeConstrained<crate::model::ChangeList>
+    {
+        fn from(value: ChangeListUnconstrained) -> Self {
+            Self::Unconstrained(value)
+        }
+    }
+    impl std::convert::TryFrom<ChangeListUnconstrained> for crate::model::ChangeList {
+        type Error = crate::model::change_list_internal::ConstraintViolation;
+        fn try_from(value: ChangeListUnconstrained) -> std::result::Result<Self, Self::Error> {
+            let res: ::std::result::Result<
+                ::std::vec::Vec<crate::model::Change>,
+                (usize, crate::model::change_internal::ConstraintViolation),
+            > = value
+                .0
+                .into_iter()
+                .enumerate()
+                .map(|(idx, inner)| {
+                    inner
+                        .try_into()
+                        .map_err(|inner_violation| (idx, inner_violation))
+                })
+                .collect();
+            let inner =
+                res.map_err(|(idx, inner_violation)| Self::Error::Member(idx, inner_violation))?;
+            Self::try_from(inner)
+        }
+    }
+}
+pub(crate) mod release_list_unconstrained {
+
+    #[derive(Debug, Clone)]
+    pub(crate) struct ReleaseListUnconstrained(
+        pub(crate) std::vec::Vec<crate::model::release_internal::Builder>,
+    );
+
+    impl From<ReleaseListUnconstrained>
+        for crate::constrained::MaybeConstrained<crate::model::ReleaseList>
+    {
+        fn from(value: ReleaseListUnconstrained) -> Self {
+            Self::Unconstrained(value)
+        }
+    }
+    impl std::convert::TryFrom<ReleaseListUnconstrained> for crate::model::ReleaseList {
+        type Error = crate::model::release_list_internal::ConstraintViolation;
+        fn try_from(value: ReleaseListUnconstrained) -> std::result::Result<Self, Self::Error> {
+            let res: ::std::result::Result<
+                ::std::vec::Vec<crate::model::Release>,
+                (usize, crate::model::release_internal::ConstraintViolation),
+            > = value
+                .0
+                .into_iter()
+                .enumerate()
+                .map(|(idx, inner)| {
+                    inner
+                        .try_into()
+                        .map_err(|inner_violation| (idx, inner_violation))
+                })
+                .collect();
+            let inner =
+                res.map_err(|(idx, inner_violation)| Self::Error::Member(idx, inner_violation))?;
+            Self::try_from(inner)
+        }
+    }
+}
+pub(crate) mod sha_list_unconstrained {
+
+    #[derive(Debug, Clone)]
+    pub(crate) struct ShaListUnconstrained(pub(crate) std::vec::Vec<::std::string::String>);
+
+    impl From<ShaListUnconstrained> for crate::constrained::MaybeConstrained<crate::model::ShaList> {
+        fn from(value: ShaListUnconstrained) -> Self {
+            Self::Unconstrained(value)
+        }
+    }
+    impl std::convert::TryFrom<ShaListUnconstrained> for crate::model::ShaList {
+        type Error = crate::model::sha_list_internal::ConstraintViolation;
+        fn try_from(value: ShaListUnconstrained) -> std::result::Result<Self, Self::Error> {
+            let res: ::std::result::Result<
+                ::std::vec::Vec<crate::model::Sha>,
+                (usize, crate::model::sha_internal::ConstraintViolation),
+            > = value
+                .0
+                .into_iter()
+                .enumerate()
+                .map(|(idx, inner)| {
+                    inner
+                        .try_into()
+                        .map_err(|inner_violation| (idx, inner_violation))
+                })
+                .collect();
+            let inner =
+                res.map_err(|(idx, inner_violation)| Self::Error::Member(idx, inner_violation))?;
+            Self::try_from(inner)
+        }
+    }
+}

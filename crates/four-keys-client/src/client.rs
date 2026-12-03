@@ -137,6 +137,8 @@ pub mod customize;
 
 mod get_health;
 
+mod get_sync_state;
+
 mod list_deployments;
 
 mod list_incidents;
@@ -145,6 +147,14 @@ mod list_repos;
 
 mod open_incident;
 
+mod put_changes;
+
 mod put_deployment;
 
+mod put_deployment_commits;
+
+mod put_releases;
+
 mod put_repo;
+
+mod put_sync_run;

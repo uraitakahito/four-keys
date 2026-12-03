@@ -18,8 +18,8 @@ create table repos(
 ) strict;
 create index repos_name on repos(name, seq);
 
--- デプロイ（動き始めた回）。id は送り手が決める（2 度送っても 1 件）。版か digest のどちらかが要る。
--- sha は送り手が知っている時だけ（無ければ読む時に release の tag から引く。段 5）。
+-- デプロイ（動き始めた回）。id は送り手が決める（2 度送っても 1 件）。版・digest・sha のどれかが要る
+-- （merge をデプロイと数える repo は sha だけ）。sha は送り手が知っている時だけ（無ければ読む時に release の tag から引く）。
 -- source: roster（起こし直し）・cli（four-keys deploy）・release・merge。
 create table deployments(
   seq         integer primary key autoincrement,
@@ -32,7 +32,7 @@ create table deployments(
   started_at  text not null,
   source      text not null check(source in ('roster', 'cli', 'release', 'merge')),
   received_at text not null,
-  check(version is not null or digest is not null)
+  check(version is not null or digest is not null or sha is not null)
 ) strict;
 create index deployments_repo_started on deployments(repo, started_at, id);
 create index deployments_started on deployments(started_at, id);

@@ -5,11 +5,23 @@ pub use crate::types::_deployment::Deployment;
 
 pub use crate::types::_incident::Incident;
 
+pub use crate::types::_change::Change;
+
+pub use crate::types::_release::Release;
+
+pub use crate::types::_sync_run::SyncRun;
+
+mod _change;
+
 mod _deployment;
 
 mod _incident;
 
+mod _release;
+
 mod _repo;
+
+mod _sync_run;
 
 /// Builders
 pub mod builders;

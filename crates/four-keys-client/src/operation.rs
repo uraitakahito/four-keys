@@ -6,6 +6,9 @@ pub mod close_incident;
 /// Types for the `GetHealth` operation.
 pub mod get_health;
 
+/// Types for the `GetSyncState` operation.
+pub mod get_sync_state;
+
 /// Types for the `ListDeployments` operation.
 pub mod list_deployments;
 
@@ -18,8 +21,20 @@ pub mod list_repos;
 /// Types for the `OpenIncident` operation.
 pub mod open_incident;
 
+/// Types for the `PutChanges` operation.
+pub mod put_changes;
+
 /// Types for the `PutDeployment` operation.
 pub mod put_deployment;
 
+/// Types for the `PutDeploymentCommits` operation.
+pub mod put_deployment_commits;
+
+/// Types for the `PutReleases` operation.
+pub mod put_releases;
+
 /// Types for the `PutRepo` operation.
 pub mod put_repo;
+
+/// Types for the `PutSyncRun` operation.
+pub mod put_sync_run;

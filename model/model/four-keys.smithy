@@ -1,7 +1,7 @@
 $version: "2"
 
 // four-keys の API の定義。server の骨（crates/four-keys-sdk/）と、CLI が使う呼ぶ側の crate（crates/four-keys-client/）を、
-// ここから ci/gen.sh で作る。操作は段ごとに足す（段 3・4: repo・デプロイ・障害。取り込み・数・候補は段 5〜7）。
+// ここから ci/gen.sh で作る。操作は段ごとに足す（段 3・4: repo・デプロイ・障害。段 5: 取り込み。数・候補は段 6・7）。
 namespace dev.fourkeys
 
 use aws.protocols#restJson1
@@ -23,6 +23,11 @@ service FourKeys {
         OpenIncident
         CloseIncident
         ListIncidents
+        PutChanges
+        PutReleases
+        PutDeploymentCommits
+        PutSyncRun
+        GetSyncState
     ]
     errors: [
         Forbidden
@@ -266,7 +271,7 @@ list RepoList {
 // ---- デプロイ ----
 
 /// デプロイを記す（roster の起こし直し・CLI の `four-keys deploy`）。同じ id で同じ中身なら何もしない（送り直しのため）。
-/// 版か digest のどちらかが要る。repo は、名か、repo の image の名・前の名から引く。
+/// 版・digest・sha のどれかが要る（merge をデプロイと数える repo は sha だけ）。repo は、名か、repo の image の名・前の名から引く。
 @idempotent
 @http(method: "PUT", uri: "/api/deployments/{id}", code: 200)
 operation PutDeployment {
@@ -478,4 +483,238 @@ structure Incident {
 
 list IncidentList {
     member: Incident
+}
+
+// ---- 取り込み（CLI の four-keys sync が、GitHub と手元の git から読んで送る） ----
+
+/// 取り込みの 1 回で送る数の上限。
+@length(min: 0, max: 500)
+list ChangeList {
+    member: Change
+}
+
+/// merge した変更（PR）。merge の後は変わらないので、repo と番号で 1 件（2 度目は数えるだけで足さない）。
+structure Change {
+    @required
+    @range(min: 1)
+    number: Long
+
+    @required
+    @length(min: 0, max: 1000)
+    title: String
+
+    /// 書いた人（GitHub の login）。
+    @required
+    @length(min: 1, max: 100)
+    author: String
+
+    /// bot が書いた物（Dependabot など）。リードタイムから除く。
+    @required
+    isBot: Boolean
+
+    /// merge した branch の名。
+    @required
+    @length(min: 1, max: 255)
+    headRef: String
+
+    /// 最初の commit の時（書き始め）。
+    firstCommitAt: DateTime
+
+    /// PR を開いた時。
+    @required
+    createdAt: DateTime
+
+    /// 最初の review の時。
+    firstReviewAt: DateTime
+
+    @required
+    mergedAt: DateTime
+
+    @required
+    mergeSha: Sha
+}
+
+/// merge した変更を足す。
+@http(method: "POST", uri: "/api/repos/{owner}/{name}/changes", code: 200)
+operation PutChanges {
+    input := {
+        @required
+        @httpLabel
+        owner: Owner
+
+        @required
+        @httpLabel
+        name: Name
+
+        @required
+        changes: ChangeList
+    }
+    output := {
+        /// 新しく足した数。
+        @required
+        added: Integer
+
+        /// もうあった数。
+        @required
+        known: Integer
+    }
+    errors: [
+        NotFound
+    ]
+}
+
+@length(min: 0, max: 500)
+list ReleaseList {
+    member: Release
+}
+
+/// release（下書きでも pre-release でもない物）。repo と tag で 1 件。
+structure Release {
+    @required
+    @length(min: 1, max: 255)
+    tag: String
+
+    /// tag の指す commit。
+    @required
+    sha: Sha
+
+    @required
+    publishedAt: DateTime
+}
+
+/// release を足す。
+@http(method: "POST", uri: "/api/repos/{owner}/{name}/releases", code: 200)
+operation PutReleases {
+    input := {
+        @required
+        @httpLabel
+        owner: Owner
+
+        @required
+        @httpLabel
+        name: Name
+
+        @required
+        releases: ReleaseList
+    }
+    output := {
+        @required
+        added: Integer
+
+        @required
+        known: Integer
+    }
+    errors: [
+        NotFound
+    ]
+}
+
+@length(min: 0, max: 5000)
+list ShaList {
+    member: Sha
+}
+
+/// デプロイに入った commit（前に動いたデプロイとの間。手元の git の履歴から）を足す。デプロイと commit で 1 件。
+@http(method: "POST", uri: "/api/deployments/{id}/commits", code: 200)
+operation PutDeploymentCommits {
+    input := {
+        @required
+        @httpLabel
+        id: DeploymentId
+
+        @required
+        shas: ShaList
+    }
+    output := {
+        @required
+        added: Integer
+
+        @required
+        known: Integer
+    }
+    errors: [
+        NotFound
+    ]
+}
+
+/// 取り込みの種類: `changes`（merge した変更）・`releases`・`commits`（デプロイの間の commit）。
+@pattern("^(changes|releases|commits)$")
+string SyncKind
+
+/// 取り込みの 1 回を記す。次の回は、種類ごとの最後の印（cursor）から取る。
+@http(method: "POST", uri: "/api/repos/{owner}/{name}/sync-runs", code: 200)
+operation PutSyncRun {
+    input := {
+        @required
+        @httpLabel
+        owner: Owner
+
+        @required
+        @httpLabel
+        name: Name
+
+        @required
+        kind: SyncKind
+
+        /// 次の回の印（changes は取れた中で最も新しい merge の時）。
+        @length(min: 1, max: 255)
+        cursor: String
+
+        @required
+        startedAt: DateTime
+
+        @required
+        finishedAt: DateTime
+
+        /// 何件取ったか・何が落ちたか（人が読む字）。名を result にしないのは、生成した Rust の Result と重なるため。
+        @required
+        @length(min: 1, max: 1000)
+        summary: String
+    }
+    output := {}
+    errors: [
+        NotFound
+    ]
+}
+
+/// repo の取り込みの今: 種類ごとの最後の回。
+@readonly
+@http(method: "GET", uri: "/api/repos/{owner}/{name}/sync-state", code: 200)
+operation GetSyncState {
+    input := {
+        @required
+        @httpLabel
+        owner: Owner
+
+        @required
+        @httpLabel
+        name: Name
+    }
+    output := {
+        @required
+        runs: SyncRunList
+    }
+    errors: [
+        NotFound
+    ]
+}
+
+list SyncRunList {
+    member: SyncRun
+}
+
+structure SyncRun {
+    @required
+    kind: SyncKind
+
+    cursor: String
+
+    @required
+    startedAt: DateTime
+
+    @required
+    finishedAt: DateTime
+
+    @required
+    summary: String
 }
