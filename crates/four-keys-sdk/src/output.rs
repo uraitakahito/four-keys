@@ -310,6 +310,58 @@ impl GetSyncStateOutput {
         crate::output::get_sync_state_output::Builder::default()
     }
 }
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
+pub struct GetMetricsOutput {
+    /// 時刻（RFC 3339）。
+    pub from: ::aws_smithy_types::DateTime,
+    /// 時刻（RFC 3339）。
+    pub to: ::aws_smithy_types::DateTime,
+    #[allow(missing_docs)] // documentation missing in model
+    pub repos: ::std::vec::Vec<crate::model::RepoNumbers>,
+}
+impl GetMetricsOutput {
+    /// 時刻（RFC 3339）。
+    pub fn from(&self) -> &::aws_smithy_types::DateTime {
+        &self.from
+    }
+    /// 時刻（RFC 3339）。
+    pub fn to(&self) -> &::aws_smithy_types::DateTime {
+        &self.to
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn repos(&self) -> &[crate::model::RepoNumbers] {
+        use std::ops::Deref;
+        self.repos.deref()
+    }
+}
+impl GetMetricsOutput {
+    /// Creates a new builder-style object to manufacture [`GetMetricsOutput`](crate::output::GetMetricsOutput).
+    pub fn builder() -> crate::output::get_metrics_output::Builder {
+        crate::output::get_metrics_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
+pub struct ListChangesOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub changes: ::std::vec::Vec<crate::model::ChangeLead>,
+}
+impl ListChangesOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn changes(&self) -> &[crate::model::ChangeLead] {
+        use std::ops::Deref;
+        self.changes.deref()
+    }
+}
+impl ListChangesOutput {
+    /// Creates a new builder-style object to manufacture [`ListChangesOutput`](crate::output::ListChangesOutput).
+    pub fn builder() -> crate::output::list_changes_output::Builder {
+        crate::output::list_changes_output::Builder::default()
+    }
+}
 /// See [`GetHealthOutput`](crate::output::GetHealthOutput).
 pub mod get_health_output {
 
@@ -1056,6 +1108,139 @@ pub mod get_sync_state_output {
         ) -> Result<crate::output::GetSyncStateOutput, ConstraintViolation> {
             Ok(crate::output::GetSyncStateOutput {
                 runs: self.runs.ok_or(ConstraintViolation::MissingRuns)?,
+            })
+        }
+    }
+}
+/// See [`GetMetricsOutput`](crate::output::GetMetricsOutput).
+pub mod get_metrics_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `from` was not provided but it is required when building `GetMetricsOutput`.
+        MissingFrom,
+        /// `to` was not provided but it is required when building `GetMetricsOutput`.
+        MissingTo,
+        /// `repos` was not provided but it is required when building `GetMetricsOutput`.
+        MissingRepos,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingFrom => write!(
+                    f,
+                    "`from` was not provided but it is required when building `GetMetricsOutput`"
+                ),
+                ConstraintViolation::MissingTo => write!(
+                    f,
+                    "`to` was not provided but it is required when building `GetMetricsOutput`"
+                ),
+                ConstraintViolation::MissingRepos => write!(
+                    f,
+                    "`repos` was not provided but it is required when building `GetMetricsOutput`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::GetMetricsOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetMetricsOutput`](crate::output::GetMetricsOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) repos: ::std::option::Option<::std::vec::Vec<crate::model::RepoNumbers>>,
+    }
+    impl Builder {
+        /// 時刻（RFC 3339）。
+        pub fn from(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.from = Some(input);
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn to(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.to = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn repos(mut self, input: ::std::vec::Vec<crate::model::RepoNumbers>) -> Self {
+            self.repos = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`GetMetricsOutput`](crate::output::GetMetricsOutput).
+        ///
+        /// The builder fails to construct a [`GetMetricsOutput`](crate::output::GetMetricsOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::GetMetricsOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::GetMetricsOutput, ConstraintViolation> {
+            Ok(crate::output::GetMetricsOutput {
+                from: self.from.ok_or(ConstraintViolation::MissingFrom)?,
+                to: self.to.ok_or(ConstraintViolation::MissingTo)?,
+                repos: self.repos.ok_or(ConstraintViolation::MissingRepos)?,
+            })
+        }
+    }
+}
+/// See [`ListChangesOutput`](crate::output::ListChangesOutput).
+pub mod list_changes_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `changes` was not provided but it is required when building `ListChangesOutput`.
+        MissingChanges,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingChanges => write!(f, "`changes` was not provided but it is required when building `ListChangesOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::ListChangesOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListChangesOutput`](crate::output::ListChangesOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) changes: ::std::option::Option<::std::vec::Vec<crate::model::ChangeLead>>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn changes(mut self, input: ::std::vec::Vec<crate::model::ChangeLead>) -> Self {
+            self.changes = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`ListChangesOutput`](crate::output::ListChangesOutput).
+        ///
+        /// The builder fails to construct a [`ListChangesOutput`](crate::output::ListChangesOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::ListChangesOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::ListChangesOutput, ConstraintViolation> {
+            Ok(crate::output::ListChangesOutput {
+                changes: self.changes.ok_or(ConstraintViolation::MissingChanges)?,
             })
         }
     }

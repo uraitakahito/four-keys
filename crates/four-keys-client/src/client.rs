@@ -137,7 +137,11 @@ pub mod customize;
 
 mod get_health;
 
+mod get_metrics;
+
 mod get_sync_state;
+
+mod list_changes;
 
 mod list_deployments;
 

@@ -179,7 +179,9 @@
 //!    let app = FourKeys::builder(config)
 //!        .close_incident(close_incident)
 //!        .get_health(get_health)
+//!        .get_metrics(get_metrics)
 //!        .get_sync_state(get_sync_state)
+//!        .list_changes(list_changes)
 //!        .list_deployments(list_deployments)
 //!        .list_incidents(list_incidents)
 //!        .list_repos(list_repos)
@@ -215,7 +217,15 @@
 //!     todo!()
 //! }
 //!
+//! async fn get_metrics(input: input::GetMetricsInput) -> Result<output::GetMetricsOutput, error::GetMetricsError> {
+//!     todo!()
+//! }
+//!
 //! async fn get_sync_state(input: input::GetSyncStateInput) -> Result<output::GetSyncStateOutput, error::GetSyncStateError> {
+//!     todo!()
+//! }
+//!
+//! async fn list_changes(input: input::ListChangesInput) -> Result<output::ListChangesOutput, error::ListChangesError> {
 //!     todo!()
 //! }
 //!

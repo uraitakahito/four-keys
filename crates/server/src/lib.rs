@@ -9,6 +9,7 @@ mod generated;
 mod guard;
 mod incidents;
 mod ingest;
+mod metrics;
 mod repos;
 
 use std::sync::Arc;
@@ -89,6 +90,14 @@ pub fn app_with(db: Arc<Db>, timeout: Duration) -> Router {
         .get_sync_state({
             let db = db.clone();
             move |input| ingest::get_sync_state(db.clone(), input)
+        })
+        .get_metrics({
+            let db = db.clone();
+            move |input| metrics::get_metrics(db.clone(), input)
+        })
+        .list_changes({
+            let db = db.clone();
+            move |input| metrics::list_changes(db.clone(), input)
         })
         .build()
         .expect("どの操作にも handler がある");

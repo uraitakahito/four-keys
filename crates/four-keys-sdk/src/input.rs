@@ -562,6 +562,98 @@ impl GetSyncStateInput {
     }
 }
 
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct GetMetricsInput {
+    /// repo の名: `<owner>
+    /// /
+    /// <name>
+    /// `（GitHub の名と同じ字）。
+    /// </name>
+    /// </owner>
+    pub repo: ::std::option::Option<::std::string::String>,
+    /// 時刻（RFC 3339）。
+    pub from: ::std::option::Option<::aws_smithy_types::DateTime>,
+    /// 時刻（RFC 3339）。
+    pub to: ::std::option::Option<::aws_smithy_types::DateTime>,
+}
+impl GetMetricsInput {
+    /// repo の名: `<owner>
+    /// /
+    /// <name>
+    /// `（GitHub の名と同じ字）。
+    /// </name>
+    /// </owner>
+    pub fn repo(&self) -> ::std::option::Option<&str> {
+        self.repo.as_deref()
+    }
+    /// 時刻（RFC 3339）。
+    pub fn from(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.from.as_ref()
+    }
+    /// 時刻（RFC 3339）。
+    pub fn to(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.to.as_ref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::GetMetricsInput {
+    type Unconstrained = crate::input::get_metrics_input_internal::Builder;
+}
+impl GetMetricsInput {
+    /// Creates a new builder-style object to manufacture [`GetMetricsInput`](crate::input::GetMetricsInput).
+    pub fn builder() -> crate::input::get_metrics_input::Builder {
+        crate::input::get_metrics_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ListChangesInput {
+    /// repo の名: `<owner>
+    /// /
+    /// <name>
+    /// `（GitHub の名と同じ字）。
+    /// </name>
+    /// </owner>
+    pub repo: ::std::option::Option<::std::string::String>,
+    /// 時刻（RFC 3339）。
+    pub from: ::std::option::Option<::aws_smithy_types::DateTime>,
+    /// 時刻（RFC 3339）。
+    pub to: ::std::option::Option<::aws_smithy_types::DateTime>,
+}
+impl ListChangesInput {
+    /// repo の名: `<owner>
+    /// /
+    /// <name>
+    /// `（GitHub の名と同じ字）。
+    /// </name>
+    /// </owner>
+    pub fn repo(&self) -> ::std::option::Option<&str> {
+        self.repo.as_deref()
+    }
+    /// 時刻（RFC 3339）。
+    pub fn from(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.from.as_ref()
+    }
+    /// 時刻（RFC 3339）。
+    pub fn to(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.to.as_ref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::ListChangesInput {
+    type Unconstrained = crate::input::list_changes_input_internal::Builder;
+}
+impl ListChangesInput {
+    /// Creates a new builder-style object to manufacture [`ListChangesInput`](crate::input::ListChangesInput).
+    pub fn builder() -> crate::input::list_changes_input::Builder {
+        crate::input::list_changes_input::Builder::default()
+    }
+}
+
 /// See [`GetHealthInput`](crate::input::GetHealthInput).
 pub(crate) mod get_health_input_internal {
 
@@ -3926,6 +4018,366 @@ pub mod get_sync_state_input {
                 owner: self.owner.ok_or(ConstraintViolation::MissingOwner)?,
                 name: self.name.ok_or(ConstraintViolation::MissingName)?,
             })
+        }
+    }
+}
+/// See [`GetMetricsInput`](crate::input::GetMetricsInput).
+pub(crate) mod get_metrics_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// Constraint violation occurred building member `repo` when building `GetMetricsInput`.
+        #[doc(hidden)]
+        Repo(crate::model::repo_name_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::Repo(_) => write!(f, "constraint violation occurred building member `repo` when building `GetMetricsInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                ConstraintViolation::Repo(inner) => {
+                    inner.as_validation_exception_field(path + "/repo")
+                }
+            }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::GetMetricsInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::GetMetricsInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetMetricsInput`](crate::input::GetMetricsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) repo:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::RepoName>>,
+        pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
+    }
+    impl Builder {
+        /// repo の名: `<owner>
+        /// /
+        /// <name>
+        /// `（GitHub の名と同じ字）。
+        /// </name>
+        /// </owner>
+        pub(crate) fn set_repo(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::RepoName>>,
+            >,
+        ) -> Self {
+            self.repo = input.map(|v| v.into());
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub(crate) fn set_from(
+            mut self,
+            input: Option<impl ::std::convert::Into<::aws_smithy_types::DateTime>>,
+        ) -> Self {
+            self.from = input.map(|v| v.into());
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub(crate) fn set_to(
+            mut self,
+            input: Option<impl ::std::convert::Into<::aws_smithy_types::DateTime>>,
+        ) -> Self {
+            self.to = input.map(|v| v.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`GetMetricsInput`](crate::input::GetMetricsInput).
+        ///
+        /// The builder fails to construct a [`GetMetricsInput`](crate::input::GetMetricsInput) if a [`ConstraintViolation`] occurs.
+        ///
+        pub fn build(self) -> Result<crate::input::GetMetricsInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::GetMetricsInput, ConstraintViolation> {
+            Ok(crate::input::GetMetricsInput {
+                repo: self
+                    .repo
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Repo))
+                    .transpose()?
+                    .map(|v: crate::model::RepoName| v.into()),
+                from: self.from,
+                to: self.to,
+            })
+        }
+    }
+}
+/// See [`GetMetricsInput`](crate::input::GetMetricsInput).
+pub mod get_metrics_input {
+
+    impl ::std::convert::From<Builder> for crate::input::GetMetricsInput {
+        fn from(builder: Builder) -> Self {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetMetricsInput`](crate::input::GetMetricsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) repo: ::std::option::Option<::std::string::String>,
+        pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
+    }
+    impl Builder {
+        /// repo の名: `<owner>
+        /// /
+        /// <name>
+        /// `（GitHub の名と同じ字）。
+        /// </name>
+        /// </owner>
+        pub fn repo(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.repo = input;
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn from(mut self, input: ::std::option::Option<::aws_smithy_types::DateTime>) -> Self {
+            self.from = input;
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn to(mut self, input: ::std::option::Option<::aws_smithy_types::DateTime>) -> Self {
+            self.to = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`GetMetricsInput`](crate::input::GetMetricsInput).
+        pub fn build(self) -> crate::input::GetMetricsInput {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(self) -> crate::input::GetMetricsInput {
+            crate::input::GetMetricsInput {
+                repo: self.repo,
+                from: self.from,
+                to: self.to,
+            }
+        }
+    }
+}
+/// See [`ListChangesInput`](crate::input::ListChangesInput).
+pub(crate) mod list_changes_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// Constraint violation occurred building member `repo` when building `ListChangesInput`.
+        #[doc(hidden)]
+        Repo(crate::model::repo_name_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::Repo(_) => write!(f, "constraint violation occurred building member `repo` when building `ListChangesInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                ConstraintViolation::Repo(inner) => {
+                    inner.as_validation_exception_field(path + "/repo")
+                }
+            }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::ListChangesInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::ListChangesInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListChangesInput`](crate::input::ListChangesInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) repo:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::RepoName>>,
+        pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
+    }
+    impl Builder {
+        /// repo の名: `<owner>
+        /// /
+        /// <name>
+        /// `（GitHub の名と同じ字）。
+        /// </name>
+        /// </owner>
+        pub(crate) fn set_repo(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::RepoName>>,
+            >,
+        ) -> Self {
+            self.repo = input.map(|v| v.into());
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub(crate) fn set_from(
+            mut self,
+            input: Option<impl ::std::convert::Into<::aws_smithy_types::DateTime>>,
+        ) -> Self {
+            self.from = input.map(|v| v.into());
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub(crate) fn set_to(
+            mut self,
+            input: Option<impl ::std::convert::Into<::aws_smithy_types::DateTime>>,
+        ) -> Self {
+            self.to = input.map(|v| v.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`ListChangesInput`](crate::input::ListChangesInput).
+        ///
+        /// The builder fails to construct a [`ListChangesInput`](crate::input::ListChangesInput) if a [`ConstraintViolation`] occurs.
+        ///
+        pub fn build(self) -> Result<crate::input::ListChangesInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::ListChangesInput, ConstraintViolation> {
+            Ok(crate::input::ListChangesInput {
+                repo: self
+                    .repo
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Repo))
+                    .transpose()?
+                    .map(|v: crate::model::RepoName| v.into()),
+                from: self.from,
+                to: self.to,
+            })
+        }
+    }
+}
+/// See [`ListChangesInput`](crate::input::ListChangesInput).
+pub mod list_changes_input {
+
+    impl ::std::convert::From<Builder> for crate::input::ListChangesInput {
+        fn from(builder: Builder) -> Self {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListChangesInput`](crate::input::ListChangesInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) repo: ::std::option::Option<::std::string::String>,
+        pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
+    }
+    impl Builder {
+        /// repo の名: `<owner>
+        /// /
+        /// <name>
+        /// `（GitHub の名と同じ字）。
+        /// </name>
+        /// </owner>
+        pub fn repo(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.repo = input;
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn from(mut self, input: ::std::option::Option<::aws_smithy_types::DateTime>) -> Self {
+            self.from = input;
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn to(mut self, input: ::std::option::Option<::aws_smithy_types::DateTime>) -> Self {
+            self.to = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`ListChangesInput`](crate::input::ListChangesInput).
+        pub fn build(self) -> crate::input::ListChangesInput {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(self) -> crate::input::ListChangesInput {
+            crate::input::ListChangesInput {
+                repo: self.repo,
+                from: self.from,
+                to: self.to,
+            }
         }
     }
 }

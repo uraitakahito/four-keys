@@ -984,6 +984,9 @@ dependencies = [
 [[package]]
 name = "four_keys_core"
 version = "0.0.0"
+dependencies = [
+ "time",
+]
 
 [[package]]
 name = "four_keys_sdk"

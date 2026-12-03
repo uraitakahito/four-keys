@@ -730,3 +730,97 @@ async fn 取り込みは同じ物を_2_度足さず_最後の回を種類ごと�
     assert_eq!(runs[0]["cursor"], "2026-12-03T11:38:50Z", "最後の回");
     assert_eq!(runs[1]["kind"], "releases");
 }
+
+#[tokio::test]
+async fn 数は週ごとに出て_変更ごとのリードタイムも読める() {
+    let app = App::new().await;
+    app.add_repo(
+        "uraitakahito/pagetray",
+        json!({"deployFrom": "container", "image": "ghcr.io/uraitakahito/pagetray"}),
+    )
+    .await;
+    let changes = json!({"changes": [
+        {"number": 1, "title": "直す", "author": "u", "isBot": false, "headRef": "ai-55/fix", "firstCommitAt": "2026-11-30T00:00:00Z",
+         "createdAt": "2026-11-30T02:00:00Z", "mergedAt": "2026-11-30T04:00:00Z", "mergeSha": SHA2},
+        {"number": 2, "title": "Bump", "author": "dependabot", "isBot": true, "headRef": "dependabot/x", "createdAt": "2026-11-30T02:00:00Z",
+         "mergedAt": "2026-11-30T05:00:00Z", "mergeSha": SHA1}
+    ]});
+    app.send(
+        Method::POST,
+        "/api/repos/uraitakahito/pagetray/changes",
+        Some(changes),
+    )
+    .await;
+    for (id, v, at) in [
+        ("p1", "v1.0.0", "2026-11-29T00:00:00Z"),
+        ("p2", "v1.0.1", "2026-11-30T10:00:00Z"),
+        ("p3", "v1.0.1", "2026-11-30T11:00:00Z"),
+    ] {
+        app.deploy(id, json!({"repo": "uraitakahito/pagetray", "version": v, "startedAt": at, "source": "roster"})).await;
+    }
+    app.send(
+        Method::POST,
+        "/api/deployments/p2/commits",
+        Some(json!({"shas": [SHA2, SHA1]})),
+    )
+    .await;
+    app.send(
+        Method::POST,
+        "/api/incidents",
+        Some(json!({"repo": "uraitakahito/pagetray", "title": "x", "startedAt": "2026-11-30T12:00:00Z"})),
+    )
+    .await;
+    app.send(
+        Method::POST,
+        "/api/incidents/1/close",
+        Some(json!({"closedAt": "2026-11-30T15:00:00Z"})),
+    )
+    .await;
+
+    let (status, value) = app
+        .send(
+            Method::GET,
+            "/api/metrics?from=2026-11-30T00%3A00%3A00Z&to=2026-12-07T00%3A00%3A00Z",
+            None,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{value}");
+    let r = &value["repos"][0];
+    assert_eq!(r["weeks"][0]["week"], "2026-W49");
+    let n = &r["total"];
+    assert_eq!(n["deployments"], 1, "p3 は同じ版の起こし直し。p1 は窓の前");
+    assert_eq!(
+        n["failedDeployments"], 1,
+        "障害は p3 に結ばれ、その前の数えたデプロイ p2 へ"
+    );
+    assert_eq!(n["changes"], 1, "bot を除く");
+    assert_eq!(n["leadTimeMedianHours"], 10.0);
+    assert_eq!(n["recoveryMedianHours"], 3.0);
+    assert_eq!(r["levels"]["leadTime"], "elite");
+
+    let (_, value) = app
+        .send(Method::GET, "/api/changes?repo=uraitakahito/pagetray", None)
+        .await;
+    let cs = value["changes"].as_array().unwrap();
+    assert_eq!(cs.len(), 2);
+    assert_eq!(cs[0]["issueKey"], "AI-55");
+    assert_eq!(cs[0]["deploymentId"], "p2");
+    assert_eq!(cs[0]["leadTimeHours"], 10.0);
+    assert!(
+        cs[1].get("leadTimeHours").is_none(),
+        "bot はリードタイムを出さない"
+    );
+
+    let (status, _) = app
+        .send(Method::GET, "/api/metrics?repo=uraitakahito/none", None)
+        .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let (status, _) = app
+        .send(
+            Method::GET,
+            "/api/metrics?from=2026-12-07T00%3A00%3A00Z&to=2026-11-30T00%3A00%3A00Z",
+            None,
+        )
+        .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+}

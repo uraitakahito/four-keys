@@ -11,17 +11,37 @@ pub use crate::types::_release::Release;
 
 pub use crate::types::_sync_run::SyncRun;
 
+pub use crate::types::_repo_numbers::RepoNumbers;
+
+pub use crate::types::_change_lead::ChangeLead;
+
+pub use crate::types::_numbers::Numbers;
+
+pub use crate::types::_levels::Levels;
+
+pub use crate::types::_week_numbers::WeekNumbers;
+
 mod _change;
+
+mod _change_lead;
 
 mod _deployment;
 
 mod _incident;
 
+mod _levels;
+
+mod _numbers;
+
 mod _release;
 
 mod _repo;
 
+mod _repo_numbers;
+
 mod _sync_run;
+
+mod _week_numbers;
 
 /// Builders
 pub mod builders;

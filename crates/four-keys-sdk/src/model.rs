@@ -2009,6 +2009,437 @@ impl SyncRun {
     }
 }
 
+#[allow(missing_docs)] // documentation missing in model
+#[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
+pub struct RepoNumbers {
+    /// repo の名: `<owner>
+    /// /
+    /// <name>
+    /// `（GitHub の名と同じ字）。
+    /// </name>
+    /// </owner>
+    pub repo: ::std::string::String,
+    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、enum のある操作の要求の例から落ちる試験を作るため（castlist の ActorKind と同じ訳）。
+    pub deploy_from: ::std::string::String,
+    #[allow(missing_docs)] // documentation missing in model
+    pub weeks: ::std::vec::Vec<crate::model::WeekNumbers>,
+    /// 数（週 1 つ、か窓の全体）。中央値は時間。元が無ければ空。
+    pub total: crate::model::Numbers,
+    /// 窓の全体の段（DORA 2023。DevLake の閾値）。
+    pub levels: crate::model::Levels,
+}
+impl RepoNumbers {
+    /// repo の名: `<owner>
+    /// /
+    /// <name>
+    /// `（GitHub の名と同じ字）。
+    /// </name>
+    /// </owner>
+    pub fn repo(&self) -> &str {
+        use std::ops::Deref;
+        self.repo.deref()
+    }
+    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、enum のある操作の要求の例から落ちる試験を作るため（castlist の ActorKind と同じ訳）。
+    pub fn deploy_from(&self) -> &str {
+        use std::ops::Deref;
+        self.deploy_from.deref()
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn weeks(&self) -> &[crate::model::WeekNumbers] {
+        use std::ops::Deref;
+        self.weeks.deref()
+    }
+    /// 数（週 1 つ、か窓の全体）。中央値は時間。元が無ければ空。
+    pub fn total(&self) -> &crate::model::Numbers {
+        &self.total
+    }
+    /// 窓の全体の段（DORA 2023。DevLake の閾値）。
+    pub fn levels(&self) -> &crate::model::Levels {
+        &self.levels
+    }
+}
+impl RepoNumbers {
+    /// Creates a new builder-style object to manufacture [`RepoNumbers`](crate::model::RepoNumbers).
+    pub fn builder() -> crate::model::repo_numbers::Builder {
+        crate::model::repo_numbers::Builder::default()
+    }
+}
+
+/// merge した変更と、そのリードタイム（時間）。まだ数えたデプロイに入っていなければ、デプロイとリードタイムは空。
+#[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
+pub struct ChangeLead {
+    /// repo の名: `<owner>
+    /// /
+    /// <name>
+    /// `（GitHub の名と同じ字）。
+    /// </name>
+    /// </owner>
+    pub repo: ::std::string::String,
+    #[allow(missing_docs)] // documentation missing in model
+    pub number: i64,
+    #[allow(missing_docs)] // documentation missing in model
+    pub title: ::std::string::String,
+    #[allow(missing_docs)] // documentation missing in model
+    pub author: ::std::string::String,
+    #[allow(missing_docs)] // documentation missing in model
+    pub is_bot: bool,
+    /// 課題の Key（`AI-55`・`t-x7k2`。hexascope が AI の使用量と結ぶ）。
+    pub issue_key: ::std::option::Option<::std::string::String>,
+    /// 時刻（RFC 3339）。
+    pub first_commit_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    /// 時刻（RFC 3339）。
+    pub created_at: ::aws_smithy_types::DateTime,
+    /// 時刻（RFC 3339）。
+    pub merged_at: ::aws_smithy_types::DateTime,
+    /// git の commit（40 字の小文字の 16 進）。
+    pub merge_sha: ::std::string::String,
+    /// 送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。
+    pub deployment_id: ::std::option::Option<::std::string::String>,
+    /// 時刻（RFC 3339）。
+    pub deployed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    #[allow(missing_docs)] // documentation missing in model
+    pub lead_time_hours: ::std::option::Option<f64>,
+    #[allow(missing_docs)] // documentation missing in model
+    pub coding_hours: ::std::option::Option<f64>,
+    #[allow(missing_docs)] // documentation missing in model
+    pub pickup_hours: ::std::option::Option<f64>,
+    #[allow(missing_docs)] // documentation missing in model
+    pub review_hours: ::std::option::Option<f64>,
+    #[allow(missing_docs)] // documentation missing in model
+    pub deploy_hours: ::std::option::Option<f64>,
+}
+impl ChangeLead {
+    /// repo の名: `<owner>
+    /// /
+    /// <name>
+    /// `（GitHub の名と同じ字）。
+    /// </name>
+    /// </owner>
+    pub fn repo(&self) -> &str {
+        use std::ops::Deref;
+        self.repo.deref()
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn number(&self) -> i64 {
+        self.number
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn title(&self) -> &str {
+        use std::ops::Deref;
+        self.title.deref()
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn author(&self) -> &str {
+        use std::ops::Deref;
+        self.author.deref()
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn is_bot(&self) -> bool {
+        self.is_bot
+    }
+    /// 課題の Key（`AI-55`・`t-x7k2`。hexascope が AI の使用量と結ぶ）。
+    pub fn issue_key(&self) -> ::std::option::Option<&str> {
+        self.issue_key.as_deref()
+    }
+    /// 時刻（RFC 3339）。
+    pub fn first_commit_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.first_commit_at.as_ref()
+    }
+    /// 時刻（RFC 3339）。
+    pub fn created_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.created_at
+    }
+    /// 時刻（RFC 3339）。
+    pub fn merged_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.merged_at
+    }
+    /// git の commit（40 字の小文字の 16 進）。
+    pub fn merge_sha(&self) -> &str {
+        use std::ops::Deref;
+        self.merge_sha.deref()
+    }
+    /// 送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。
+    pub fn deployment_id(&self) -> ::std::option::Option<&str> {
+        self.deployment_id.as_deref()
+    }
+    /// 時刻（RFC 3339）。
+    pub fn deployed_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.deployed_at.as_ref()
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn lead_time_hours(&self) -> ::std::option::Option<f64> {
+        self.lead_time_hours
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn coding_hours(&self) -> ::std::option::Option<f64> {
+        self.coding_hours
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn pickup_hours(&self) -> ::std::option::Option<f64> {
+        self.pickup_hours
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn review_hours(&self) -> ::std::option::Option<f64> {
+        self.review_hours
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn deploy_hours(&self) -> ::std::option::Option<f64> {
+        self.deploy_hours
+    }
+}
+impl ChangeLead {
+    /// Creates a new builder-style object to manufacture [`ChangeLead`](crate::model::ChangeLead).
+    pub fn builder() -> crate::model::change_lead::Builder {
+        crate::model::change_lead::Builder::default()
+    }
+}
+
+/// 数（週 1 つ、か窓の全体）。中央値は時間。元が無ければ空。
+#[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
+pub struct Numbers {
+    /// 数えたデプロイ（container の repo は、前と違う版が動き始めた時だけ）。
+    pub deployments: i32,
+    /// 障害が結ばれた、数えたデプロイ。
+    pub failed_deployments: i32,
+    /// リードタイムを数えた変更（bot を除く。数えたデプロイに入った物）。
+    pub changes: i32,
+    /// 変更のリードタイム（最初の commit → その変更を含むデプロイ）の中央値。
+    pub lead_time_median_hours: ::std::option::Option<f64>,
+    /// 書く（最初の commit → PR）の中央値。
+    pub coding_median_hours: ::std::option::Option<f64>,
+    /// 拾う（PR → 最初の review）の中央値。
+    pub pickup_median_hours: ::std::option::Option<f64>,
+    /// 見る（最初の review か PR → merge）の中央値。
+    pub review_median_hours: ::std::option::Option<f64>,
+    /// 出す（merge → デプロイ）の中央値。
+    pub deploy_median_hours: ::std::option::Option<f64>,
+    /// 変更障害率（0〜1）。デプロイが無ければ空。
+    pub change_failure_rate: ::std::option::Option<f64>,
+    /// 復元時間を数えた障害（閉じた物）。
+    pub recoveries: i32,
+    /// 復元時間（障害の始まり → 終わり）の中央値。
+    pub recovery_median_hours: ::std::option::Option<f64>,
+}
+impl Numbers {
+    /// 数えたデプロイ（container の repo は、前と違う版が動き始めた時だけ）。
+    pub fn deployments(&self) -> i32 {
+        self.deployments
+    }
+    /// 障害が結ばれた、数えたデプロイ。
+    pub fn failed_deployments(&self) -> i32 {
+        self.failed_deployments
+    }
+    /// リードタイムを数えた変更（bot を除く。数えたデプロイに入った物）。
+    pub fn changes(&self) -> i32 {
+        self.changes
+    }
+    /// 変更のリードタイム（最初の commit → その変更を含むデプロイ）の中央値。
+    pub fn lead_time_median_hours(&self) -> ::std::option::Option<f64> {
+        self.lead_time_median_hours
+    }
+    /// 書く（最初の commit → PR）の中央値。
+    pub fn coding_median_hours(&self) -> ::std::option::Option<f64> {
+        self.coding_median_hours
+    }
+    /// 拾う（PR → 最初の review）の中央値。
+    pub fn pickup_median_hours(&self) -> ::std::option::Option<f64> {
+        self.pickup_median_hours
+    }
+    /// 見る（最初の review か PR → merge）の中央値。
+    pub fn review_median_hours(&self) -> ::std::option::Option<f64> {
+        self.review_median_hours
+    }
+    /// 出す（merge → デプロイ）の中央値。
+    pub fn deploy_median_hours(&self) -> ::std::option::Option<f64> {
+        self.deploy_median_hours
+    }
+    /// 変更障害率（0〜1）。デプロイが無ければ空。
+    pub fn change_failure_rate(&self) -> ::std::option::Option<f64> {
+        self.change_failure_rate
+    }
+    /// 復元時間を数えた障害（閉じた物）。
+    pub fn recoveries(&self) -> i32 {
+        self.recoveries
+    }
+    /// 復元時間（障害の始まり → 終わり）の中央値。
+    pub fn recovery_median_hours(&self) -> ::std::option::Option<f64> {
+        self.recovery_median_hours
+    }
+}
+impl Numbers {
+    /// Creates a new builder-style object to manufacture [`Numbers`](crate::model::Numbers).
+    pub fn builder() -> crate::model::numbers::Builder {
+        crate::model::numbers::Builder::default()
+    }
+}
+
+/// 窓の全体の段（DORA 2023。DevLake の閾値）。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct Levels {
+    /// DORA 2023 の段: `elite`・`high`・`medium`・`low`。
+    pub deployment_frequency: ::std::option::Option<::std::string::String>,
+    /// DORA 2023 の段: `elite`・`high`・`medium`・`low`。
+    pub lead_time: ::std::option::Option<::std::string::String>,
+    /// DORA 2023 の段: `elite`・`high`・`medium`・`low`。
+    pub change_failure_rate: ::std::option::Option<::std::string::String>,
+    /// DORA 2023 の段: `elite`・`high`・`medium`・`low`。
+    pub recovery_time: ::std::option::Option<::std::string::String>,
+}
+impl Levels {
+    /// DORA 2023 の段: `elite`・`high`・`medium`・`low`。
+    pub fn deployment_frequency(&self) -> ::std::option::Option<&str> {
+        self.deployment_frequency.as_deref()
+    }
+    /// DORA 2023 の段: `elite`・`high`・`medium`・`low`。
+    pub fn lead_time(&self) -> ::std::option::Option<&str> {
+        self.lead_time.as_deref()
+    }
+    /// DORA 2023 の段: `elite`・`high`・`medium`・`low`。
+    pub fn change_failure_rate(&self) -> ::std::option::Option<&str> {
+        self.change_failure_rate.as_deref()
+    }
+    /// DORA 2023 の段: `elite`・`high`・`medium`・`low`。
+    pub fn recovery_time(&self) -> ::std::option::Option<&str> {
+        self.recovery_time.as_deref()
+    }
+}
+impl Levels {
+    /// Creates a new builder-style object to manufacture [`Levels`](crate::model::Levels).
+    pub fn builder() -> crate::model::levels::Builder {
+        crate::model::levels::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
+pub struct WeekNumbers {
+    /// ISO の週（`2026-W49`。UTC）。
+    pub week: ::std::string::String,
+    /// 週の初めの月曜（`2026-11-30`）。
+    pub monday: ::std::string::String,
+    /// 数（週 1 つ、か窓の全体）。中央値は時間。元が無ければ空。
+    pub numbers: crate::model::Numbers,
+}
+impl WeekNumbers {
+    /// ISO の週（`2026-W49`。UTC）。
+    pub fn week(&self) -> &str {
+        use std::ops::Deref;
+        self.week.deref()
+    }
+    /// 週の初めの月曜（`2026-11-30`）。
+    pub fn monday(&self) -> &str {
+        use std::ops::Deref;
+        self.monday.deref()
+    }
+    /// 数（週 1 つ、か窓の全体）。中央値は時間。元が無ければ空。
+    pub fn numbers(&self) -> &crate::model::Numbers {
+        &self.numbers
+    }
+}
+impl WeekNumbers {
+    /// Creates a new builder-style object to manufacture [`WeekNumbers`](crate::model::WeekNumbers).
+    pub fn builder() -> crate::model::week_numbers::Builder {
+        crate::model::week_numbers::Builder::default()
+    }
+}
+
+/// DORA 2023 の段: `elite`・`high`・`medium`・`low`。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`LevelName::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct LevelName(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl LevelName {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl LevelName {
+    fn check_pattern(
+        string: ::std::string::String,
+    ) -> ::std::result::Result<
+        ::std::string::String,
+        crate::model::level_name_internal::ConstraintViolation,
+    > {
+        let regex = Self::compile_regex();
+
+        if regex.is_match(&string) {
+            Ok(string)
+        } else {
+            Err(crate::model::level_name_internal::ConstraintViolation::Pattern(string))
+        }
+    }
+
+    /// Attempts to compile the regex for this constrained type's `@pattern`.
+    /// This can fail if the specified regex is not supported by the `::regex` crate.
+    pub fn compile_regex() -> &'static ::regex::Regex {
+        static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
+            ::regex::Regex::new(r#"^(elite|high|medium|low)$"#).expect(r#"The regular expression ^(elite|high|medium|low)$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+        });
+
+        &REGEX
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for LevelName {
+    type Error = crate::model::level_name_internal::ConstraintViolation;
+
+    /// Constructs a `LevelName` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        let value = Self::check_pattern(value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for LevelName {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::LevelName>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for LevelName {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<LevelName> for ::std::string::String {
+    fn from(value: LevelName) -> Self {
+        value.into_inner()
+    }
+}
+
+#[cfg(test)]
+mod test_level_name {
+    #[test]
+    fn regex_compiles() {
+        crate::model::LevelName::compile_regex();
+    }
+}
 pub(crate) mod owner_internal {
 
     #[derive(Debug, PartialEq)]
@@ -4640,4 +5071,646 @@ pub mod sync_run {
             })
         }
     }
+}
+/// See [`RepoNumbers`](crate::model::RepoNumbers).
+pub mod repo_numbers {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `repo` was not provided but it is required when building `RepoNumbers`.
+        MissingRepo,
+        /// `deploy_from` was not provided but it is required when building `RepoNumbers`.
+        MissingDeployFrom,
+        /// `weeks` was not provided but it is required when building `RepoNumbers`.
+        MissingWeeks,
+        /// `total` was not provided but it is required when building `RepoNumbers`.
+        MissingTotal,
+        /// `levels` was not provided but it is required when building `RepoNumbers`.
+        MissingLevels,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingRepo => write!(
+                    f,
+                    "`repo` was not provided but it is required when building `RepoNumbers`"
+                ),
+                ConstraintViolation::MissingDeployFrom => write!(
+                    f,
+                    "`deploy_from` was not provided but it is required when building `RepoNumbers`"
+                ),
+                ConstraintViolation::MissingWeeks => write!(
+                    f,
+                    "`weeks` was not provided but it is required when building `RepoNumbers`"
+                ),
+                ConstraintViolation::MissingTotal => write!(
+                    f,
+                    "`total` was not provided but it is required when building `RepoNumbers`"
+                ),
+                ConstraintViolation::MissingLevels => write!(
+                    f,
+                    "`levels` was not provided but it is required when building `RepoNumbers`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::RepoNumbers {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`RepoNumbers`](crate::model::RepoNumbers).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) repo: ::std::option::Option<::std::string::String>,
+        pub(crate) deploy_from: ::std::option::Option<::std::string::String>,
+        pub(crate) weeks: ::std::option::Option<::std::vec::Vec<crate::model::WeekNumbers>>,
+        pub(crate) total: ::std::option::Option<crate::model::Numbers>,
+        pub(crate) levels: ::std::option::Option<crate::model::Levels>,
+    }
+    impl Builder {
+        /// repo の名: `<owner>
+        /// /
+        /// <name>
+        /// `（GitHub の名と同じ字）。
+        /// </name>
+        /// </owner>
+        pub fn repo(mut self, input: ::std::string::String) -> Self {
+            self.repo = Some(input);
+            self
+        }
+        /// 何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、enum のある操作の要求の例から落ちる試験を作るため（castlist の ActorKind と同じ訳）。
+        pub fn deploy_from(mut self, input: ::std::string::String) -> Self {
+            self.deploy_from = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn weeks(mut self, input: ::std::vec::Vec<crate::model::WeekNumbers>) -> Self {
+            self.weeks = Some(input);
+            self
+        }
+        /// 数（週 1 つ、か窓の全体）。中央値は時間。元が無ければ空。
+        pub fn total(mut self, input: crate::model::Numbers) -> Self {
+            self.total = Some(input);
+            self
+        }
+        /// 窓の全体の段（DORA 2023。DevLake の閾値）。
+        pub fn levels(mut self, input: crate::model::Levels) -> Self {
+            self.levels = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`RepoNumbers`](crate::model::RepoNumbers).
+        ///
+        /// The builder fails to construct a [`RepoNumbers`](crate::model::RepoNumbers) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::RepoNumbers, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::RepoNumbers, ConstraintViolation> {
+            Ok(crate::model::RepoNumbers {
+                repo: self.repo.ok_or(ConstraintViolation::MissingRepo)?,
+                deploy_from: self
+                    .deploy_from
+                    .ok_or(ConstraintViolation::MissingDeployFrom)?,
+                weeks: self.weeks.ok_or(ConstraintViolation::MissingWeeks)?,
+                total: self.total.ok_or(ConstraintViolation::MissingTotal)?,
+                levels: self.levels.ok_or(ConstraintViolation::MissingLevels)?,
+            })
+        }
+    }
+}
+/// See [`ChangeLead`](crate::model::ChangeLead).
+pub mod change_lead {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `repo` was not provided but it is required when building `ChangeLead`.
+        MissingRepo,
+        /// `number` was not provided but it is required when building `ChangeLead`.
+        MissingNumber,
+        /// `title` was not provided but it is required when building `ChangeLead`.
+        MissingTitle,
+        /// `author` was not provided but it is required when building `ChangeLead`.
+        MissingAuthor,
+        /// `is_bot` was not provided but it is required when building `ChangeLead`.
+        MissingIsBot,
+        /// `created_at` was not provided but it is required when building `ChangeLead`.
+        MissingCreatedAt,
+        /// `merged_at` was not provided but it is required when building `ChangeLead`.
+        MissingMergedAt,
+        /// `merge_sha` was not provided but it is required when building `ChangeLead`.
+        MissingMergeSha,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingRepo => write!(
+                    f,
+                    "`repo` was not provided but it is required when building `ChangeLead`"
+                ),
+                ConstraintViolation::MissingNumber => write!(
+                    f,
+                    "`number` was not provided but it is required when building `ChangeLead`"
+                ),
+                ConstraintViolation::MissingTitle => write!(
+                    f,
+                    "`title` was not provided but it is required when building `ChangeLead`"
+                ),
+                ConstraintViolation::MissingAuthor => write!(
+                    f,
+                    "`author` was not provided but it is required when building `ChangeLead`"
+                ),
+                ConstraintViolation::MissingIsBot => write!(
+                    f,
+                    "`is_bot` was not provided but it is required when building `ChangeLead`"
+                ),
+                ConstraintViolation::MissingCreatedAt => write!(
+                    f,
+                    "`created_at` was not provided but it is required when building `ChangeLead`"
+                ),
+                ConstraintViolation::MissingMergedAt => write!(
+                    f,
+                    "`merged_at` was not provided but it is required when building `ChangeLead`"
+                ),
+                ConstraintViolation::MissingMergeSha => write!(
+                    f,
+                    "`merge_sha` was not provided but it is required when building `ChangeLead`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::ChangeLead {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ChangeLead`](crate::model::ChangeLead).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) repo: ::std::option::Option<::std::string::String>,
+        pub(crate) number: ::std::option::Option<i64>,
+        pub(crate) title: ::std::option::Option<::std::string::String>,
+        pub(crate) author: ::std::option::Option<::std::string::String>,
+        pub(crate) is_bot: ::std::option::Option<bool>,
+        pub(crate) issue_key: ::std::option::Option<::std::string::String>,
+        pub(crate) first_commit_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) created_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) merged_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) merge_sha: ::std::option::Option<::std::string::String>,
+        pub(crate) deployment_id: ::std::option::Option<::std::string::String>,
+        pub(crate) deployed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) lead_time_hours: ::std::option::Option<f64>,
+        pub(crate) coding_hours: ::std::option::Option<f64>,
+        pub(crate) pickup_hours: ::std::option::Option<f64>,
+        pub(crate) review_hours: ::std::option::Option<f64>,
+        pub(crate) deploy_hours: ::std::option::Option<f64>,
+    }
+    impl Builder {
+        /// repo の名: `<owner>
+        /// /
+        /// <name>
+        /// `（GitHub の名と同じ字）。
+        /// </name>
+        /// </owner>
+        pub fn repo(mut self, input: ::std::string::String) -> Self {
+            self.repo = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn number(mut self, input: i64) -> Self {
+            self.number = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn title(mut self, input: ::std::string::String) -> Self {
+            self.title = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn author(mut self, input: ::std::string::String) -> Self {
+            self.author = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn is_bot(mut self, input: bool) -> Self {
+            self.is_bot = Some(input);
+            self
+        }
+        /// 課題の Key（`AI-55`・`t-x7k2`。hexascope が AI の使用量と結ぶ）。
+        pub fn issue_key(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.issue_key = input;
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn first_commit_at(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.first_commit_at = input;
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn created_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.created_at = Some(input);
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn merged_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.merged_at = Some(input);
+            self
+        }
+        /// git の commit（40 字の小文字の 16 進）。
+        pub fn merge_sha(mut self, input: ::std::string::String) -> Self {
+            self.merge_sha = Some(input);
+            self
+        }
+        /// 送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。
+        pub fn deployment_id(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.deployment_id = input;
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn deployed_at(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.deployed_at = input;
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn lead_time_hours(mut self, input: ::std::option::Option<f64>) -> Self {
+            self.lead_time_hours = input;
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn coding_hours(mut self, input: ::std::option::Option<f64>) -> Self {
+            self.coding_hours = input;
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn pickup_hours(mut self, input: ::std::option::Option<f64>) -> Self {
+            self.pickup_hours = input;
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn review_hours(mut self, input: ::std::option::Option<f64>) -> Self {
+            self.review_hours = input;
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn deploy_hours(mut self, input: ::std::option::Option<f64>) -> Self {
+            self.deploy_hours = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`ChangeLead`](crate::model::ChangeLead).
+        ///
+        /// The builder fails to construct a [`ChangeLead`](crate::model::ChangeLead) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::ChangeLead, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::ChangeLead, ConstraintViolation> {
+            Ok(crate::model::ChangeLead {
+                repo: self.repo.ok_or(ConstraintViolation::MissingRepo)?,
+                number: self.number.ok_or(ConstraintViolation::MissingNumber)?,
+                title: self.title.ok_or(ConstraintViolation::MissingTitle)?,
+                author: self.author.ok_or(ConstraintViolation::MissingAuthor)?,
+                is_bot: self.is_bot.ok_or(ConstraintViolation::MissingIsBot)?,
+                issue_key: self.issue_key,
+                first_commit_at: self.first_commit_at,
+                created_at: self
+                    .created_at
+                    .ok_or(ConstraintViolation::MissingCreatedAt)?,
+                merged_at: self.merged_at.ok_or(ConstraintViolation::MissingMergedAt)?,
+                merge_sha: self.merge_sha.ok_or(ConstraintViolation::MissingMergeSha)?,
+                deployment_id: self.deployment_id,
+                deployed_at: self.deployed_at,
+                lead_time_hours: self.lead_time_hours,
+                coding_hours: self.coding_hours,
+                pickup_hours: self.pickup_hours,
+                review_hours: self.review_hours,
+                deploy_hours: self.deploy_hours,
+            })
+        }
+    }
+}
+/// See [`Numbers`](crate::model::Numbers).
+pub mod numbers {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `deployments` was not provided but it is required when building `Numbers`.
+        MissingDeployments,
+        /// `failed_deployments` was not provided but it is required when building `Numbers`.
+        MissingFailedDeployments,
+        /// `changes` was not provided but it is required when building `Numbers`.
+        MissingChanges,
+        /// `recoveries` was not provided but it is required when building `Numbers`.
+        MissingRecoveries,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingDeployments => write!(f, "`deployments` was not provided but it is required when building `Numbers`"),
+                ConstraintViolation::MissingFailedDeployments => write!(f, "`failed_deployments` was not provided but it is required when building `Numbers`"),
+                ConstraintViolation::MissingChanges => write!(f, "`changes` was not provided but it is required when building `Numbers`"),
+                ConstraintViolation::MissingRecoveries => write!(f, "`recoveries` was not provided but it is required when building `Numbers`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::Numbers {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`Numbers`](crate::model::Numbers).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) deployments: ::std::option::Option<i32>,
+        pub(crate) failed_deployments: ::std::option::Option<i32>,
+        pub(crate) changes: ::std::option::Option<i32>,
+        pub(crate) lead_time_median_hours: ::std::option::Option<f64>,
+        pub(crate) coding_median_hours: ::std::option::Option<f64>,
+        pub(crate) pickup_median_hours: ::std::option::Option<f64>,
+        pub(crate) review_median_hours: ::std::option::Option<f64>,
+        pub(crate) deploy_median_hours: ::std::option::Option<f64>,
+        pub(crate) change_failure_rate: ::std::option::Option<f64>,
+        pub(crate) recoveries: ::std::option::Option<i32>,
+        pub(crate) recovery_median_hours: ::std::option::Option<f64>,
+    }
+    impl Builder {
+        /// 数えたデプロイ（container の repo は、前と違う版が動き始めた時だけ）。
+        pub fn deployments(mut self, input: i32) -> Self {
+            self.deployments = Some(input);
+            self
+        }
+        /// 障害が結ばれた、数えたデプロイ。
+        pub fn failed_deployments(mut self, input: i32) -> Self {
+            self.failed_deployments = Some(input);
+            self
+        }
+        /// リードタイムを数えた変更（bot を除く。数えたデプロイに入った物）。
+        pub fn changes(mut self, input: i32) -> Self {
+            self.changes = Some(input);
+            self
+        }
+        /// 変更のリードタイム（最初の commit → その変更を含むデプロイ）の中央値。
+        pub fn lead_time_median_hours(mut self, input: ::std::option::Option<f64>) -> Self {
+            self.lead_time_median_hours = input;
+            self
+        }
+        /// 書く（最初の commit → PR）の中央値。
+        pub fn coding_median_hours(mut self, input: ::std::option::Option<f64>) -> Self {
+            self.coding_median_hours = input;
+            self
+        }
+        /// 拾う（PR → 最初の review）の中央値。
+        pub fn pickup_median_hours(mut self, input: ::std::option::Option<f64>) -> Self {
+            self.pickup_median_hours = input;
+            self
+        }
+        /// 見る（最初の review か PR → merge）の中央値。
+        pub fn review_median_hours(mut self, input: ::std::option::Option<f64>) -> Self {
+            self.review_median_hours = input;
+            self
+        }
+        /// 出す（merge → デプロイ）の中央値。
+        pub fn deploy_median_hours(mut self, input: ::std::option::Option<f64>) -> Self {
+            self.deploy_median_hours = input;
+            self
+        }
+        /// 変更障害率（0〜1）。デプロイが無ければ空。
+        pub fn change_failure_rate(mut self, input: ::std::option::Option<f64>) -> Self {
+            self.change_failure_rate = input;
+            self
+        }
+        /// 復元時間を数えた障害（閉じた物）。
+        pub fn recoveries(mut self, input: i32) -> Self {
+            self.recoveries = Some(input);
+            self
+        }
+        /// 復元時間（障害の始まり → 終わり）の中央値。
+        pub fn recovery_median_hours(mut self, input: ::std::option::Option<f64>) -> Self {
+            self.recovery_median_hours = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`Numbers`](crate::model::Numbers).
+        ///
+        /// The builder fails to construct a [`Numbers`](crate::model::Numbers) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::Numbers, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::Numbers, ConstraintViolation> {
+            Ok(crate::model::Numbers {
+                deployments: self
+                    .deployments
+                    .ok_or(ConstraintViolation::MissingDeployments)?,
+                failed_deployments: self
+                    .failed_deployments
+                    .ok_or(ConstraintViolation::MissingFailedDeployments)?,
+                changes: self.changes.ok_or(ConstraintViolation::MissingChanges)?,
+                lead_time_median_hours: self.lead_time_median_hours,
+                coding_median_hours: self.coding_median_hours,
+                pickup_median_hours: self.pickup_median_hours,
+                review_median_hours: self.review_median_hours,
+                deploy_median_hours: self.deploy_median_hours,
+                change_failure_rate: self.change_failure_rate,
+                recoveries: self
+                    .recoveries
+                    .ok_or(ConstraintViolation::MissingRecoveries)?,
+                recovery_median_hours: self.recovery_median_hours,
+            })
+        }
+    }
+}
+/// See [`Levels`](crate::model::Levels).
+pub mod levels {
+
+    impl ::std::convert::From<Builder> for crate::model::Levels {
+        fn from(builder: Builder) -> Self {
+            builder.build()
+        }
+    }
+    /// A builder for [`Levels`](crate::model::Levels).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) deployment_frequency: ::std::option::Option<::std::string::String>,
+        pub(crate) lead_time: ::std::option::Option<::std::string::String>,
+        pub(crate) change_failure_rate: ::std::option::Option<::std::string::String>,
+        pub(crate) recovery_time: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// DORA 2023 の段: `elite`・`high`・`medium`・`low`。
+        pub fn deployment_frequency(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.deployment_frequency = input;
+            self
+        }
+        /// DORA 2023 の段: `elite`・`high`・`medium`・`low`。
+        pub fn lead_time(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.lead_time = input;
+            self
+        }
+        /// DORA 2023 の段: `elite`・`high`・`medium`・`low`。
+        pub fn change_failure_rate(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.change_failure_rate = input;
+            self
+        }
+        /// DORA 2023 の段: `elite`・`high`・`medium`・`low`。
+        pub fn recovery_time(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.recovery_time = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`Levels`](crate::model::Levels).
+        pub fn build(self) -> crate::model::Levels {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(self) -> crate::model::Levels {
+            crate::model::Levels {
+                deployment_frequency: self.deployment_frequency,
+                lead_time: self.lead_time,
+                change_failure_rate: self.change_failure_rate,
+                recovery_time: self.recovery_time,
+            }
+        }
+    }
+}
+/// See [`WeekNumbers`](crate::model::WeekNumbers).
+pub mod week_numbers {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `week` was not provided but it is required when building `WeekNumbers`.
+        MissingWeek,
+        /// `monday` was not provided but it is required when building `WeekNumbers`.
+        MissingMonday,
+        /// `numbers` was not provided but it is required when building `WeekNumbers`.
+        MissingNumbers,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingWeek => write!(
+                    f,
+                    "`week` was not provided but it is required when building `WeekNumbers`"
+                ),
+                ConstraintViolation::MissingMonday => write!(
+                    f,
+                    "`monday` was not provided but it is required when building `WeekNumbers`"
+                ),
+                ConstraintViolation::MissingNumbers => write!(
+                    f,
+                    "`numbers` was not provided but it is required when building `WeekNumbers`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::WeekNumbers {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`WeekNumbers`](crate::model::WeekNumbers).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) week: ::std::option::Option<::std::string::String>,
+        pub(crate) monday: ::std::option::Option<::std::string::String>,
+        pub(crate) numbers: ::std::option::Option<crate::model::Numbers>,
+    }
+    impl Builder {
+        /// ISO の週（`2026-W49`。UTC）。
+        pub fn week(mut self, input: ::std::string::String) -> Self {
+            self.week = Some(input);
+            self
+        }
+        /// 週の初めの月曜（`2026-11-30`）。
+        pub fn monday(mut self, input: ::std::string::String) -> Self {
+            self.monday = Some(input);
+            self
+        }
+        /// 数（週 1 つ、か窓の全体）。中央値は時間。元が無ければ空。
+        pub fn numbers(mut self, input: crate::model::Numbers) -> Self {
+            self.numbers = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`WeekNumbers`](crate::model::WeekNumbers).
+        ///
+        /// The builder fails to construct a [`WeekNumbers`](crate::model::WeekNumbers) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::WeekNumbers, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::WeekNumbers, ConstraintViolation> {
+            Ok(crate::model::WeekNumbers {
+                week: self.week.ok_or(ConstraintViolation::MissingWeek)?,
+                monday: self.monday.ok_or(ConstraintViolation::MissingMonday)?,
+                numbers: self.numbers.ok_or(ConstraintViolation::MissingNumbers)?,
+            })
+        }
+    }
+}
+pub(crate) mod level_name_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@pattern`.
+        /// Contains the String that failed the pattern.
+        Pattern(String),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Pattern(_) => {
+                    format!(
+                        r#"Value provided for `dev.fourkeys#LevelName` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"^(elite|high|medium|low)$"#
+                    )
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
 }

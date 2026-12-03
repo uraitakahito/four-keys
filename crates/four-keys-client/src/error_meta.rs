@@ -173,6 +173,57 @@ impl From<crate::operation::get_health::GetHealthError> for Error {
 impl<R>
     From<
         ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::get_metrics::GetMetricsError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::get_metrics::GetMetricsError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::get_metrics::GetMetricsError> for Error {
+    fn from(err: crate::operation::get_metrics::GetMetricsError) -> Self {
+        match err {
+            crate::operation::get_metrics::GetMetricsError::NotFound(inner) => {
+                Error::NotFound(inner)
+            }
+            crate::operation::get_metrics::GetMetricsError::Forbidden(inner) => {
+                Error::Forbidden(inner)
+            }
+            crate::operation::get_metrics::GetMetricsError::PayloadTooLarge(inner) => {
+                Error::PayloadTooLarge(inner)
+            }
+            crate::operation::get_metrics::GetMetricsError::InternalError(inner) => {
+                Error::InternalError(inner)
+            }
+            crate::operation::get_metrics::GetMetricsError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::get_metrics::GetMetricsError::Unhandled(inner) => {
+                Error::Unhandled(inner)
+            }
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
             crate::operation::get_sync_state::GetSyncStateError,
             R,
         >,
@@ -216,6 +267,57 @@ impl From<crate::operation::get_sync_state::GetSyncStateError> for Error {
                 Error::Unavailable(inner)
             }
             crate::operation::get_sync_state::GetSyncStateError::Unhandled(inner) => {
+                Error::Unhandled(inner)
+            }
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::list_changes::ListChangesError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::list_changes::ListChangesError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::list_changes::ListChangesError> for Error {
+    fn from(err: crate::operation::list_changes::ListChangesError) -> Self {
+        match err {
+            crate::operation::list_changes::ListChangesError::NotFound(inner) => {
+                Error::NotFound(inner)
+            }
+            crate::operation::list_changes::ListChangesError::Forbidden(inner) => {
+                Error::Forbidden(inner)
+            }
+            crate::operation::list_changes::ListChangesError::PayloadTooLarge(inner) => {
+                Error::PayloadTooLarge(inner)
+            }
+            crate::operation::list_changes::ListChangesError::InternalError(inner) => {
+                Error::InternalError(inner)
+            }
+            crate::operation::list_changes::ListChangesError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::list_changes::ListChangesError::Unhandled(inner) => {
                 Error::Unhandled(inner)
             }
         }

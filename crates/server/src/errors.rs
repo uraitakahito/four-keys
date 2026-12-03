@@ -2,10 +2,10 @@
 use axum::http::{HeaderName, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use four_keys_sdk::error::{
-    CloseIncidentError, Conflict, GetSyncStateError, InternalError, ListDeploymentsError,
-    ListIncidentsError, ListReposError, NotFound, OpenIncidentError, PutChangesError,
-    PutDeploymentCommitsError, PutDeploymentError, PutReleasesError, PutRepoError, PutSyncRunError,
-    Unavailable, ValidationException,
+    CloseIncidentError, Conflict, GetMetricsError, GetSyncStateError, InternalError,
+    ListChangesError, ListDeploymentsError, ListIncidentsError, ListReposError, NotFound,
+    OpenIncidentError, PutChangesError, PutDeploymentCommitsError, PutDeploymentError,
+    PutReleasesError, PutRepoError, PutSyncRunError, Unavailable, ValidationException,
 };
 
 use crate::db::WriteError;
@@ -131,3 +131,5 @@ from_failure!(PutReleasesError: Invalid, NotFound);
 from_failure!(PutDeploymentCommitsError: Invalid, NotFound);
 from_failure!(PutSyncRunError: Invalid, NotFound);
 from_failure!(GetSyncStateError: Invalid, NotFound);
+from_failure!(GetMetricsError: Invalid, NotFound);
+from_failure!(ListChangesError: Invalid, NotFound);

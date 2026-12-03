@@ -67,6 +67,18 @@ pub enum Command {
     /// 障害を記す。打つ順: 気づいたら open → 直した版を起こす → 動いたのを見て close。
     #[command(subcommand)]
     Incident(IncidentCommand),
+    /// 4 つの数を、repo ごと・週ごと（ISO の週・UTC）に出す（数を見る前に four-keys sync を打つ）。
+    Report {
+        /// 何週ぶん（今の週を含む）。
+        #[arg(long, default_value_t = 4)]
+        weeks: u32,
+        /// この repo だけ（owner/name か名の最後の部分）。
+        #[arg(long)]
+        repo: Option<String>,
+        /// JSON で出す（段も含む）。
+        #[arg(long)]
+        json: bool,
+    },
     /// GitHub（gh の token）と手元の git から、merge した変更・release・デプロイの間の commit を取り込む（前の回の続きから）。
     Sync {
         /// この repo だけ（owner/name か名の最後の部分）。
@@ -443,6 +455,33 @@ pub async fn run_with(
                 i.number()
             ))
         }
+        Command::Report { weeks, repo, json } => {
+            if !(1..=520).contains(&weeks) {
+                return Err(Failure("--weeks は 1 から 520 まで".to_owned()));
+            }
+            let repo = match repo {
+                Some(r) => Some(resolve(&client, &r).await?),
+                None => None,
+            };
+            // 窓: 今の週の終わり（次の月曜 0 時・UTC）から、weeks 週前まで。
+            let today = now.to_offset(UtcOffset::UTC).date();
+            let next_monday = today
+                + time::Duration::days(7 - i64::from(today.weekday().number_days_from_monday()));
+            let to = next_monday.midnight().assume_utc();
+            let from = to - time::Duration::weeks(i64::from(weeks));
+            let out = client
+                .get_metrics()
+                .set_repo(repo)
+                .from(to_datetime(from)?)
+                .to(to_datetime(to)?)
+                .send()
+                .await
+                .map_err(|e| sdk("report", e))?;
+            if json {
+                return Ok(format!("{}\n", report_json(&out)));
+            }
+            Ok(report_table(&out))
+        }
         Command::Sync { repo, git_dir } => {
             let repo = match repo {
                 Some(r) => Some(resolve(&client, &r).await?),
@@ -700,6 +739,117 @@ fn deployment_label(d: &Deployment) -> String {
         })
         .unwrap_or_else(|| d.id().to_owned());
     format!("{} {what}", d.repo())
+}
+
+/// 時間を読みやすく（2 日より短ければ時間、ほかは日）。
+fn duration(hours: Option<f64>) -> String {
+    match hours {
+        None => "-".to_owned(),
+        Some(h) if h < 48.0 => format!("{h:.1} 時間"),
+        Some(h) => format!("{:.1} 日", h / 24.0),
+    }
+}
+
+fn rate(n: &four_keys_client::types::Numbers) -> String {
+    match n.change_failure_rate() {
+        None => "-".to_owned(),
+        Some(r) => format!(
+            "{:.0}%（{}/{}）",
+            r * 100.0,
+            n.failed_deployments(),
+            n.deployments()
+        ),
+    }
+}
+
+fn report_table(out: &four_keys_client::operation::get_metrics::GetMetricsOutput) -> String {
+    let mut s = String::new();
+    let _ = writeln!(
+        s,
+        "{:<28} {:<9} {:>6}  {:<16} {:<14} 復元(中央)",
+        "repo", "週", "デプロイ", "リードタイム(中央)", "変更障害率"
+    );
+    for r in out.repos() {
+        for w in r.weeks() {
+            let n = w.numbers();
+            let _ = writeln!(
+                s,
+                "{:<28} {:<9} {:>6}  {:<16} {:<14} {}",
+                r.repo(),
+                w.week(),
+                n.deployments(),
+                duration(n.lead_time_median_hours()),
+                rate(n),
+                duration(n.recovery_median_hours())
+            );
+        }
+        let t = r.total();
+        let l = r.levels();
+        let _ = writeln!(
+            s,
+            "{:<28} {:<9} {:>6}  {:<16} {:<14} {}",
+            r.repo(),
+            "全体",
+            t.deployments(),
+            duration(t.lead_time_median_hours()),
+            rate(t),
+            duration(t.recovery_median_hours())
+        );
+        let _ = writeln!(
+            s,
+            "{:<28} 段: 頻度 {}・リードタイム {}・変更障害率 {}・復元 {}（DORA 2023）",
+            "",
+            l.deployment_frequency().unwrap_or("-"),
+            l.lead_time().unwrap_or("-"),
+            l.change_failure_rate().unwrap_or("-"),
+            l.recovery_time().unwrap_or("-")
+        );
+    }
+    if out.repos().is_empty() {
+        s.push_str("repo が無い（four-keys repo add で足す）\n");
+    }
+    s
+}
+
+fn numbers_json(n: &four_keys_client::types::Numbers) -> serde_json::Value {
+    serde_json::json!({
+        "deployments": n.deployments(),
+        "failedDeployments": n.failed_deployments(),
+        "changes": n.changes(),
+        "leadTimeMedianHours": n.lead_time_median_hours(),
+        "codingMedianHours": n.coding_median_hours(),
+        "pickupMedianHours": n.pickup_median_hours(),
+        "reviewMedianHours": n.review_median_hours(),
+        "deployMedianHours": n.deploy_median_hours(),
+        "changeFailureRate": n.change_failure_rate(),
+        "recoveries": n.recoveries(),
+        "recoveryMedianHours": n.recovery_median_hours(),
+    })
+}
+
+fn report_json(
+    out: &four_keys_client::operation::get_metrics::GetMetricsOutput,
+) -> serde_json::Value {
+    serde_json::json!({
+        "from": out.from().to_string(),
+        "to": out.to().to_string(),
+        "repos": out.repos().iter().map(|r| serde_json::json!({
+            "repo": r.repo(),
+            "deployFrom": r.deploy_from(),
+            "weeks": r.weeks().iter().map(|w| serde_json::json!({
+                "week": w.week(),
+                "monday": w.monday(),
+                "numbers": numbers_json(w.numbers()),
+            })).collect::<Vec<_>>(),
+            "total": numbers_json(r.total()),
+            "levels": {
+                "deploymentFrequency": r.levels().deployment_frequency(),
+                "leadTime": r.levels().lead_time(),
+                "changeFailureRate": r.levels().change_failure_rate(),
+                "recoveryTime": r.levels().recovery_time(),
+            },
+        })).collect::<Vec<_>>(),
+    })
 }
 
 fn time_json(t: Option<&DateTime>) -> serde_json::Value {
