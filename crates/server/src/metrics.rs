@@ -19,6 +19,8 @@ use crate::errors::Failure;
 
 /// 窓を書かない時の長さ（週）。
 const DEFAULT_WEEKS: i64 = 12;
+/// 窓の長さの上限（週。10 年）。打ち違いで大きな答えを作らないため。
+const MAX_WEEKS: i64 = 520;
 
 /// 1 つの repo の、数の元の行。
 struct Rows {
@@ -124,12 +126,35 @@ fn window(
             crate::db::stamp(end - time::Duration::weeks(DEFAULT_WEEKS))
         }
     };
+    check_window(&from, &to)?;
+    Ok((from, to))
+}
+
+/// 窓が前から後ろへ向き、上限の内か。
+fn check_window(from: &str, to: &str) -> Result<(), Failure> {
     if from >= to {
         return Err(Failure::Invalid(format!(
             "from（{from}）が to（{to}）より前でない"
         )));
     }
-    Ok((from, to))
+    if four_keys_core::metrics::hours(from, to).is_some_and(|h| h > (MAX_WEEKS * 7 * 24) as f64) {
+        return Err(Failure::Invalid(format!(
+            "窓が長すぎる（{MAX_WEEKS} 週まで）"
+        )));
+    }
+    Ok(())
+}
+
+/// 元の始まり: 記し始めた時・最初のデプロイ・最初の merge の、いちばん早い物。
+fn data_start(rows: &Rows) -> Option<&str> {
+    [
+        rows.repo.recording_since.as_deref(),
+        rows.deployments.iter().map(|d| d.started_at.as_str()).min(),
+        rows.changes.iter().map(|c| c.merged_at.as_str()).min(),
+    ]
+    .into_iter()
+    .flatten()
+    .min()
 }
 
 /// repo を名で絞る（無ければ 404）か、みな。
@@ -153,7 +178,8 @@ pub async fn get_metrics(
         let rows = rows(&db, "GetMetrics", repo).await?;
         let repo_in = input(&rows);
         let (weeks, total) = metrics::weekly(&repo_in, &from, &to);
-        let levels = metrics::levels(&total, weeks.len());
+        let span = metrics::span_weeks(&from, &to, data_start(&rows), &crate::db::now());
+        let levels = metrics::levels(&total, span);
         out.push(RepoNumbers {
             repo: rows.repo.name.clone(),
             deploy_from: rows.repo.deploy_from.clone(),
@@ -192,6 +218,9 @@ pub async fn list_changes(
         .map(|t| crate::stored_time("to", t))
         .transpose()
         .map_err(Failure::Invalid)?;
+    if let (Some(f), Some(t)) = (&from, &to) {
+        check_window(f, t)?;
+    }
     let mut out = Vec::new();
     for repo in repos(&db, "ListChanges", input_.repo.as_deref()).await? {
         let rows = rows(&db, "ListChanges", repo).await?;

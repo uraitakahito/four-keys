@@ -419,7 +419,7 @@ const CHANGES_QUERY: &str = "query($owner: String!, $name: String!, $endCursor: 
         author { __typename login }
         mergeCommit { oid }
         commits(first: 1) { nodes { commit { authoredDate } } }
-        reviews(first: 1) { nodes { submittedAt } }
+        reviews(first: 20) { nodes { submittedAt author { login } } }
       }
     }
   }
@@ -480,7 +480,7 @@ async fn merged_changes(
                     &pr["commits"]["nodes"][0]["commit"]["authoredDate"],
                 ))
                 .created_at(time_of(&pr["createdAt"]).ok_or("PR の createdAt を読めない")?)
-                .set_first_review_at(time_of(&pr["reviews"]["nodes"][0]["submittedAt"]))
+                .set_first_review_at(first_review(pr, &merged_at))
                 .merged_at(merged_at)
                 .merge_sha(merge_sha)
                 .build()
@@ -491,6 +491,18 @@ async fn merged_changes(
     changes.sort_by_key(|c| (c.merged_at().as_nanos(), c.number()));
     changes.dedup_by_key(|c| c.number());
     Ok((changes, other_branch))
+}
+
+/// 最初の review: merge より前に、書いた人でない人が出した物（無ければ空）。
+fn first_review(pr: &Value, merged_at: &DateTime) -> Option<DateTime> {
+    let author = pr["author"]["login"].as_str();
+    pr["reviews"]["nodes"]
+        .as_array()?
+        .iter()
+        .filter(|r| r["author"]["login"].as_str() != author)
+        .filter_map(|r| time_of(&r["submittedAt"]))
+        .filter(|t| t.as_nanos() <= merged_at.as_nanos())
+        .min_by_key(DateTime::as_nanos)
 }
 
 /// release（下書きでも pre-release でもない物）と、tag の commit（手元の git で引く）。引けない tag の数も返す。

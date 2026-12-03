@@ -172,9 +172,11 @@ pub fn leads<'a>(repo: &RepoIn<'a>) -> Vec<Lead<'a>> {
             continue;
         };
         let start = c.first_commit_at.unwrap_or(c.created_at);
+        // merge より後の review は、merge の前の拾い・見るに入らないので、review 無しと扱う。
+        let review_at = c.first_review_at.filter(|r| *r <= c.merged_at);
         let (Some(total), Some(review), Some(deploy)) = (
             hours(start, d.started_at),
-            hours(c.first_review_at.unwrap_or(c.created_at), c.merged_at),
+            hours(review_at.unwrap_or(c.created_at), c.merged_at),
             hours(c.merged_at, d.started_at),
         ) else {
             continue;
@@ -185,7 +187,7 @@ pub fn leads<'a>(repo: &RepoIn<'a>) -> Vec<Lead<'a>> {
             deployed_at: d.started_at,
             total,
             coding: c.first_commit_at.and_then(|f| hours(f, c.created_at)),
-            pickup: c.first_review_at.and_then(|r| hours(c.created_at, r)),
+            pickup: review_at.and_then(|r| hours(c.created_at, r)),
             review,
             deploy,
         });
@@ -295,9 +297,9 @@ fn numbers(
     }
 }
 
-/// 窓の全体の数の段（DORA 2023。DevLake の閾値）。頻度は週の平均（窓の週の数で割る）。
-pub fn levels(total: &Numbers, weeks: usize) -> Levels {
-    let per_week = (weeks > 0).then(|| f64::from(total.deployments) / weeks as f64);
+/// 窓の全体の数の段（DORA 2023。DevLake の閾値）。頻度は週の平均で、`span_weeks`（元のある長さ。[`span_weeks`]）で割る。
+pub fn levels(total: &Numbers, span_weeks: Option<f64>) -> Levels {
+    let per_week = span_weeks.map(|w| f64::from(total.deployments) / w);
     Levels {
         deployment_frequency: per_week.map(|w| {
             if w >= 5.0 {
@@ -344,6 +346,19 @@ pub fn levels(total: &Numbers, weeks: usize) -> Levels {
             }
         }),
     }
+}
+
+/// 頻度を割る長さ（週）: 窓のうち、元のある所（`data_start` から）で、今（`now`）までの長さ。1 週より短ければ 1 週
+/// （始まったばかりの週で、平均が大きく出すぎないように）。元が窓の後ろにしか無い・窓が今より後なら空。
+pub fn span_weeks(from: &str, to: &str, data_start: Option<&str>, now: &str) -> Option<f64> {
+    let start = match data_start {
+        Some(d) if d > from => d,
+        Some(_) => from,
+        None => return None,
+    };
+    let end = if now < to { now } else { to };
+    let days = hours(start, end)? / 24.0;
+    (days > 0.0).then(|| (days / 7.0).max(1.0))
 }
 
 fn count(n: usize) -> u32 {
@@ -568,11 +583,76 @@ mod tests {
         );
         assert_eq!(total.deployments, 3);
         assert_eq!(total.failed_deployments, 2);
-        let lv = levels(&total, weeks.len());
-        assert_eq!(lv.deployment_frequency, Some(Level::High), "週 1.5");
+        let lv = levels(
+            &total,
+            span_weeks(
+                "2026-11-30T00:00:00Z",
+                "2026-12-14T00:00:00Z",
+                Some("2026-11-30T10:00:00Z"),
+                "2027-01-01T00:00:00Z",
+            ),
+        );
+        assert_eq!(lv.deployment_frequency, Some(Level::High), "週 1.5 ほど");
         assert_eq!(lv.change_failure_rate, Some(Level::Low));
         assert_eq!(lv.recovery_time, Some(Level::High), "2 時間");
         assert_eq!(lv.lead_time, None, "変更が無い");
+    }
+
+    #[test]
+    fn 頻度は元のある長さで割り_1_週より短くしない() {
+        // 窓 12 週のうち、元は最後の 2 週だけ。
+        let w = span_weeks(
+            "2026-09-21T00:00:00Z",
+            "2026-12-14T00:00:00Z",
+            Some("2026-11-30T00:00:00Z"),
+            "2026-12-20T00:00:00Z",
+        );
+        assert_eq!(w, Some(2.0));
+        // 今が窓の中なら、今まで。始まったばかりは 1 週。
+        let w = span_weeks(
+            "2026-11-30T00:00:00Z",
+            "2026-12-14T00:00:00Z",
+            Some("2026-11-30T00:00:00Z"),
+            "2026-12-01T00:00:00Z",
+        );
+        assert_eq!(w, Some(1.0));
+        assert_eq!(
+            span_weeks(
+                "2026-11-30T00:00:00Z",
+                "2026-12-07T00:00:00Z",
+                None,
+                "2026-12-08T00:00:00Z"
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn merge_の後の_review_は無いと扱う() {
+        let repo = RepoIn {
+            deploy_from: "merge",
+            deployments: vec![Deploy {
+                id: "m",
+                version: None,
+                digest: None,
+                sha: Some("s"),
+                started_at: "2026-12-01T01:00:00Z",
+            }],
+            changes: vec![ChangeIn {
+                first_review_at: Some("2026-12-01T10:00:00Z"),
+                ..change(
+                    1,
+                    "2026-12-01T00:00:00Z",
+                    "2026-12-01T00:00:00Z",
+                    "2026-12-01T01:00:00Z",
+                    "s",
+                )
+            }],
+            ..RepoIn::default()
+        };
+        let l = &leads(&repo)[0];
+        assert_eq!(l.pickup, None);
+        assert_eq!(l.review, 1.0);
     }
 
     #[test]

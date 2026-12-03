@@ -479,7 +479,10 @@ async fn report_は週ごとの表と段を出す() {
         out.contains("uraitakahito/roster          2026-W49       1"),
         "{out}"
     );
-    assert!(out.contains("段: 頻度 medium"), "{out}");
+    assert!(
+        out.contains("段: 頻度 high"),
+        "元のある長さ（1 週より短ければ 1 週）で割る: {out}"
+    );
     let json = four_keys(&s, &["report", "--weeks", "1", "--json"])
         .await
         .unwrap();

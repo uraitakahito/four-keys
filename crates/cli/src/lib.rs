@@ -456,8 +456,8 @@ pub async fn run_with(
             ))
         }
         Command::Report { weeks, repo, json } => {
-            if weeks == 0 {
-                return Err(Failure("--weeks は 1 から".to_owned()));
+            if !(1..=520).contains(&weeks) {
+                return Err(Failure("--weeks は 1 から 520 まで".to_owned()));
             }
             let repo = match repo {
                 Some(r) => Some(resolve(&client, &r).await?),
