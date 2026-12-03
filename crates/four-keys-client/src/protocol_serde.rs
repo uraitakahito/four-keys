@@ -36,7 +36,11 @@ pub(crate) mod shape_close_incident;
 
 pub(crate) mod shape_get_health;
 
+pub(crate) mod shape_get_metrics;
+
 pub(crate) mod shape_get_sync_state;
+
+pub(crate) mod shape_list_changes;
 
 pub(crate) mod shape_list_deployments;
 
@@ -96,6 +100,8 @@ pub(crate) mod shape_unavailable;
 
 pub(crate) mod shape_change;
 
+pub(crate) mod shape_change_lead_list;
+
 pub(crate) mod shape_deployment;
 
 pub(crate) mod shape_deployment_list;
@@ -110,8 +116,22 @@ pub(crate) mod shape_repo;
 
 pub(crate) mod shape_repo_list;
 
+pub(crate) mod shape_repo_numbers_list;
+
 pub(crate) mod shape_sync_run_list;
+
+pub(crate) mod shape_change_lead;
 
 pub(crate) mod shape_image_aliases;
 
+pub(crate) mod shape_repo_numbers;
+
 pub(crate) mod shape_sync_run;
+
+pub(crate) mod shape_levels;
+
+pub(crate) mod shape_numbers;
+
+pub(crate) mod shape_week_numbers_list;
+
+pub(crate) mod shape_week_numbers;

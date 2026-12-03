@@ -61,3 +61,14 @@ four-keys sync --repo roster               # 1 つの repo だけ
 - 1 つの変わった物は、数えて飛ばし、repo の取り込みを止めない: 既定でない branch への merge・commit を引けない tag・版と読めない tag の release（`--deploy release` の時）・前と中身の違うデプロイ（tag の付け替え。409）・commit を結べないデプロイ（手元に無い commit）。数は出力の行に出る。
 - 並べた最初のデプロイも、merge なら初めの親から、版のあるデプロイなら前の版の release の tag から、commit を結ぶ。
 - digest だけで起こしたデプロイ（authzdesk）の版は、まだ読まない（ghcr の packages を読むには、`gh` の token に `read:packages` が要る）。
+
+## 数を見る
+
+```sh
+four-keys sync                     # 先に取り込む
+four-keys report                   # 今の週を含む 4 週
+four-keys report --weeks 12 --repo pagetray
+four-keys report --json            # 段も含む
+```
+
+数え方は [数え方](metrics.md)。

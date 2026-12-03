@@ -160,6 +160,23 @@ pub struct NewChange {
     pub merge_sha: String,
 }
 
+/// merge した変更の 1 行。
+#[derive(Debug, Clone, PartialEq, Eq, sqlx::FromRow)]
+pub struct ChangeRow {
+    pub repo: String,
+    pub number: i64,
+    pub title: String,
+    pub author: String,
+    pub is_bot: bool,
+    pub head_ref: String,
+    pub issue_key: Option<String>,
+    pub first_commit_at: Option<String>,
+    pub created_at: String,
+    pub first_review_at: Option<String>,
+    pub merged_at: String,
+    pub merge_sha: String,
+}
+
 /// 足す release。
 pub struct NewRelease {
     pub tag: String,
@@ -607,6 +624,31 @@ impl Db {
             "select kind, cursor, started_at, finished_at, result from sync_runs s
              where repo = ?1 and seq = (select max(seq) from sync_runs where repo = s.repo and kind = s.kind)
              order by kind",
+        )
+        .bind(repo)
+        .fetch_all(&self.read)
+        .await
+    }
+
+    // ---- 数の元 ----
+
+    /// 1 つの repo の、merge した変更をみな（merge の順）。
+    pub async fn changes_of(&self, repo: &str) -> Result<Vec<ChangeRow>, sqlx::Error> {
+        sqlx::query_as(
+            "select repo, number, title, author, is_bot, head_ref, issue_key, first_commit_at, created_at,
+               first_review_at, merged_at, merge_sha
+             from changes where repo = ?1 order by merged_at, number",
+        )
+        .bind(repo)
+        .fetch_all(&self.read)
+        .await
+    }
+
+    /// 1 つの repo の、デプロイに入った commit をみな（デプロイの id と sha）。
+    pub async fn commits_of(&self, repo: &str) -> Result<Vec<(String, String)>, sqlx::Error> {
+        sqlx::query_as(
+            "select c.deployment_id, c.sha from deployment_commits c join deployments d on d.id = c.deployment_id
+             where d.repo = ?1",
         )
         .bind(repo)
         .fetch_all(&self.read)

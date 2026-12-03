@@ -6,8 +6,14 @@ pub mod close_incident;
 /// Types for the `GetHealth` operation.
 pub mod get_health;
 
+/// Types for the `GetMetrics` operation.
+pub mod get_metrics;
+
 /// Types for the `GetSyncState` operation.
 pub mod get_sync_state;
+
+/// Types for the `ListChanges` operation.
+pub mod list_changes;
 
 /// Types for the `ListDeployments` operation.
 pub mod list_deployments;

@@ -7,4 +7,5 @@
 pub mod change;
 pub mod image;
 pub mod incident;
+pub mod metrics;
 pub mod version;

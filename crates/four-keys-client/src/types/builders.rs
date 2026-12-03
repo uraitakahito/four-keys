@@ -10,3 +10,13 @@ pub use crate::types::_change::ChangeBuilder;
 pub use crate::types::_release::ReleaseBuilder;
 
 pub use crate::types::_sync_run::SyncRunBuilder;
+
+pub use crate::types::_repo_numbers::RepoNumbersBuilder;
+
+pub use crate::types::_change_lead::ChangeLeadBuilder;
+
+pub use crate::types::_numbers::NumbersBuilder;
+
+pub use crate::types::_levels::LevelsBuilder;
+
+pub use crate::types::_week_numbers::WeekNumbersBuilder;

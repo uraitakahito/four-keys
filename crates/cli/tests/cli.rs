@@ -454,3 +454,36 @@ async fn 長い_repo_の名と_digest_でも_id_が切れない() {
         "時刻の違う 2 件: {one} {two}"
     );
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn report_は週ごとの表と段を出す() {
+    let s = server().await;
+    four_keys(
+        &s,
+        &["repo", "add", "uraitakahito/roster", "--deploy", "merge"],
+    )
+    .await
+    .unwrap();
+    four_keys(
+        &s,
+        &["deploy", "roster", "v1.0.0", "--at", "2026-12-02T00:00:00Z"],
+    )
+    .await
+    .unwrap();
+    let out = four_keys(&s, &["report", "--weeks", "2"]).await.unwrap();
+    assert!(
+        out.contains("uraitakahito/roster          2026-W48       0"),
+        "{out}"
+    );
+    assert!(
+        out.contains("uraitakahito/roster          2026-W49       1"),
+        "{out}"
+    );
+    assert!(out.contains("段: 頻度 medium"), "{out}");
+    let json = four_keys(&s, &["report", "--weeks", "1", "--json"])
+        .await
+        .unwrap();
+    let v: serde_json::Value = serde_json::from_str(&json).unwrap();
+    assert_eq!(v["repos"][0]["total"]["deployments"], 1);
+    assert_eq!(v["from"], "2026-11-30T00:00:00Z");
+}

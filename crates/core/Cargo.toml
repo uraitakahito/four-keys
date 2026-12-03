@@ -7,6 +7,10 @@ rust-version.workspace = true
 license.workspace = true
 publish = false
 
+[dependencies]
+# 時刻の差と ISO の週（数の週ごとの分け方）。
+time = { version = "0.3", features = ["parsing", "formatting"] }
+
 [lints.clippy]
 await_holding_lock = "deny"
 disallowed_methods = "deny"

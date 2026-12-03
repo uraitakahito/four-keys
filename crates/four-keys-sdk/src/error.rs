@@ -1394,6 +1394,224 @@ impl ::std::convert::From<crate::error::ValidationException> for crate::error::G
     }
 }
 
+/// Error type for the `GetMetrics` operation.
+/// Each variant represents an error that can occur for the `GetMetrics` operation.
+#[derive(::std::fmt::Debug)]
+pub enum GetMetricsError {
+    /// 名指した物が無い。
+    NotFound(crate::error::NotFound),
+    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+}
+impl ::std::fmt::Display for GetMetricsError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            GetMetricsError::NotFound(_inner) => _inner.fmt(f),
+            GetMetricsError::Forbidden(_inner) => _inner.fmt(f),
+            GetMetricsError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            GetMetricsError::InternalError(_inner) => _inner.fmt(f),
+            GetMetricsError::Unavailable(_inner) => _inner.fmt(f),
+            GetMetricsError::ValidationException(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl GetMetricsError {
+    /// Returns `true` if the error kind is `GetMetricsError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, GetMetricsError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `GetMetricsError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, GetMetricsError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `GetMetricsError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, GetMetricsError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `GetMetricsError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, GetMetricsError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `GetMetricsError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, GetMetricsError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `GetMetricsError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, GetMetricsError::ValidationException(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            GetMetricsError::NotFound(_inner) => _inner.name(),
+            GetMetricsError::Forbidden(_inner) => _inner.name(),
+            GetMetricsError::PayloadTooLarge(_inner) => _inner.name(),
+            GetMetricsError::InternalError(_inner) => _inner.name(),
+            GetMetricsError::Unavailable(_inner) => _inner.name(),
+            GetMetricsError::ValidationException(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for GetMetricsError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            GetMetricsError::NotFound(_inner) => Some(_inner),
+            GetMetricsError::Forbidden(_inner) => Some(_inner),
+            GetMetricsError::PayloadTooLarge(_inner) => Some(_inner),
+            GetMetricsError::InternalError(_inner) => Some(_inner),
+            GetMetricsError::Unavailable(_inner) => Some(_inner),
+            GetMetricsError::ValidationException(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::GetMetricsError {
+    fn from(variant: crate::error::NotFound) -> crate::error::GetMetricsError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::GetMetricsError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::GetMetricsError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::GetMetricsError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::GetMetricsError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::GetMetricsError {
+    fn from(variant: crate::error::InternalError) -> crate::error::GetMetricsError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetMetricsError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::GetMetricsError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::GetMetricsError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::GetMetricsError {
+        Self::ValidationException(variant)
+    }
+}
+
+/// Error type for the `ListChanges` operation.
+/// Each variant represents an error that can occur for the `ListChanges` operation.
+#[derive(::std::fmt::Debug)]
+pub enum ListChangesError {
+    /// 名指した物が無い。
+    NotFound(crate::error::NotFound),
+    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+}
+impl ::std::fmt::Display for ListChangesError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            ListChangesError::NotFound(_inner) => _inner.fmt(f),
+            ListChangesError::Forbidden(_inner) => _inner.fmt(f),
+            ListChangesError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            ListChangesError::InternalError(_inner) => _inner.fmt(f),
+            ListChangesError::Unavailable(_inner) => _inner.fmt(f),
+            ListChangesError::ValidationException(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl ListChangesError {
+    /// Returns `true` if the error kind is `ListChangesError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, ListChangesError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `ListChangesError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, ListChangesError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `ListChangesError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, ListChangesError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `ListChangesError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, ListChangesError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `ListChangesError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, ListChangesError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `ListChangesError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, ListChangesError::ValidationException(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            ListChangesError::NotFound(_inner) => _inner.name(),
+            ListChangesError::Forbidden(_inner) => _inner.name(),
+            ListChangesError::PayloadTooLarge(_inner) => _inner.name(),
+            ListChangesError::InternalError(_inner) => _inner.name(),
+            ListChangesError::Unavailable(_inner) => _inner.name(),
+            ListChangesError::ValidationException(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for ListChangesError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            ListChangesError::NotFound(_inner) => Some(_inner),
+            ListChangesError::Forbidden(_inner) => Some(_inner),
+            ListChangesError::PayloadTooLarge(_inner) => Some(_inner),
+            ListChangesError::InternalError(_inner) => Some(_inner),
+            ListChangesError::Unavailable(_inner) => Some(_inner),
+            ListChangesError::ValidationException(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::ListChangesError {
+    fn from(variant: crate::error::NotFound) -> crate::error::ListChangesError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::ListChangesError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::ListChangesError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::ListChangesError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::ListChangesError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::ListChangesError {
+    fn from(variant: crate::error::InternalError) -> crate::error::ListChangesError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListChangesError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::ListChangesError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::ListChangesError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::ListChangesError {
+        Self::ValidationException(variant)
+    }
+}
+
 /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,

@@ -1,7 +1,7 @@
 $version: "2"
 
 // four-keys の API の定義。server の骨（crates/four-keys-sdk/）と、CLI が使う呼ぶ側の crate（crates/four-keys-client/）を、
-// ここから ci/gen.sh で作る。操作は段ごとに足す（段 3・4: repo・デプロイ・障害。段 5: 取り込み。数・候補は段 6・7）。
+// ここから ci/gen.sh で作る。操作は段ごとに足す（段 3・4: repo・デプロイ・障害。段 5: 取り込み。段 6: 数。候補は段 7）。
 namespace dev.fourkeys
 
 use aws.protocols#restJson1
@@ -28,6 +28,8 @@ service FourKeys {
         PutDeploymentCommits
         PutSyncRun
         GetSyncState
+        GetMetrics
+        ListChanges
     ]
     errors: [
         Forbidden
@@ -717,4 +719,199 @@ structure SyncRun {
 
     @required
     summary: String
+}
+
+// ---- 4 つの数（段 6） ----
+
+/// DORA 2023 の段: `elite`・`high`・`medium`・`low`。
+@pattern("^(elite|high|medium|low)$")
+string LevelName
+
+/// 数（週 1 つ、か窓の全体）。中央値は時間。元が無ければ空。
+structure Numbers {
+    /// 数えたデプロイ（container の repo は、前と違う版が動き始めた時だけ）。
+    @required
+    deployments: Integer
+
+    /// 障害が結ばれた、数えたデプロイ。
+    @required
+    failedDeployments: Integer
+
+    /// リードタイムを数えた変更（bot を除く。数えたデプロイに入った物）。
+    @required
+    changes: Integer
+
+    /// 変更のリードタイム（最初の commit → その変更を含むデプロイ）の中央値。
+    leadTimeMedianHours: Double
+
+    /// 書く（最初の commit → PR）の中央値。
+    codingMedianHours: Double
+
+    /// 拾う（PR → 最初の review）の中央値。
+    pickupMedianHours: Double
+
+    /// 見る（最初の review か PR → merge）の中央値。
+    reviewMedianHours: Double
+
+    /// 出す（merge → デプロイ）の中央値。
+    deployMedianHours: Double
+
+    /// 変更障害率（0〜1）。デプロイが無ければ空。
+    changeFailureRate: Double
+
+    /// 復元時間を数えた障害（閉じた物）。
+    @required
+    recoveries: Integer
+
+    /// 復元時間（障害の始まり → 終わり）の中央値。
+    recoveryMedianHours: Double
+}
+
+/// 窓の全体の段（DORA 2023。DevLake の閾値）。
+structure Levels {
+    deploymentFrequency: LevelName
+    leadTime: LevelName
+    changeFailureRate: LevelName
+    recoveryTime: LevelName
+}
+
+structure WeekNumbers {
+    /// ISO の週（`2026-W49`。UTC）。
+    @required
+    week: String
+
+    /// 週の初めの月曜（`2026-11-30`）。
+    @required
+    monday: String
+
+    @required
+    numbers: Numbers
+}
+
+list WeekNumbersList {
+    member: WeekNumbers
+}
+
+structure RepoNumbers {
+    @required
+    repo: RepoName
+
+    @required
+    deployFrom: DeployFrom
+
+    @required
+    weeks: WeekNumbersList
+
+    @required
+    total: Numbers
+
+    @required
+    levels: Levels
+}
+
+list RepoNumbersList {
+    member: RepoNumbers
+}
+
+/// 4 つの数を、repo ごと・週ごと（ISO の週・UTC）と窓の全体で返す。
+/// 窓は `from` を含み `to` を含まない。書かなければ、`to` は今の週の終わり（次の月曜）、`from` はその 12 週前。
+@readonly
+@http(method: "GET", uri: "/api/metrics", code: 200)
+operation GetMetrics {
+    input := {
+        @httpQuery("repo")
+        repo: RepoName
+
+        @httpQuery("from")
+        from: DateTime
+
+        @httpQuery("to")
+        to: DateTime
+    }
+    output := {
+        @required
+        from: DateTime
+
+        @required
+        to: DateTime
+
+        @required
+        repos: RepoNumbersList
+    }
+    errors: [
+        NotFound
+    ]
+}
+
+/// merge した変更と、そのリードタイム（時間）。まだ数えたデプロイに入っていなければ、デプロイとリードタイムは空。
+structure ChangeLead {
+    @required
+    repo: RepoName
+
+    @required
+    number: Long
+
+    @required
+    title: String
+
+    @required
+    author: String
+
+    @required
+    isBot: Boolean
+
+    /// 課題の Key（`AI-55`・`t-x7k2`。hexascope が AI の使用量と結ぶ）。
+    issueKey: String
+
+    firstCommitAt: DateTime
+
+    @required
+    createdAt: DateTime
+
+    @required
+    mergedAt: DateTime
+
+    @required
+    mergeSha: Sha
+
+    deploymentId: DeploymentId
+
+    deployedAt: DateTime
+
+    leadTimeHours: Double
+
+    codingHours: Double
+
+    pickupHours: Double
+
+    reviewHours: Double
+
+    deployHours: Double
+}
+
+list ChangeLeadList {
+    member: ChangeLead
+}
+
+/// merge した変更を、merge した順に並べる（窓は merge の時で、`from` を含み `to` を含まない）。
+@readonly
+@http(method: "GET", uri: "/api/changes", code: 200)
+operation ListChanges {
+    input := {
+        @httpQuery("repo")
+        repo: RepoName
+
+        @httpQuery("from")
+        from: DateTime
+
+        @httpQuery("to")
+        to: DateTime
+    }
+    output := {
+        @required
+        changes: ChangeLeadList
+    }
+    errors: [
+        NotFound
+    ]
 }

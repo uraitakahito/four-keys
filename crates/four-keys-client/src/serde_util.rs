@@ -82,11 +82,35 @@ pub(crate) fn get_health_output_output_correct_errors(
     builder
 }
 
+pub(crate) fn get_metrics_output_output_correct_errors(
+    mut builder: crate::operation::get_metrics::builders::GetMetricsOutputBuilder,
+) -> crate::operation::get_metrics::builders::GetMetricsOutputBuilder {
+    if builder.from.is_none() {
+        builder.from = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.to.is_none() {
+        builder.to = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.repos.is_none() {
+        builder.repos = Some(Default::default())
+    }
+    builder
+}
+
 pub(crate) fn get_sync_state_output_output_correct_errors(
     mut builder: crate::operation::get_sync_state::builders::GetSyncStateOutputBuilder,
 ) -> crate::operation::get_sync_state::builders::GetSyncStateOutputBuilder {
     if builder.runs.is_none() {
         builder.runs = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn list_changes_output_output_correct_errors(
+    mut builder: crate::operation::list_changes::builders::ListChangesOutputBuilder,
+) -> crate::operation::list_changes::builders::ListChangesOutputBuilder {
+    if builder.changes.is_none() {
+        builder.changes = Some(Default::default())
     }
     builder
 }
@@ -251,6 +275,65 @@ pub(crate) fn repo_correct_errors(
     builder
 }
 
+pub(crate) fn change_lead_correct_errors(
+    mut builder: crate::types::builders::ChangeLeadBuilder,
+) -> crate::types::builders::ChangeLeadBuilder {
+    if builder.repo.is_none() {
+        builder.repo = Some(Default::default())
+    }
+    if builder.number.is_none() {
+        builder.number = Some(Default::default())
+    }
+    if builder.title.is_none() {
+        builder.title = Some(Default::default())
+    }
+    if builder.author.is_none() {
+        builder.author = Some(Default::default())
+    }
+    if builder.is_bot.is_none() {
+        builder.is_bot = Some(Default::default())
+    }
+    if builder.created_at.is_none() {
+        builder.created_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.merged_at.is_none() {
+        builder.merged_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.merge_sha.is_none() {
+        builder.merge_sha = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn repo_numbers_correct_errors(
+    mut builder: crate::types::builders::RepoNumbersBuilder,
+) -> crate::types::builders::RepoNumbersBuilder {
+    if builder.repo.is_none() {
+        builder.repo = Some(Default::default())
+    }
+    if builder.deploy_from.is_none() {
+        builder.deploy_from = Some(Default::default())
+    }
+    if builder.weeks.is_none() {
+        builder.weeks = Some(Default::default())
+    }
+    if builder.total.is_none() {
+        builder.total = {
+            let builder = crate::types::builders::NumbersBuilder::default();
+            crate::serde_util::numbers_correct_errors(builder)
+                .build()
+                .ok()
+        }
+    }
+    if builder.levels.is_none() {
+        builder.levels = {
+            let builder = crate::types::builders::LevelsBuilder::default();
+            Some(builder.build())
+        }
+    }
+    builder
+}
+
 pub(crate) fn sync_run_correct_errors(
     mut builder: crate::types::builders::SyncRunBuilder,
 ) -> crate::types::builders::SyncRunBuilder {
@@ -265,6 +348,44 @@ pub(crate) fn sync_run_correct_errors(
     }
     if builder.summary.is_none() {
         builder.summary = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn numbers_correct_errors(
+    mut builder: crate::types::builders::NumbersBuilder,
+) -> crate::types::builders::NumbersBuilder {
+    if builder.deployments.is_none() {
+        builder.deployments = Some(Default::default())
+    }
+    if builder.failed_deployments.is_none() {
+        builder.failed_deployments = Some(Default::default())
+    }
+    if builder.changes.is_none() {
+        builder.changes = Some(Default::default())
+    }
+    if builder.recoveries.is_none() {
+        builder.recoveries = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn week_numbers_correct_errors(
+    mut builder: crate::types::builders::WeekNumbersBuilder,
+) -> crate::types::builders::WeekNumbersBuilder {
+    if builder.week.is_none() {
+        builder.week = Some(Default::default())
+    }
+    if builder.monday.is_none() {
+        builder.monday = Some(Default::default())
+    }
+    if builder.numbers.is_none() {
+        builder.numbers = {
+            let builder = crate::types::builders::NumbersBuilder::default();
+            crate::serde_util::numbers_correct_errors(builder)
+                .build()
+                .ok()
+        }
     }
     builder
 }
