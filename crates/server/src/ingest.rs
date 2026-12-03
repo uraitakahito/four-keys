@@ -113,11 +113,16 @@ pub async fn put_image_versions(
     input: PutImageVersionsInput,
 ) -> Result<PutImageVersionsOutput, PutImageVersionsError> {
     let repo = known_repo(&db, "PutImageVersions", &input.owner, &input.name).await?;
-    let versions: Vec<(String, String)> = input
+    // 版は、ほかの書く操作と同じく core で読み、頭に v を付けて残す（読めない版は断る。review-25 の提案 1）。
+    let versions = input
         .versions
         .into_iter()
-        .map(|v| (v.digest, v.version))
-        .collect();
+        .map(|v| {
+            let version = crate::normalized(Some(&v.version))?.unwrap_or(v.version);
+            Ok((v.digest, version))
+        })
+        .collect::<Result<Vec<(String, String)>, String>>()
+        .map_err(Failure::Invalid)?;
     let (added, known, conflicts) = db
         .put_image_versions(&repo, &versions)
         .await

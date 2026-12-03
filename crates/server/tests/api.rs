@@ -1083,6 +1083,29 @@ async fn digest_だけのデプロイは送られた版で数え_同じ版の_re
         "一覧も送った版で見せる: {list}"
     );
 
+    // 版は core で読む: 頭の v の無い版は v を付けて残し、core の読めない版は断る。
+    const OTHER: &str = "sha256:0000000000000000000000000000000000000000000000000000000000000001";
+    let (status, _) = app
+        .send(
+            Method::POST,
+            "/api/repos/uraitakahito/authzdesk/image-versions",
+            Some(json!({"versions": [{"digest": OTHER, "version": "01.2.3"}]})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "core の読めない版");
+    let (_, plain) = app
+        .send(
+            Method::POST,
+            "/api/repos/uraitakahito/authzdesk/image-versions",
+            Some(json!({"versions": [{"digest": OTHER, "version": "0.3.0"}, {"digest": OTHER, "version": "v0.3.0"}]})),
+        )
+        .await;
+    assert_eq!(
+        plain,
+        json!({"added": 1, "known": 1, "conflicts": 0}),
+        "0.3.0 と v0.3.0 は同じ版"
+    );
+
     let (status, _) = app
         .send(
             Method::POST,
