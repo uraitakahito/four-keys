@@ -238,6 +238,8 @@ pub struct OpenIncidentInput {
     pub started_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     /// 壊した版。書かなければ時刻で見立てる。
     pub version: ::std::option::Option<::std::string::String>,
+    /// 送り直しの印（CLI が開くたびに新しく作って付ける）。同じ印の障害がもうあれば、新しく開かずにそれを返す （答えが届く前に時間切れになって打ち直しても、障害を 2 件にしない）。同じ印で repo か題が違えば断る。
+    pub client_token: ::std::option::Option<::std::string::String>,
 }
 impl OpenIncidentInput {
     /// repo の名: `<owner>
@@ -262,6 +264,10 @@ impl OpenIncidentInput {
     /// 壊した版。書かなければ時刻で見立てる。
     pub fn version(&self) -> ::std::option::Option<&str> {
         self.version.as_deref()
+    }
+    /// 送り直しの印（CLI が開くたびに新しく作って付ける）。同じ印の障害がもうあれば、新しく開かずにそれを返す （答えが届く前に時間切れになって打ち直しても、障害を 2 件にしない）。同じ印で repo か題が違えば断る。
+    pub fn client_token(&self) -> ::std::option::Option<&str> {
+        self.client_token.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::OpenIncidentInput {
@@ -1454,6 +1460,9 @@ pub(crate) mod open_incident_input_internal {
         /// Constraint violation occurred building member `version` when building `OpenIncidentInput`.
         #[doc(hidden)]
         Version(crate::model::version_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `client_token` when building `OpenIncidentInput`.
+        #[doc(hidden)]
+        ClientToken(crate::model::client_token_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -1463,6 +1472,7 @@ pub(crate) mod open_incident_input_internal {
                 ConstraintViolation::MissingTitle => write!(f, "`title` was not provided but it is required when building `OpenIncidentInput`"),
                 ConstraintViolation::Title(_) => write!(f, "constraint violation occurred building member `title` when building `OpenIncidentInput`"),
                 ConstraintViolation::Version(_) => write!(f, "constraint violation occurred building member `version` when building `OpenIncidentInput`"),
+                ConstraintViolation::ClientToken(_) => write!(f, "constraint violation occurred building member `client_token` when building `OpenIncidentInput`"),
             }
         }
     }
@@ -1495,6 +1505,9 @@ pub(crate) mod open_incident_input_internal {
                 }
                 ConstraintViolation::Version(inner) => {
                     inner.as_validation_exception_field(path + "/version")
+                }
+                ConstraintViolation::ClientToken(inner) => {
+                    inner.as_validation_exception_field(path + "/clientToken")
                 }
             }
         }
@@ -1543,6 +1556,8 @@ pub(crate) mod open_incident_input_internal {
         pub(crate) started_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) version:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Version>>,
+        pub(crate) client_token:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ClientToken>>,
     }
     impl Builder {
         /// repo の名: `<owner>
@@ -1588,6 +1603,18 @@ pub(crate) mod open_incident_input_internal {
             self.version = input.map(|v| v.into());
             self
         }
+        /// 送り直しの印（CLI が開くたびに新しく作って付ける）。同じ印の障害がもうあれば、新しく開かずにそれを返す （答えが届く前に時間切れになって打ち直しても、障害を 2 件にしない）。同じ印で repo か題が違えば断る。
+        pub(crate) fn set_client_token(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::ClientToken>,
+                >,
+            >,
+        ) -> Self {
+            self.client_token = input.map(|v| v.into());
+            self
+        }
         /// Consumes the builder and constructs a [`OpenIncidentInput`](crate::input::OpenIncidentInput).
         ///
         /// The builder fails to construct a [`OpenIncidentInput`](crate::input::OpenIncidentInput) if a [`ConstraintViolation`] occurs.
@@ -1630,6 +1657,15 @@ pub(crate) mod open_incident_input_internal {
                     .map(|res| res.map_err(ConstraintViolation::Version))
                     .transpose()?
                     .map(|v: crate::model::Version| v.into()),
+                client_token: self
+                    .client_token
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::ClientToken))
+                    .transpose()?
+                    .map(|v: crate::model::ClientToken| v.into()),
             })
         }
     }
@@ -1675,6 +1711,7 @@ pub mod open_incident_input {
         pub(crate) title: ::std::option::Option<::std::string::String>,
         pub(crate) started_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) version: ::std::option::Option<::std::string::String>,
+        pub(crate) client_token: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// repo の名: `<owner>
@@ -1705,6 +1742,11 @@ pub mod open_incident_input {
             self.version = input;
             self
         }
+        /// 送り直しの印（CLI が開くたびに新しく作って付ける）。同じ印の障害がもうあれば、新しく開かずにそれを返す （答えが届く前に時間切れになって打ち直しても、障害を 2 件にしない）。同じ印で repo か題が違えば断る。
+        pub fn client_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.client_token = input;
+            self
+        }
         /// Consumes the builder and constructs a [`OpenIncidentInput`](crate::input::OpenIncidentInput).
         ///
         /// The builder fails to construct a [`OpenIncidentInput`](crate::input::OpenIncidentInput) if you do not provide a value for all non-`Option`al members.
@@ -1720,6 +1762,7 @@ pub mod open_incident_input {
                 title: self.title.ok_or(ConstraintViolation::MissingTitle)?,
                 started_at: self.started_at,
                 version: self.version,
+                client_token: self.client_token,
             })
         }
     }

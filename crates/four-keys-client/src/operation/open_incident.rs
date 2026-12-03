@@ -79,7 +79,18 @@ impl OpenIncident {
         config_override: ::std::option::Option<crate::config::Builder>,
     ) -> ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugins {
         let mut runtime_plugins = client_runtime_plugins.with_operation_plugin(Self::new());
-
+        runtime_plugins = runtime_plugins.with_operation_plugin(
+            crate::client_idempotency_token::IdempotencyTokenRuntimePlugin::new(
+                |token_provider, input| {
+                    let input: &mut crate::operation::open_incident::OpenIncidentInput =
+                        input.downcast_mut().expect("correct type");
+                    if input.client_token.is_none() {
+                        input.client_token =
+                            ::std::option::Option::Some(token_provider.make_idempotency_token());
+                    }
+                },
+            ),
+        );
         if let ::std::option::Option::Some(config_override) = config_override {
             for plugin in config_override.runtime_plugins.iter().cloned() {
                 runtime_plugins = runtime_plugins.with_operation_plugin(plugin);
@@ -193,6 +204,11 @@ impl ::aws_smithy_runtime_api::client::interceptors::Intercept
         if requested.should_capture("version") {
             if let ::std::option::Option::Some(value) = input.version.as_deref() {
                 captured.insert("version", value);
+            }
+        }
+        if requested.should_capture("clientToken") {
+            if let ::std::option::Option::Some(value) = input.client_token.as_deref() {
+                captured.insert("clientToken", value);
             }
         }
 
@@ -348,6 +364,8 @@ impl ::aws_smithy_runtime_api::client::interceptors::Intercept
 pub enum OpenIncidentError {
     /// 名指した物が無い。
     NotFound(crate::types::error::NotFound),
+    /// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
+    Conflict(crate::types::error::Conflict),
     /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::types::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
@@ -396,6 +414,7 @@ impl OpenIncidentError {
     pub fn meta(&self) -> &::aws_smithy_types::error::ErrorMetadata {
         match self {
             Self::NotFound(e) => ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(e),
+            Self::Conflict(e) => ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(e),
             Self::Forbidden(e) => {
                 ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(e)
             }
@@ -414,6 +433,10 @@ impl OpenIncidentError {
     /// Returns `true` if the error kind is `OpenIncidentError::NotFound`.
     pub fn is_not_found(&self) -> bool {
         matches!(self, Self::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `OpenIncidentError::Conflict`.
+    pub fn is_conflict(&self) -> bool {
+        matches!(self, Self::Conflict(_))
     }
     /// Returns `true` if the error kind is `OpenIncidentError::Forbidden`.
     pub fn is_forbidden(&self) -> bool {
@@ -436,6 +459,7 @@ impl ::std::error::Error for OpenIncidentError {
     fn source(&self) -> ::std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match self {
             Self::NotFound(_inner) => ::std::option::Option::Some(_inner),
+            Self::Conflict(_inner) => ::std::option::Option::Some(_inner),
             Self::Forbidden(_inner) => ::std::option::Option::Some(_inner),
             Self::PayloadTooLarge(_inner) => ::std::option::Option::Some(_inner),
             Self::InternalError(_inner) => ::std::option::Option::Some(_inner),
@@ -448,6 +472,7 @@ impl ::std::fmt::Display for OpenIncidentError {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match self {
             Self::NotFound(_inner) => _inner.fmt(f),
+            Self::Conflict(_inner) => _inner.fmt(f),
             Self::Forbidden(_inner) => _inner.fmt(f),
             Self::PayloadTooLarge(_inner) => _inner.fmt(f),
             Self::InternalError(_inner) => _inner.fmt(f),
@@ -479,6 +504,9 @@ impl ::aws_smithy_types::error::metadata::ProvideErrorMetadata for OpenIncidentE
     fn meta(&self) -> &::aws_smithy_types::error::ErrorMetadata {
         match self {
             Self::NotFound(_inner) => {
+                ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(_inner)
+            }
+            Self::Conflict(_inner) => {
                 ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(_inner)
             }
             Self::Forbidden(_inner) => {

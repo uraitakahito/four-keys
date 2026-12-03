@@ -20,6 +20,10 @@ jobs:
       # 塞ぐ呼び出し（clippy.toml の disallowed-methods）と、鍵を握ったままの await も、ここで落ちる。
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
+      # 表は足すだけ: Rust の source に、行を書き替える・消す SQL が無いか。
+      - run: ci/check-sql.sh
+      # 見張りが、そういう SQL を本当に当てるか（当てなければ落とす。見られなかった時と分ける）。
+      - run: ci/test-check-sql.sh
       # 定義の例（@httpRequestTests・@httpResponseTests）から作った、生成した骨の中の試験（protocol の試験）。
       - run: cargo test --locked -p four_keys_sdk
       # 呼ぶ側の crate が build できるか（既定の member の外なので、名指す）。

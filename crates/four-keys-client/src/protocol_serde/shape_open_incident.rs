@@ -41,6 +41,23 @@ pub fn de_open_incident_http_error(
             };
             tmp
         }),
+        "Conflict" => crate::operation::open_incident::OpenIncidentError::Conflict({
+            #[allow(unused_mut)]
+            let mut tmp = {
+                #[allow(unused_mut)]
+                let mut output = crate::types::error::builders::ConflictBuilder::default();
+                output = crate::protocol_serde::shape_conflict::de_conflict_json_err(
+                    _response_body,
+                    output,
+                )
+                .map_err(crate::operation::open_incident::OpenIncidentError::unhandled)?;
+                let output = output.meta(generic);
+                crate::serde_util::conflict_correct_errors(output)
+                    .build()
+                    .map_err(crate::operation::open_incident::OpenIncidentError::unhandled)?
+            };
+            tmp
+        }),
         "Forbidden" => crate::operation::open_incident::OpenIncidentError::Forbidden({
             #[allow(unused_mut)]
             let mut tmp = {

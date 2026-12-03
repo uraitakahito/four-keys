@@ -125,6 +125,30 @@ pub fn ser_open_incident_http_error(
                     .status(404)
                     .body(::aws_smithy_http_server::body::to_boxed(payload))?
             }
+            crate::error::OpenIncidentError::Conflict(output) => {
+                let payload = crate::protocol_serde::shape_conflict::ser_conflict_error(output)?;
+                #[allow(unused_mut)]
+                let mut builder = ::http_1x::Response::builder();
+                builder = ::aws_smithy_http::header::set_response_header_if_absent(
+                    builder,
+                    ::http_1x::header::CONTENT_TYPE,
+                    "application/json",
+                );
+                builder = ::aws_smithy_http::header::set_response_header_if_absent(
+                    builder,
+                    ::http_1x::header::HeaderName::from_static("x-amzn-errortype"),
+                    "Conflict",
+                );
+                let content_length = payload.len();
+                builder = ::aws_smithy_http::header::set_response_header_if_absent(
+                    builder,
+                    ::http_1x::header::CONTENT_LENGTH,
+                    content_length,
+                );
+                builder
+                    .status(409)
+                    .body(::aws_smithy_http_server::body::to_boxed(payload))?
+            }
             crate::error::OpenIncidentError::Forbidden(output) => {
                 let payload = crate::protocol_serde::shape_forbidden::ser_forbidden_error(output)?;
                 #[allow(unused_mut)]
@@ -274,6 +298,15 @@ pub(crate) fn de_open_incident(
             Some(::aws_smithy_json::deserialize::Token::EndObject { .. }) => break,
             Some(::aws_smithy_json::deserialize::Token::ObjectKey { key, .. }) => {
                 match key.to_unescaped()?.as_ref() {
+                    "clientToken" => {
+                        builder = builder.set_client_token(
+                            ::aws_smithy_json::deserialize::token::expect_string_or_null(
+                                tokens.next(),
+                            )?
+                            .map(|s| s.to_unescaped().map(|u| u.into_owned()))
+                            .transpose()?,
+                        );
+                    }
                     "repo" => {
                         if let Some(v) =
                             ::aws_smithy_json::deserialize::token::expect_string_or_null(

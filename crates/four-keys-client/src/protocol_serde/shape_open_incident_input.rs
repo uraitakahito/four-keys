@@ -3,19 +3,22 @@ pub fn ser_open_incident_input_input(
     object: &mut ::aws_smithy_json::serialize::JsonObjectWriter,
     input: &crate::operation::open_incident::OpenIncidentInput,
 ) -> ::std::result::Result<(), ::aws_smithy_types::error::operation::SerializationError> {
-    if let Some(var_1) = &input.repo {
-        object.key("repo").string(var_1.as_str());
+    if let Some(var_1) = &input.client_token {
+        object.key("clientToken").string(var_1.as_str());
     }
-    if let Some(var_2) = &input.started_at {
+    if let Some(var_2) = &input.repo {
+        object.key("repo").string(var_2.as_str());
+    }
+    if let Some(var_3) = &input.started_at {
         object
             .key("startedAt")
-            .date_time(var_2, ::aws_smithy_types::date_time::Format::DateTime)?;
+            .date_time(var_3, ::aws_smithy_types::date_time::Format::DateTime)?;
     }
-    if let Some(var_3) = &input.title {
-        object.key("title").string(var_3.as_str());
+    if let Some(var_4) = &input.title {
+        object.key("title").string(var_4.as_str());
     }
-    if let Some(var_4) = &input.version {
-        object.key("version").string(var_4.as_str());
+    if let Some(var_5) = &input.version {
+        object.key("version").string(var_5.as_str());
     }
     Ok(())
 }

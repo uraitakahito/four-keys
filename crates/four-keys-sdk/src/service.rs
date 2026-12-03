@@ -1489,6 +1489,7 @@ impl<Body, L, HttpPl, ModelPl> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
             crate::model::Digest::compile_regex();
             crate::model::Sha::compile_regex();
             crate::model::DeploymentSource::compile_regex();
+            crate::model::ClientToken::compile_regex();
 
             ::aws_smithy_http_server::protocol::rest::router::RestRouter::from_iter([
                 (

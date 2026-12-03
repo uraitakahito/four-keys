@@ -353,6 +353,9 @@ impl From<crate::operation::open_incident::OpenIncidentError> for Error {
             crate::operation::open_incident::OpenIncidentError::NotFound(inner) => {
                 Error::NotFound(inner)
             }
+            crate::operation::open_incident::OpenIncidentError::Conflict(inner) => {
+                Error::Conflict(inner)
+            }
             crate::operation::open_incident::OpenIncidentError::Forbidden(inner) => {
                 Error::Forbidden(inner)
             }
