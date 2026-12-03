@@ -1,0 +1,453 @@
+//! SQLite の DB（足すだけの表。migrations/）。書く接続は 1 本、読む接続は [`READS`] 本。
+//!
+//! 時刻は four-keys の字（UTC・ミリ秒まで・24 字）で残し、字の順で比べる（[`stamp`]）。
+use std::path::Path;
+use std::time::Duration;
+
+use sqlx::migrate::Migrator;
+use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePool, SqlitePoolOptions};
+use time::OffsetDateTime;
+
+/// 書く接続を待つ長さ。過ぎれば混んでいる（503）。
+pub const WRITE_WAIT: Duration = Duration::from_secs(2);
+/// 読む接続を待つ長さ。
+pub const READ_WAIT: Duration = Duration::from_secs(3);
+/// 読む接続の数。
+pub const READS: u32 = 4;
+
+static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
+
+/// 開いた DB。
+pub struct Db {
+    read: SqlitePool,
+    write: SqlitePool,
+}
+
+/// 開けない訳。
+#[derive(Debug)]
+pub enum OpenError {
+    Db(sqlx::Error),
+    Migrate(sqlx::migrate::MigrateError),
+}
+
+impl std::fmt::Display for OpenError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            OpenError::Db(e) => write!(f, "DB を開けない: {e}"),
+            OpenError::Migrate(e) => write!(f, "DB の移行に落ちた: {e}"),
+        }
+    }
+}
+
+impl std::error::Error for OpenError {}
+
+/// 書けない訳。
+#[derive(Debug)]
+pub enum WriteError {
+    /// 書く接続を待ちきれなかった（503）。
+    Busy,
+    /// 名指した物が無い（404）。
+    NotFound(String),
+    /// 同じ id で違う中身・閉じた障害をもう 1 度閉じる（409）。
+    Conflict(String),
+    /// 中身の誤り（400）。
+    Invalid(String),
+    Db(sqlx::Error),
+}
+
+impl From<sqlx::Error> for WriteError {
+    fn from(e: sqlx::Error) -> Self {
+        match e {
+            sqlx::Error::PoolTimedOut => WriteError::Busy,
+            e => WriteError::Db(e),
+        }
+    }
+}
+
+/// 時刻を DB の字にする（UTC・ミリ秒まで・24 字。ミリ秒より下は切る）。
+pub fn stamp(t: OffsetDateTime) -> String {
+    let t = t.to_offset(time::UtcOffset::UTC);
+    format!(
+        "{:04}-{:02}-{:02}T{:02}:{:02}:{:02}.{:03}Z",
+        t.year().clamp(0, 9999),
+        u8::from(t.month()),
+        t.day(),
+        t.hour(),
+        t.minute(),
+        t.second(),
+        t.millisecond()
+    )
+}
+
+/// 今の時刻の字。
+pub fn now() -> String {
+    stamp(OffsetDateTime::now_utc())
+}
+
+/// repo の 1 行（その名の今の中身）。
+#[derive(Debug, Clone, PartialEq, Eq, sqlx::FromRow)]
+pub struct RepoRow {
+    pub name: String,
+    pub deploy_from: String,
+    pub image: Option<String>,
+    /// JSON の字の配列。
+    pub image_aliases: String,
+    pub recording_since: Option<String>,
+    pub received_at: String,
+}
+
+/// 足す repo の中身。
+pub struct NewRepo<'a> {
+    pub name: &'a str,
+    pub deploy_from: &'a str,
+    pub image: Option<&'a str>,
+    pub image_aliases: &'a [String],
+    pub recording_since: Option<String>,
+}
+
+/// デプロイの 1 行。
+#[derive(Debug, Clone, PartialEq, Eq, sqlx::FromRow)]
+pub struct DeploymentRow {
+    pub id: String,
+    pub repo: String,
+    pub version: Option<String>,
+    pub image_ref: Option<String>,
+    pub digest: Option<String>,
+    pub sha: Option<String>,
+    pub started_at: String,
+    pub source: String,
+    pub received_at: String,
+}
+
+/// 足すデプロイの中身（repo は引いた後）。
+pub struct NewDeployment<'a> {
+    pub id: &'a str,
+    pub repo: &'a str,
+    pub version: Option<&'a str>,
+    pub image_ref: Option<&'a str>,
+    pub digest: Option<&'a str>,
+    pub sha: Option<&'a str>,
+    pub started_at: &'a str,
+    pub source: &'a str,
+}
+
+/// 障害の 1 つ（開く行と、あれば閉じる行を合わせた物）。
+#[derive(Debug, Clone, PartialEq, Eq, sqlx::FromRow)]
+pub struct IncidentRow {
+    pub number: i64,
+    pub repo: String,
+    pub title: String,
+    pub started_at: String,
+    pub version: Option<String>,
+    pub closed_at: Option<String>,
+    pub fixed_version: Option<String>,
+}
+
+/// デプロイを並べる絞り。
+pub struct DeploymentFilter<'a> {
+    pub repo: Option<&'a str>,
+    pub from: Option<String>,
+    pub to: Option<String>,
+    /// 前の頁の最後の行（started_at・id）。この後から。
+    pub after: Option<(String, String)>,
+    pub limit: i64,
+}
+
+const REPOS: &str = "select name, deploy_from, image, image_aliases, recording_since, received_at
+  from repos r where seq = (select max(seq) from repos where name = r.name) order by name";
+const REPO: &str = "select name, deploy_from, image, image_aliases, recording_since, received_at
+  from repos where name = ?1 order by seq desc limit 1";
+const DEPLOYMENT: &str =
+    "select id, repo, version, image_ref, digest, sha, started_at, source, received_at
+  from deployments where id = ?1";
+/// 障害を読む SQL の頭（開く行に、あれば閉じる行を合わせる）。concat! で後ろを足すので macro にする（sqlx は静かな字だけを受ける）。
+macro_rules! incidents_sql {
+    () => {
+        "select o.incident as number, o.repo, o.title, o.at as started_at, o.version,
+    c.at as closed_at, c.version as fixed_version
+  from incident_events o left join incident_events c on c.incident = o.incident and c.kind = 'close'
+  where o.kind = 'open'"
+    };
+}
+
+impl Db {
+    /// 開き、移行を当てる。
+    pub async fn open(path: &Path) -> Result<Self, OpenError> {
+        // 一時の物は memory に置く（動かす image には /tmp が無い）。
+        let options = SqliteConnectOptions::new()
+            .filename(path)
+            .create_if_missing(true)
+            .journal_mode(SqliteJournalMode::Wal)
+            .busy_timeout(Duration::from_secs(5))
+            .pragma("temp_store", "MEMORY");
+        let write = SqlitePoolOptions::new()
+            .max_connections(1)
+            .acquire_timeout(WRITE_WAIT)
+            .connect_with(options.clone())
+            .await
+            .map_err(OpenError::Db)?;
+        MIGRATOR.run(&write).await.map_err(OpenError::Migrate)?;
+        let read = SqlitePoolOptions::new()
+            .max_connections(READS)
+            .acquire_timeout(READ_WAIT)
+            .connect_with(options.read_only(true))
+            .await
+            .map_err(OpenError::Db)?;
+        Ok(Self { read, write })
+    }
+
+    pub async fn close(&self) {
+        self.read.close().await;
+        self.write.close().await;
+    }
+
+    // ---- repo ----
+
+    /// repo を足す。その名の今の中身と同じなら足さない（false）。
+    pub async fn put_repo(&self, repo: &NewRepo<'_>) -> Result<(RepoRow, bool), WriteError> {
+        let aliases = serde_json::to_string(repo.image_aliases)
+            .map_err(|e| WriteError::Invalid(e.to_string()))?;
+        let mut tx = self.write.begin().await?;
+        let current: Option<RepoRow> = sqlx::query_as(REPO)
+            .bind(repo.name)
+            .fetch_optional(&mut *tx)
+            .await?;
+        if let Some(current) = current
+            && current.deploy_from == repo.deploy_from
+            && current.image.as_deref() == repo.image
+            && current.image_aliases == aliases
+            && current.recording_since == repo.recording_since
+        {
+            return Ok((current, false));
+        }
+        sqlx::query(
+            "insert into repos(name, deploy_from, image, image_aliases, recording_since, received_at)
+             values (?1, ?2, ?3, ?4, ?5, ?6)",
+        )
+        .bind(repo.name)
+        .bind(repo.deploy_from)
+        .bind(repo.image)
+        .bind(&aliases)
+        .bind(&repo.recording_since)
+        .bind(now())
+        .execute(&mut *tx)
+        .await?;
+        let row: RepoRow = sqlx::query_as(REPO)
+            .bind(repo.name)
+            .fetch_one(&mut *tx)
+            .await?;
+        tx.commit().await?;
+        Ok((row, true))
+    }
+
+    /// repo の今の中身をみな（名の順）。
+    pub async fn repos(&self) -> Result<Vec<RepoRow>, sqlx::Error> {
+        sqlx::query_as(REPOS).fetch_all(&self.read).await
+    }
+
+    /// 1 つの repo の今の中身。
+    pub async fn repo(&self, name: &str) -> Result<Option<RepoRow>, sqlx::Error> {
+        sqlx::query_as(REPO)
+            .bind(name)
+            .fetch_optional(&self.read)
+            .await
+    }
+
+    // ---- デプロイ ----
+
+    /// デプロイを足す。同じ id で同じ中身なら足さない（false）。同じ id で違う中身は断る。
+    pub async fn put_deployment(
+        &self,
+        d: &NewDeployment<'_>,
+    ) -> Result<(DeploymentRow, bool), WriteError> {
+        let mut tx = self.write.begin().await?;
+        let before: Option<DeploymentRow> = sqlx::query_as(DEPLOYMENT)
+            .bind(d.id)
+            .fetch_optional(&mut *tx)
+            .await?;
+        if let Some(before) = before {
+            let same = before.repo == d.repo
+                && before.version.as_deref() == d.version
+                && before.image_ref.as_deref() == d.image_ref
+                && before.digest.as_deref() == d.digest
+                && before.sha.as_deref() == d.sha
+                && before.started_at == d.started_at
+                && before.source == d.source;
+            return if same {
+                Ok((before, false))
+            } else {
+                Err(WriteError::Conflict(format!(
+                    "デプロイ {} は、違う中身でもうある",
+                    d.id
+                )))
+            };
+        }
+        sqlx::query(
+            "insert into deployments(id, repo, version, image_ref, digest, sha, started_at, source, received_at)
+             values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+        )
+        .bind(d.id)
+        .bind(d.repo)
+        .bind(d.version)
+        .bind(d.image_ref)
+        .bind(d.digest)
+        .bind(d.sha)
+        .bind(d.started_at)
+        .bind(d.source)
+        .bind(now())
+        .execute(&mut *tx)
+        .await?;
+        let row: DeploymentRow = sqlx::query_as(DEPLOYMENT)
+            .bind(d.id)
+            .fetch_one(&mut *tx)
+            .await?;
+        tx.commit().await?;
+        Ok((row, true))
+    }
+
+    /// デプロイを、動き始めた順（started_at・id）に並べる。
+    pub async fn deployments(
+        &self,
+        f: &DeploymentFilter<'_>,
+    ) -> Result<Vec<DeploymentRow>, sqlx::Error> {
+        let (after_at, after_id) = f.after.clone().unzip();
+        sqlx::query_as(
+            "select id, repo, version, image_ref, digest, sha, started_at, source, received_at from deployments
+             where (?1 is null or repo = ?1)
+               and (?2 is null or started_at >= ?2)
+               and (?3 is null or started_at < ?3)
+               and (?4 is null or (started_at, id) > (?4, ?5))
+             order by started_at, id limit ?6",
+        )
+        .bind(f.repo)
+        .bind(&f.from)
+        .bind(&f.to)
+        .bind(after_at)
+        .bind(after_id)
+        .bind(f.limit)
+        .fetch_all(&self.read)
+        .await
+    }
+
+    /// 1 つの repo のデプロイをみな（障害を結ぶため）。
+    pub async fn deployments_of(&self, repo: &str) -> Result<Vec<DeploymentRow>, sqlx::Error> {
+        sqlx::query_as(
+            "select id, repo, version, image_ref, digest, sha, started_at, source, received_at from deployments
+             where repo = ?1 order by started_at, id",
+        )
+        .bind(repo)
+        .fetch_all(&self.read)
+        .await
+    }
+
+    // ---- 障害 ----
+
+    /// 障害を開き、番号を返す（今までの最大 + 1）。同じ送り直しの印の障害がもうあれば、新しく開かずにその番号を返す
+    /// （repo か題が違えば断る）。
+    pub async fn open_incident(
+        &self,
+        repo: &str,
+        title: &str,
+        at: &str,
+        version: Option<&str>,
+        client_token: Option<&str>,
+    ) -> Result<i64, WriteError> {
+        let mut tx = self.write.begin().await?;
+        if let Some(token) = client_token {
+            let before: Option<(i64, String, Option<String>)> = sqlx::query_as(
+                "select incident, repo, title from incident_events where client_token = ?1",
+            )
+            .bind(token)
+            .fetch_optional(&mut *tx)
+            .await?;
+            if let Some((number, before_repo, before_title)) = before {
+                return if before_repo == repo && before_title.as_deref() == Some(title) {
+                    Ok(number)
+                } else {
+                    Err(WriteError::Conflict(format!(
+                        "送り直しの印 {token} の障害 {number} は、違う repo か題でもうある"
+                    )))
+                };
+            }
+        }
+        let (number,): (i64,) =
+            sqlx::query_as("select coalesce(max(incident), 0) + 1 from incident_events")
+                .fetch_one(&mut *tx)
+                .await?;
+        sqlx::query(
+            "insert into incident_events(incident, kind, repo, title, at, version, client_token, received_at)
+             values (?1, 'open', ?2, ?3, ?4, ?5, ?6, ?7)",
+        )
+        .bind(number)
+        .bind(repo)
+        .bind(title)
+        .bind(at)
+        .bind(version)
+        .bind(client_token)
+        .bind(now())
+        .execute(&mut *tx)
+        .await?;
+        tx.commit().await?;
+        Ok(number)
+    }
+
+    /// 障害を閉じる。無ければ・もう閉じていれば断る。
+    pub async fn close_incident(
+        &self,
+        number: i64,
+        at: &str,
+        version: Option<&str>,
+    ) -> Result<(), WriteError> {
+        let mut tx = self.write.begin().await?;
+        let rows: Vec<(String, String)> =
+            sqlx::query_as("select kind, repo from incident_events where incident = ?1")
+                .bind(number)
+                .fetch_all(&mut *tx)
+                .await?;
+        let Some((_, repo)) = rows.iter().find(|(kind, _)| kind == "open") else {
+            return Err(WriteError::NotFound(format!("障害 {number} は無い")));
+        };
+        if rows.iter().any(|(kind, _)| kind == "close") {
+            return Err(WriteError::Conflict(format!(
+                "障害 {number} はもう閉じている"
+            )));
+        }
+        sqlx::query(
+            "insert into incident_events(incident, kind, repo, title, at, version, received_at)
+             values (?1, 'close', ?2, null, ?3, ?4, ?5)",
+        )
+        .bind(number)
+        .bind(repo)
+        .bind(at)
+        .bind(version)
+        .bind(now())
+        .execute(&mut *tx)
+        .await?;
+        tx.commit().await?;
+        Ok(())
+    }
+
+    /// 障害を番号の順に。repo と、開いている物だけ、で絞れる。
+    pub async fn incidents(
+        &self,
+        repo: Option<&str>,
+        open_only: bool,
+    ) -> Result<Vec<IncidentRow>, sqlx::Error> {
+        sqlx::query_as(concat!(
+            incidents_sql!(),
+            " and (?1 is null or o.repo = ?1) and (?2 = 0 or c.incident is null) order by o.incident"
+        ))
+        .bind(repo)
+        .bind(open_only)
+        .fetch_all(&self.read)
+        .await
+    }
+
+    /// 1 つの障害。
+    pub async fn incident(&self, number: i64) -> Result<Option<IncidentRow>, sqlx::Error> {
+        sqlx::query_as(concat!(incidents_sql!(), " and o.incident = ?1"))
+            .bind(number)
+            .fetch_optional(&self.write)
+            .await
+    }
+}

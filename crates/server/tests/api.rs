@@ -1,0 +1,510 @@
+//! 道筋と DB の試験: 一時の DB を作り、Router に直に要求を通す（castlist の試験と同じ形）。
+// 試験の道具は、一時の folder を消すのに同期の std::fs を使う（clippy.toml の断りを外す）。
+#![allow(clippy::disallowed_methods)]
+
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use axum::Router;
+use axum::body::Body;
+use axum::http::{Method, Request, StatusCode};
+use four_keys::app;
+use four_keys::db::Db;
+use http_body_util::BodyExt;
+use serde_json::{Value, json};
+use tower::ServiceExt;
+
+const DIGEST: &str = "sha256:b59d1262b3352bfdb83a1df61a9122efd20db151e27fa54e802361be6eccf74e";
+
+/// 一時の DB と、それを読む Router。落とすと folder ごと消す。
+struct App {
+    router: Router,
+    dir: PathBuf,
+}
+
+impl Drop for App {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.dir);
+    }
+}
+
+impl App {
+    async fn new() -> App {
+        static SEQ: AtomicU64 = AtomicU64::new(0);
+        let dir = std::env::temp_dir().join(format!(
+            "four-keys-test-{}-{}",
+            std::process::id(),
+            SEQ.fetch_add(1, Ordering::Relaxed)
+        ));
+        std::fs::create_dir_all(&dir).expect("一時の folder を作る");
+        let db = Db::open(&dir.join("four-keys.db"))
+            .await
+            .expect("DB を開く");
+        App {
+            router: app(Arc::new(db)),
+            dir,
+        }
+    }
+
+    /// Host を 127.0.0.1 にして送る。
+    async fn send(&self, method: Method, uri: &str, body: Option<Value>) -> (StatusCode, Value) {
+        self.send_with(method, uri, body, "127.0.0.1:8807").await
+    }
+
+    async fn send_with(
+        &self,
+        method: Method,
+        uri: &str,
+        body: Option<Value>,
+        host: &str,
+    ) -> (StatusCode, Value) {
+        let mut request = Request::builder()
+            .method(method)
+            .uri(uri)
+            .header("host", host);
+        let body = match body {
+            Some(v) => {
+                request = request.header("content-type", "application/json");
+                Body::from(v.to_string())
+            }
+            None => Body::empty(),
+        };
+        let response = self
+            .router
+            .clone()
+            .oneshot(request.body(body).expect("要求を作る"))
+            .await
+            .expect("答える");
+        let status = response.status();
+        let bytes = response
+            .into_body()
+            .collect()
+            .await
+            .expect("本文を読む")
+            .to_bytes();
+        let value = if bytes.is_empty() {
+            Value::Null
+        } else {
+            serde_json::from_slice(&bytes)
+                .unwrap_or_else(|_| Value::String(String::from_utf8_lossy(&bytes).into_owned()))
+        };
+        (status, value)
+    }
+
+    async fn add_repo(&self, name: &str, body: Value) {
+        let (status, value) = self
+            .send(Method::PUT, &format!("/api/repos/{name}"), Some(body))
+            .await;
+        assert_eq!(status, StatusCode::OK, "{value}");
+    }
+
+    async fn deploy(&self, id: &str, body: Value) -> (StatusCode, Value) {
+        self.send(Method::PUT, &format!("/api/deployments/{id}"), Some(body))
+            .await
+    }
+}
+
+#[tokio::test]
+async fn 外の_host_と_browser_の書く要求を断る() {
+    let app = App::new().await;
+    let (status, value) = app
+        .send_with(Method::GET, "/healthz", None, "example.com")
+        .await;
+    assert_eq!(status, StatusCode::FORBIDDEN, "{value}");
+    let (status, _) = app
+        .send_with(Method::GET, "/healthz", None, "four-keys.box:8080")
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::FORBIDDEN,
+        "container の名で来た要求は Host を付け替える"
+    );
+    let response = app
+        .router
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/incidents")
+                .header("host", "127.0.0.1")
+                .header("origin", "http://127.0.0.1:8803")
+                .header("content-type", "application/json")
+                .body(Body::from(json!({"repo": "a/b", "title": "x"}).to_string()))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::FORBIDDEN);
+    let (status, value) = app.send(Method::GET, "/healthz", None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(value["status"], "ok");
+}
+
+#[tokio::test]
+async fn repo_は替えた時だけ行を足し_今の中身を返す() {
+    let app = App::new().await;
+    let (status, value) = app
+        .send(
+            Method::PUT,
+            "/api/repos/uraitakahito/callboard",
+            Some(json!({"deployFrom": "container"})),
+        )
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::BAD_REQUEST,
+        "container には image が要る: {value}"
+    );
+
+    app.add_repo(
+        "uraitakahito/callboard",
+        json!({"deployFrom": "container", "image": "ghcr.io/uraitakahito/callboard"}),
+    )
+    .await;
+    let (_, first) = app.send(Method::GET, "/api/repos", None).await;
+    app.add_repo(
+        "uraitakahito/callboard",
+        json!({"deployFrom": "container", "image": "ghcr.io/uraitakahito/callboard"}),
+    )
+    .await;
+    let (_, again) = app.send(Method::GET, "/api/repos", None).await;
+    assert_eq!(
+        first, again,
+        "同じ中身なら行を足さない（updatedAt も替わらない）"
+    );
+
+    app.add_repo(
+        "uraitakahito/callboard",
+        json!({"deployFrom": "container", "image": "ghcr.io/uraitakahito/callboard", "recordingSince": "2026-12-05T00:00:00Z"}),
+    )
+    .await;
+    app.add_repo("uraitakahito/roster", json!({"deployFrom": "merge"}))
+        .await;
+    let (_, list) = app.send(Method::GET, "/api/repos", None).await;
+    let repos = list["repos"].as_array().unwrap();
+    assert_eq!(repos.len(), 2);
+    assert_eq!(repos[0]["name"], "uraitakahito/callboard");
+    assert_eq!(repos[0]["recordingSince"], "2026-12-05T00:00:00Z");
+    assert_eq!(repos[1]["name"], "uraitakahito/roster");
+}
+
+#[tokio::test]
+async fn デプロイは_image_から_repo_と版を引き_同じ_id_は_1_件() {
+    let app = App::new().await;
+    app.add_repo(
+        "uraitakahito/hexascope",
+        json!({"deployFrom": "container", "image": "ghcr.io/uraitakahito/hexascope", "imageAliases": ["usagescope"]}),
+    )
+    .await;
+    app.add_repo(
+        "uraitakahito/authzdesk",
+        json!({"deployFrom": "container", "image": "ghcr.io/uraitakahito/authzdesk"}),
+    )
+    .await;
+
+    let body = json!({"imageRef": "ghcr.io/uraitakahito/hexascope:v0.11.0", "startedAt": "2026-12-03T13:29:04.789Z", "source": "roster"});
+    let (status, value) = app
+        .deploy("roster:2026-12-03T13:29:04.789Z:hexascope", body.clone())
+        .await;
+    assert_eq!(status, StatusCode::OK, "{value}");
+    assert_eq!(value["created"], true);
+    assert_eq!(value["deployment"]["repo"], "uraitakahito/hexascope");
+    assert_eq!(value["deployment"]["version"], "v0.11.0");
+
+    let (status, value) = app
+        .deploy("roster:2026-12-03T13:29:04.789Z:hexascope", body)
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(value["created"], false, "送り直しは 1 件");
+
+    let (status, value) = app
+        .deploy(
+            "roster:2026-12-03T13:29:04.789Z:hexascope",
+            json!({"imageRef": "ghcr.io/uraitakahito/hexascope:v0.12.0", "startedAt": "2026-12-03T13:29:04.789Z", "source": "roster"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CONFLICT, "{value}");
+
+    // 前の名の image は、その repo の物。
+    let (status, value) = app
+        .deploy(
+            "r-0",
+            json!({"imageRef": "ghcr.io/uraitakahito/usagescope:v0.5.0", "startedAt": "2026-12-01T00:00:00Z", "source": "roster"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{value}");
+    assert_eq!(value["deployment"]["repo"], "uraitakahito/hexascope");
+
+    // digest だけでも受ける（版は無い）。
+    let (status, value) = app
+        .deploy(
+            "r-2",
+            json!({"imageRef": format!("ghcr.io/uraitakahito/authzdesk@{DIGEST}"), "startedAt": "2026-12-02T15:37:23.959Z", "source": "roster"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{value}");
+    assert_eq!(value["deployment"]["digest"], DIGEST);
+    assert!(value["deployment"].get("version").is_none());
+
+    // CLI の deploy: repo と版を名指す（頭の v の無い版もそろえる）。
+    let (status, value) = app
+        .deploy(
+            "c-1",
+            json!({"repo": "uraitakahito/authzdesk", "version": "0.1.1", "startedAt": "2026-12-02T16:00:00Z", "source": "cli"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{value}");
+    assert_eq!(value["deployment"]["version"], "v0.1.1");
+
+    let (status, value) = app
+        .deploy("x-1", json!({"imageRef": "ghcr.io/uraitakahito/unknown:v1.0.0", "startedAt": "2026-12-02T16:00:00Z", "source": "roster"}))
+        .await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "{value}");
+    let (status, value) = app
+        .deploy("x-2", json!({"repo": "uraitakahito/authzdesk", "startedAt": "2026-12-02T16:00:00Z", "source": "cli"}))
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::BAD_REQUEST,
+        "版も digest も無い: {value}"
+    );
+    let (status, value) = app
+        .deploy("x-3", json!({"imageRef": "ghcr.io/uraitakahito/authzdesk:latest", "startedAt": "2026-12-02T16:00:00Z", "source": "roster"}))
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::BAD_REQUEST,
+        "版でない tag だけ: {value}"
+    );
+}
+
+#[tokio::test]
+async fn デプロイは動き始めた順に頁で並ぶ() {
+    let app = App::new().await;
+    app.add_repo("uraitakahito/roster", json!({"deployFrom": "merge"}))
+        .await;
+    for i in 0..5 {
+        let (status, value) = app
+            .deploy(
+                &format!("m-{i}"),
+                json!({"repo": "uraitakahito/roster", "digest": DIGEST, "startedAt": format!("2026-12-0{}T00:00:00Z", i + 1), "source": "merge"}),
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK, "{value}");
+    }
+    let (_, page1) = app
+        .send(Method::GET, "/api/deployments?maxResults=2", None)
+        .await;
+    let ids: Vec<&str> = page1["deployments"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| d["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(ids, ["m-0", "m-1"]);
+    let token = page1["nextToken"].as_str().unwrap();
+    let (_, page2) = app
+        .send(
+            Method::GET,
+            &format!(
+                "/api/deployments?maxResults=2&nextToken={}",
+                token.replace(':', "%3A").replace('|', "%7C")
+            ),
+            None,
+        )
+        .await;
+    let ids: Vec<&str> = page2["deployments"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| d["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(ids, ["m-2", "m-3"]);
+    let (_, window) = app
+        .send(
+            Method::GET,
+            "/api/deployments?from=2026-12-02T00%3A00%3A00Z&to=2026-12-04T00%3A00%3A00Z",
+            None,
+        )
+        .await;
+    assert_eq!(window["deployments"].as_array().unwrap().len(), 2);
+    assert!(window.get("nextToken").is_none());
+    let (status, _) = app
+        .send(Method::GET, "/api/deployments?repo=uraitakahito/none", None)
+        .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn 障害は直前のデプロイに結び_直した版か閉じた時で終わる() {
+    let app = App::new().await;
+    app.add_repo(
+        "uraitakahito/pagetray",
+        json!({"deployFrom": "container", "image": "ghcr.io/uraitakahito/pagetray"}),
+    )
+    .await;
+    for (id, version, at) in [
+        ("p-1", "v3.0.0", "2026-12-04T10:00:00Z"),
+        ("p-2", "v3.0.1", "2026-12-04T12:00:00Z"),
+    ] {
+        let (status, value) = app
+            .deploy(id, json!({"repo": "uraitakahito/pagetray", "version": version, "startedAt": at, "source": "roster"}))
+            .await;
+        assert_eq!(status, StatusCode::OK, "{value}");
+    }
+
+    let (status, value) = app
+        .send(
+            Method::POST,
+            "/api/incidents",
+            Some(json!({"repo": "uraitakahito/pagetray", "title": "置き場が 503 を返す", "startedAt": "2026-12-04T11:00:00Z"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{value}");
+    let number = value["incident"]["number"].as_i64().unwrap();
+    assert_eq!(number, 1);
+    assert_eq!(
+        value["incident"]["causedBy"]["id"], "p-1",
+        "始まりより前の最後のデプロイ"
+    );
+    assert!(
+        value["incident"].get("endedAt").is_none(),
+        "開いている間は終わりが無い"
+    );
+
+    let (_, open) = app
+        .send(Method::GET, "/api/incidents?open=true", None)
+        .await;
+    assert_eq!(open["incidents"].as_array().unwrap().len(), 1);
+
+    let (status, value) = app
+        .send(
+            Method::POST,
+            &format!("/api/incidents/{number}/close"),
+            Some(json!({"closedAt": "2026-12-04T13:00:00Z", "version": "3.0.1"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{value}");
+    assert_eq!(value["incident"]["fixedVersion"], "v3.0.1");
+    assert_eq!(
+        value["incident"]["endedAt"], "2026-12-04T12:00:00Z",
+        "直した版が動き始めた時"
+    );
+
+    let (status, value) = app
+        .send(
+            Method::POST,
+            &format!("/api/incidents/{number}/close"),
+            Some(json!({})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CONFLICT, "2 度は閉じない: {value}");
+    let (_, open) = app
+        .send(Method::GET, "/api/incidents?open=true", None)
+        .await;
+    assert_eq!(open["incidents"].as_array().unwrap().len(), 0);
+
+    // 版を書かずに閉じれば、閉じた時が終わり。
+    let (_, value) = app
+        .send(
+            Method::POST,
+            "/api/incidents",
+            Some(json!({"repo": "uraitakahito/pagetray", "title": "設定だけ直した", "startedAt": "2026-12-04T14:00:00Z", "version": "v3.0.0"})),
+        )
+        .await;
+    assert_eq!(value["incident"]["causedBy"]["id"], "p-1", "名指した版");
+    let (_, value) = app
+        .send(
+            Method::POST,
+            "/api/incidents/2/close",
+            Some(json!({"closedAt": "2026-12-04T14:30:00Z"})),
+        )
+        .await;
+    assert_eq!(value["incident"]["endedAt"], "2026-12-04T14:30:00Z");
+
+    let (status, value) = app
+        .send(Method::POST, "/api/incidents/9/close", Some(json!({})))
+        .await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "{value}");
+    let (status, value) = app
+        .send(
+            Method::POST,
+            "/api/incidents",
+            Some(json!({"repo": "uraitakahito/none", "title": "x"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "{value}");
+    let (status, value) = app
+        .send(
+            Method::POST,
+            "/api/incidents",
+            Some(json!({"repo": "uraitakahito/pagetray", "title": "x", "startedAt": "2026-12-04T15:00:00Z"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{value}");
+    let (status, value) = app
+        .send(
+            Method::POST,
+            "/api/incidents/3/close",
+            Some(json!({"closedAt": "2026-12-04T14:00:00Z"})),
+        )
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::BAD_REQUEST,
+        "閉じた時が始まりより前: {value}"
+    );
+    let (status, _) = app
+        .send(Method::GET, "/api/incidents?open=false", None)
+        .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+}
+
+#[tokio::test]
+async fn 送り直しの印で障害を_2_件にせず_読めない版を断る() {
+    let app = App::new().await;
+    app.add_repo("uraitakahito/roster", json!({"deployFrom": "merge"}))
+        .await;
+    let body =
+        json!({"repo": "uraitakahito/roster", "title": "送りが落ちる", "clientToken": "cli-0001"});
+    let (status, first) = app
+        .send(Method::POST, "/api/incidents", Some(body.clone()))
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{first}");
+    let (status, again) = app.send(Method::POST, "/api/incidents", Some(body)).await;
+    assert_eq!(status, StatusCode::CREATED, "{again}");
+    assert_eq!(
+        first["incident"]["number"], again["incident"]["number"],
+        "同じ印は 1 件"
+    );
+    let (_, all) = app.send(Method::GET, "/api/incidents", None).await;
+    assert_eq!(all["incidents"].as_array().unwrap().len(), 1);
+
+    let (status, value) = app
+        .send(
+            Method::POST,
+            "/api/incidents",
+            Some(json!({"repo": "uraitakahito/roster", "title": "別の題", "clientToken": "cli-0001"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CONFLICT, "{value}");
+
+    for version in ["01.2.3", "1.2.3-rc..1", "1.2.3-01"] {
+        let (status, value) = app
+            .send(
+                Method::POST,
+                "/api/incidents",
+                Some(json!({"repo": "uraitakahito/roster", "title": "x", "version": version})),
+            )
+            .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{version}: {value}");
+        let (status, value) = app
+            .deploy(
+                "m-bad",
+                json!({"repo": "uraitakahito/roster", "version": version, "startedAt": "2026-12-04T00:00:00Z", "source": "merge"}),
+            )
+            .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{version}: {value}");
+    }
+}

@@ -17,6 +17,10 @@
         "run": ["cargo", "test", "--locked"],
       },
       {
+        "name": "check-sql",
+        "run": ["ci/check-sql.sh"],
+      },
+      {
         "name": "docs-build",
         "run": ["mdbook", "build", "docs"],
       },

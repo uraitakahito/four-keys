@@ -496,6 +496,8 @@ impl ::std::convert::From<crate::error::ValidationException>
 pub enum OpenIncidentError {
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
+    /// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
+    Conflict(crate::error::Conflict),
     /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
@@ -511,6 +513,7 @@ impl ::std::fmt::Display for OpenIncidentError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
             OpenIncidentError::NotFound(_inner) => _inner.fmt(f),
+            OpenIncidentError::Conflict(_inner) => _inner.fmt(f),
             OpenIncidentError::Forbidden(_inner) => _inner.fmt(f),
             OpenIncidentError::PayloadTooLarge(_inner) => _inner.fmt(f),
             OpenIncidentError::InternalError(_inner) => _inner.fmt(f),
@@ -523,6 +526,10 @@ impl OpenIncidentError {
     /// Returns `true` if the error kind is `OpenIncidentError::NotFound`.
     pub fn is_not_found(&self) -> bool {
         matches!(&self, OpenIncidentError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `OpenIncidentError::Conflict`.
+    pub fn is_conflict(&self) -> bool {
+        matches!(&self, OpenIncidentError::Conflict(_))
     }
     /// Returns `true` if the error kind is `OpenIncidentError::Forbidden`.
     pub fn is_forbidden(&self) -> bool {
@@ -548,6 +555,7 @@ impl OpenIncidentError {
     pub fn name(&self) -> &'static str {
         match &self {
             OpenIncidentError::NotFound(_inner) => _inner.name(),
+            OpenIncidentError::Conflict(_inner) => _inner.name(),
             OpenIncidentError::Forbidden(_inner) => _inner.name(),
             OpenIncidentError::PayloadTooLarge(_inner) => _inner.name(),
             OpenIncidentError::InternalError(_inner) => _inner.name(),
@@ -560,6 +568,7 @@ impl ::std::error::Error for OpenIncidentError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
             OpenIncidentError::NotFound(_inner) => Some(_inner),
+            OpenIncidentError::Conflict(_inner) => Some(_inner),
             OpenIncidentError::Forbidden(_inner) => Some(_inner),
             OpenIncidentError::PayloadTooLarge(_inner) => Some(_inner),
             OpenIncidentError::InternalError(_inner) => Some(_inner),
@@ -571,6 +580,11 @@ impl ::std::error::Error for OpenIncidentError {
 impl ::std::convert::From<crate::error::NotFound> for crate::error::OpenIncidentError {
     fn from(variant: crate::error::NotFound) -> crate::error::OpenIncidentError {
         Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Conflict> for crate::error::OpenIncidentError {
+    fn from(variant: crate::error::Conflict) -> crate::error::OpenIncidentError {
+        Self::Conflict(variant)
     }
 }
 impl ::std::convert::From<crate::error::Forbidden> for crate::error::OpenIncidentError {

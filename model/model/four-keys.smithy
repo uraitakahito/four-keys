@@ -91,6 +91,10 @@ string DeploymentSource
 @range(min: 1)
 long IncidentNumber
 
+/// 送り直しで同じ物を 2 件にしないための印。英数字・`-`・`.`・`_`・`:` で 64 字まで。
+@pattern("^[A-Za-z0-9._:-]{1,64}$")
+string ClientToken
+
 /// 障害の短い題。
 @length(min: 1, max: 200)
 string IncidentTitle
@@ -383,6 +387,11 @@ operation OpenIncident {
 
         /// 壊した版。書かなければ時刻で見立てる。
         version: Version
+
+        /// 送り直しの印（CLI が開くたびに新しく作って付ける）。同じ印の障害がもうあれば、新しく開かずにそれを返す
+        /// （答えが届く前に時間切れになって打ち直しても、障害を 2 件にしない）。同じ印で repo か題が違えば断る。
+        @idempotencyToken
+        clientToken: ClientToken
     }
     output := {
         @required
@@ -390,6 +399,7 @@ operation OpenIncident {
     }
     errors: [
         NotFound
+        Conflict
     ]
 }
 

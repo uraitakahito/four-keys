@@ -16,6 +16,8 @@ pub struct OpenIncidentInput {
     pub started_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     /// 壊した版。書かなければ時刻で見立てる。
     pub version: ::std::option::Option<::std::string::String>,
+    /// 送り直しの印（CLI が開くたびに新しく作って付ける）。同じ印の障害がもうあれば、新しく開かずにそれを返す （答えが届く前に時間切れになって打ち直しても、障害を 2 件にしない）。同じ印で repo か題が違えば断る。
+    pub client_token: ::std::option::Option<::std::string::String>,
 }
 impl OpenIncidentInput {
     /// repo の名: `<owner>
@@ -39,6 +41,10 @@ impl OpenIncidentInput {
     pub fn version(&self) -> ::std::option::Option<&str> {
         self.version.as_deref()
     }
+    /// 送り直しの印（CLI が開くたびに新しく作って付ける）。同じ印の障害がもうあれば、新しく開かずにそれを返す （答えが届く前に時間切れになって打ち直しても、障害を 2 件にしない）。同じ印で repo か題が違えば断る。
+    pub fn client_token(&self) -> ::std::option::Option<&str> {
+        self.client_token.as_deref()
+    }
 }
 impl OpenIncidentInput {
     /// Creates a new builder-style object to manufacture [`OpenIncidentInput`](crate::operation::open_incident::OpenIncidentInput).
@@ -57,6 +63,7 @@ pub struct OpenIncidentInputBuilder {
     pub(crate) title: ::std::option::Option<::std::string::String>,
     pub(crate) started_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     pub(crate) version: ::std::option::Option<::std::string::String>,
+    pub(crate) client_token: ::std::option::Option<::std::string::String>,
 }
 impl OpenIncidentInputBuilder {
     /// repo の名: `<owner>
@@ -135,6 +142,20 @@ impl OpenIncidentInputBuilder {
     pub fn get_version(&self) -> &::std::option::Option<::std::string::String> {
         &self.version
     }
+    /// 送り直しの印（CLI が開くたびに新しく作って付ける）。同じ印の障害がもうあれば、新しく開かずにそれを返す （答えが届く前に時間切れになって打ち直しても、障害を 2 件にしない）。同じ印で repo か題が違えば断る。
+    pub fn client_token(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
+        self.client_token = ::std::option::Option::Some(input.into());
+        self
+    }
+    /// 送り直しの印（CLI が開くたびに新しく作って付ける）。同じ印の障害がもうあれば、新しく開かずにそれを返す （答えが届く前に時間切れになって打ち直しても、障害を 2 件にしない）。同じ印で repo か題が違えば断る。
+    pub fn set_client_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+        self.client_token = input;
+        self
+    }
+    /// 送り直しの印（CLI が開くたびに新しく作って付ける）。同じ印の障害がもうあれば、新しく開かずにそれを返す （答えが届く前に時間切れになって打ち直しても、障害を 2 件にしない）。同じ印で repo か題が違えば断る。
+    pub fn get_client_token(&self) -> &::std::option::Option<::std::string::String> {
+        &self.client_token
+    }
     /// Consumes the builder and constructs a [`OpenIncidentInput`](crate::operation::open_incident::OpenIncidentInput).
     pub fn build(
         self,
@@ -147,6 +168,7 @@ impl OpenIncidentInputBuilder {
             title: self.title,
             started_at: self.started_at,
             version: self.version,
+            client_token: self.client_token,
         })
     }
 }

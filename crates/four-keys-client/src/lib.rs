@@ -119,6 +119,10 @@ pub mod primitives;
 /// Data structures used by operation inputs/outputs.
 pub mod types;
 
+pub(crate) mod client_idempotency_token;
+
+mod idempotency_token;
+
 /// All operations that this crate can perform.
 pub mod operation;
 
