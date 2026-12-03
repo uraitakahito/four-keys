@@ -12,6 +12,9 @@
 | 書き方 | `cargo fmt --all --check` | push の前（roster push）と CI |
 | lint | `cargo clippy --locked --all-targets -- -D warnings` | push の前と CI |
 | 試験 | `cargo test --locked` | push の前と CI |
+| 骨の protocol の試験 | `cargo test --locked -p four_keys_sdk` | CI |
+| 定義と生成物が合うか | `ci/gen.sh --check` | CI（Smithy の CLI と Maven を取るので、push の前には流さない） |
+| 定義が壊す形に変わっていないか | `ci/gen.sh --diff` | CI（release の tag が出てから効く） |
 | 本 | `mdbook build docs` | push の前と CI |
 | 弱点と license | `cargo deny check advisories licenses` | CI（PR ごとと週に 1 度） |
 
@@ -22,8 +25,16 @@ push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書�
 | crate | 中身 |
 |---|---|
 | `crates/core`（`four_keys_core`） | 数え方の純粋な計算。DB も網も持たない |
+| `crates/four-keys-sdk`（`four_keys_sdk`） | 定義（`model/`）から作った server の骨。手で直さない |
+| `crates/four-keys-client`（`four_keys_client`） | 定義から作った呼ぶ側の crate（CLI が使う）。手で直さない |
 
-server・CLI・Smithy から作る骨は、後の段で足す。
+server と CLI は後の段で足す。
+
+## 定義を替える
+
+1. `model/model/four-keys.smithy` を直す。
+2. `ci/gen.sh` で 2 つの crate を作り直す（要る物: curl・unzip・jq・rustfmt。Smithy の CLI は版と digest を固めて取る。生成器は公開から 2 日たった物だけ）。
+3. 作り直した crate を、定義と同じ commit に入れる（CI の `ci/gen.sh --check` が合うかを見る）。
 
 ## 作る段
 
