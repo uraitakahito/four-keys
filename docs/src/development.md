@@ -27,10 +27,10 @@ push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書�
 |---|---|
 | `crates/core`（`four_keys_core`） | 数え方の純粋な計算。DB も網も持たない（版の読み・image の参照の分け方・障害の結び方） |
 | `crates/server`（`four-keys`・binary `four-keys-server`） | 定義の操作の handler・守りの層・SQLite（`crates/server/migrations/`。表は足すだけ） |
+| `crates/cli`（`four-keys-cli`・binary `four-keys`） | CLI。呼ぶ側の crate に TLS の無い HTTP の client を渡して server を呼ぶ（[CLI](cli.md)） |
 | `crates/four-keys-sdk`（`four_keys_sdk`） | 定義（`model/`）から作った server の骨。手で直さない |
 | `crates/four-keys-client`（`four_keys_client`） | 定義から作った呼ぶ側の crate（CLI が使う）。手で直さない |
 
-CLI は段 4 で足す。
 
 ## server を手元で起こす
 
