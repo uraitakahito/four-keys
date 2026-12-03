@@ -13,7 +13,10 @@ if [ "$#" -eq 0 ]; then
   set -- "$root/crates/server/src" "$root/crates/server/migrations"
 fi
 
-files=$(find "$@" -type f \( -name '*.rs' -o -name '*.sql' \) | LC_ALL=C sort)
+files=$(find "$@" -type f \( -name '*.rs' -o -name '*.sql' \) | LC_ALL=C sort) || {
+  echo "NG: 見られなかった（find が落ちた: $*）" >&2
+  exit 2
+}
 if [ -z "$files" ]; then
   echo "NG: 見る file が無い: $*" >&2
   exit 2

@@ -5,3 +5,4 @@
 - 骨を置いた: workspace・数え方の crate（`four_keys_core`。今は版の読みだけ）・CI・docs の本・roster の設定（AI-55 の段 1）。
 - API の定義（Smithy）を置き、server の骨（`four_keys_sdk`）と呼ぶ側の crate（`four_keys_client`）を作った。操作は repo・デプロイ・障害（AI-55 の段 2）。
 - server を置いた: repo・デプロイ・障害を SQLite の足すだけの表に残し、障害を壊したデプロイと終わりに結んで返す。障害を開く時の送り直しの印（`clientToken`）で、打ち直しても 1 件にする（AI-55 の段 3）。
+- CLI `four-keys` を置いた: `repo add|list`・`deploy`・`incident open|close|list`。`--at` は手元の時差で読める（AI-55 の段 4）。

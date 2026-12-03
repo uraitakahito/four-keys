@@ -1,13 +1,13 @@
 # 開発の Four Keys を数えるサーバーと CLI（four-keys）。
 # 数え方の純粋な計算は crates/core。Smithy の定義 model/ から作った server の骨は crates/four-keys-sdk/、
-# CLI が使う呼ぶ側の crate は crates/four-keys-client/（ci/gen.sh で作る）。server は crates/server。CLI は段 4 で足す。
+# CLI が使う呼ぶ側の crate は crates/four-keys-client/（ci/gen.sh で作る）。server は crates/server、CLI は crates/cli。
 [workspace]
-members = ["crates/core", "crates/server", "crates/four-keys-sdk", "crates/four-keys-client"]
+members = ["crates/core", "crates/server", "crates/cli", "crates/four-keys-sdk", "crates/four-keys-client"]
 resolver = "3"
 # 生成した crate は手で直さないので、既定の cargo の命令（clippy・test）からは外す。
 # 骨の中の、定義の例から作った試験（protocol の試験）は、CI が `cargo test --locked -p four_keys_sdk` で流す。
 # fmt は生成器が整えた物を、CI の `cargo fmt --all --check` が見る。
-default-members = ["crates/core", "crates/server"]
+default-members = ["crates/core", "crates/server", "crates/cli"]
 
 [workspace.package]
 # 版はここだけに書く（release の workflow が、この file の初めの `version = "…"` の行を tag と突き合わせる。段 8 で足す）。
