@@ -508,3 +508,118 @@ async fn 送り直しの印で障害を_2_件にせず_読めない版を断る(
         assert_eq!(status, StatusCode::BAD_REQUEST, "{version}: {value}");
     }
 }
+
+#[tokio::test]
+async fn 送られた物どうしの食い違いと_repo_の形の誤りを断る() {
+    let app = App::new().await;
+    app.add_repo(
+        "uraitakahito/callboard",
+        json!({"deployFrom": "container", "image": "ghcr.io/uraitakahito/callboard"}),
+    )
+    .await;
+    app.add_repo(
+        "uraitakahito/pagetray",
+        json!({"deployFrom": "container", "image": "ghcr.io/uraitakahito/pagetray"}),
+    )
+    .await;
+
+    let (status, value) = app
+        .deploy(
+            "a-1",
+            json!({"version": "v1.0.0", "imageRef": "ghcr.io/uraitakahito/callboard:v2.0.0", "startedAt": "2026-12-04T00:00:00Z", "source": "roster"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "版と tag が違う: {value}");
+    let (status, value) = app
+        .deploy(
+            "a-2",
+            json!({"repo": "uraitakahito/callboard", "imageRef": "ghcr.io/uraitakahito/pagetray:v2.0.0", "startedAt": "2026-12-04T00:00:00Z", "source": "roster"}),
+        )
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::BAD_REQUEST,
+        "repo と image が違う: {value}"
+    );
+    let body = json!({"repo": "uraitakahito/callboard", "version": "2.0.0", "imageRef": "ghcr.io/uraitakahito/callboard:v2.0.0", "startedAt": "2026-12-04T00:00:00Z", "source": "roster"});
+    let (status, value) = app.deploy("a-3", body.clone()).await;
+    assert_eq!(status, StatusCode::OK, "合っていれば受ける: {value}");
+    let (_, value) = app.deploy("a-3", body).await;
+    assert_eq!(value["created"], false);
+
+    for (image, aliases) in [
+        (json!("ghcr.io/uraitakahito/callboard:latest"), json!([])),
+        (json!("ghcr.io/uraitakahito/callboard@sha256:0"), json!([])),
+        (json!("callboard"), json!([])),
+        (
+            json!("ghcr.io/uraitakahito/callboard"),
+            json!(["ghcr.io/uraitakahito/old"]),
+        ),
+    ] {
+        let (status, value) = app
+            .send(
+                Method::PUT,
+                "/api/repos/uraitakahito/callboard",
+                Some(json!({"deployFrom": "container", "image": image, "imageAliases": aliases})),
+            )
+            .await;
+        assert_eq!(
+            status,
+            StatusCode::BAD_REQUEST,
+            "{image} {aliases}: {value}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn 閉じた障害の同じ中身の打ち直しは_200() {
+    let app = App::new().await;
+    app.add_repo("uraitakahito/roster", json!({"deployFrom": "merge"}))
+        .await;
+    let (_, value) = app
+        .send(
+            Method::POST,
+            "/api/incidents",
+            Some(json!({"repo": "uraitakahito/roster", "title": "x", "startedAt": "2026-12-04T00:00:00Z"})),
+        )
+        .await;
+    let number = value["incident"]["number"].as_i64().unwrap();
+    let close = json!({"closedAt": "2026-12-04T01:00:00Z", "version": "v1.0.1"});
+    let (status, first) = app
+        .send(
+            Method::POST,
+            &format!("/api/incidents/{number}/close"),
+            Some(close.clone()),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{first}");
+    let (status, again) = app
+        .send(
+            Method::POST,
+            &format!("/api/incidents/{number}/close"),
+            Some(close),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{again}");
+    assert_eq!(first, again);
+    let (status, _) = app
+        .send(
+            Method::POST,
+            &format!("/api/incidents/{number}/close"),
+            Some(json!({"version": "v1.0.1"})),
+        )
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::OK,
+        "閉じた時を名指さない打ち直しは、版だけを比べる"
+    );
+    let (status, value) = app
+        .send(
+            Method::POST,
+            &format!("/api/incidents/{number}/close"),
+            Some(json!({"version": "v1.0.2"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CONFLICT, "違う版: {value}");
+}

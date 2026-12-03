@@ -15,7 +15,7 @@
 | 骨の protocol の試験 | `cargo test --locked -p four_keys_sdk` | CI |
 | 定義と生成物が合うか | `ci/gen.sh --check` | CI（Smithy の CLI と Maven を取るので、push の前には流さない） |
 | 定義が壊す形に変わっていないか | `ci/gen.sh --diff` | CI（release の tag が出てから効く） |
-| 表は足すだけ | `ci/check-sql.sh`（行を書き替える・消す SQL が無いか） | push の前と CI |
+| 表は足すだけ | `ci/check-sql.sh`（server の source と移行の SQL に、行を書き替える・消す SQL と trigger を外す SQL が無いか）・`ci/test-check-sql.sh`（見張りが当てるか） | push の前と CI |
 | 本 | `mdbook build docs` | push の前と CI |
 | 弱点と license | `cargo deny check advisories licenses` | CI（PR ごとと週に 1 度） |
 

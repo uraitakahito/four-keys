@@ -23,7 +23,23 @@ pub async fn put_repo(db: Arc<Db>, input: PutRepoInput) -> Result<PutRepoOutput,
         )
         .into());
     }
+    if let Some(image) = &input.image {
+        let last = image.rsplit('/').next().unwrap_or(image);
+        if image.contains('@') || last.contains(':') || image.ends_with('/') || !image.contains('/')
+        {
+            return Err(Failure::Invalid(format!(
+                "image は tag も digest も無い名（ghcr.io/<owner>/<名>）で書く: {image}"
+            ))
+            .into());
+        }
+    }
     let mut aliases = input.image_aliases.unwrap_or_default();
+    if let Some(bad) = aliases.iter().find(|a| a.contains(['/', ':', '@'])) {
+        return Err(Failure::Invalid(format!(
+            "前の名は image の名の最後の部分（usagescope など）で書く: {bad}"
+        ))
+        .into());
+    }
     aliases.sort();
     aliases.dedup();
     let (row, _created) = db

@@ -129,6 +129,8 @@ pub struct NewDeployment<'a> {
     pub sha: Option<&'a str>,
     pub started_at: &'a str,
     pub source: &'a str,
+    /// repo が送られた物か（false は image から引いた。同じ id の 2 度目の比べで、repo を見ない）。
+    pub sent_repo: bool,
 }
 
 /// 障害の 1 つ（開く行と、あれば閉じる行を合わせた物）。
@@ -266,7 +268,7 @@ impl Db {
             .fetch_optional(&mut *tx)
             .await?;
         if let Some(before) = before {
-            let same = before.repo == d.repo
+            let same = (!d.sent_repo || before.repo == d.repo)
                 && before.version.as_deref() == d.version
                 && before.image_ref.as_deref() == d.image_ref
                 && before.digest.as_deref() == d.digest

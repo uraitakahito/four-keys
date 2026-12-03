@@ -53,6 +53,20 @@ pub async fn put_deployment(
     {
         return Err(Failure::Invalid("digest と imageRef の digest が違う".to_owned()).into());
     }
+    // 送られた版と image の tag（版として読める時）が違えば断る（表は足すだけで、後から直せないため）。
+    if let (Some(sent), Some(tag)) = (
+        input.version.as_deref(),
+        image
+            .as_ref()
+            .and_then(|i| i.tag.as_deref())
+            .filter(|t| Version::parse(t).is_some()),
+    ) && !four_keys_core::incident::same_version(sent, tag)
+    {
+        return Err(Failure::Invalid(format!(
+            "version（{sent}）と imageRef の tag（{tag}）が違う"
+        ))
+        .into());
+    }
     if version.is_none() && digest.is_none() {
         return Err(Failure::Invalid(
             "版か digest のどちらかが要る（version・digest か、版の tag か digest の付いた imageRef）".to_owned(),
@@ -60,14 +74,25 @@ pub async fn put_deployment(
         .into());
     }
     let repo = match (&input.repo, &image) {
-        (Some(name), _) => {
-            db.repo(name)
+        (Some(name), image) => {
+            let named = db
+                .repo(name)
                 .await
                 .map_err(|e| Failure::db("PutDeployment", e))?
                 .ok_or_else(|| {
                     Failure::NotFound(format!("repo {name} は無い（four-keys repo add で足す）"))
-                })?
-                .name
+                })?;
+            // image も送られたら、その repo の image か前の名かを見る（違う repo の行を残さないため）。
+            if let Some(image) = image
+                && crate::repos::by_image(std::slice::from_ref(&named), image).is_none()
+            {
+                return Err(Failure::Invalid(format!(
+                    "imageRef の image（{}）は repo {name} の image でも前の名でもない",
+                    image.name
+                ))
+                .into());
+            }
+            named.name
         }
         (None, Some(image)) => {
             let repos = db
@@ -98,6 +123,8 @@ pub async fn put_deployment(
             sha: input.sha.as_deref(),
             started_at: &started_at,
             source: &input.source,
+            // 同じ id の 2 度目は、送られた物で比べる（image から引いた repo は、間に repo の image を替えると替わるため）。
+            sent_repo: input.repo.is_some(),
         })
         .await
         .map_err(|e| Failure::write("PutDeployment", e))?;
