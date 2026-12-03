@@ -17,8 +17,12 @@ use four_keys_client::{Client, Config};
 use time::format_description::well_known::Rfc3339;
 use time::{OffsetDateTime, PrimitiveDateTime, UtcOffset};
 
-/// 1 つの頼みにかけてよい長さ。
-const TIMEOUT: Duration = Duration::from_secs(10);
+/// 1 度の送りにかけてよい長さ。
+const ATTEMPT_TIMEOUT: Duration = Duration::from_secs(4);
+/// 1 つの命令（送り直しを含む）にかけてよい長さ。
+const TIMEOUT: Duration = Duration::from_secs(15);
+/// 送る回数の上限（時間切れ・503 など、送り直せば通る見込みの物だけを送り直す）。
+const ATTEMPTS: u32 = 3;
 
 /// 既定の server の URL。
 pub const DEFAULT_URL: &str = "http://127.0.0.1:8807";
@@ -102,12 +106,15 @@ pub enum IncidentCommand {
         /// 壊した版（書かなければ、始まりより前に最後に動き始めた版と見立てる）。
         #[arg(long)]
         version: Option<String>,
+        /// 送り直しの印（時間切れで終わった時に出る打ち直しの命令が付ける。ふつうは書かない）。
+        #[arg(long, hide = true)]
+        token: Option<String>,
     },
     /// 障害を閉じる（直した版が動いたのを見てから）。
     Close {
         /// 障害の番号。
         number: i64,
-        /// 閉じた時（既定は今）。
+        /// 閉じた時（既定は、server が受けた時。打ち直しても同じ 1 件として受ける）。
         #[arg(long)]
         at: Option<String>,
         /// 直した版（書けば、その版が動き始めた時が終わり。書かなければ閉じた時）。
@@ -191,9 +198,15 @@ pub fn client(url: &str) -> Client {
         .behavior_version(BehaviorVersion::latest())
         .endpoint_url(url)
         .http_client(http)
-        // 送り直さない（PutDeployment は id、OpenIncident は送り直しの印で 1 件になるが、人が打ち直す方が分かりやすい）。
-        .retry_config(RetryConfig::disabled())
-        .timeout_config(TimeoutConfig::builder().operation_timeout(TIMEOUT).build())
+        // 時間切れ・503 は 3 回まで送り直す。1 度の命令の中では、deploy の id と open の送り直しの印が同じなので、
+        // 送り直しても 1 件（server が id と印で 1 件にする）。close も、同じ中身の 2 度目は server が 200 で返す。
+        .retry_config(RetryConfig::standard().with_max_attempts(ATTEMPTS))
+        .timeout_config(
+            TimeoutConfig::builder()
+                .operation_attempt_timeout(ATTEMPT_TIMEOUT)
+                .operation_timeout(TIMEOUT)
+                .build(),
+        )
         .build();
     Client::from_conf(config)
 }
@@ -269,29 +282,39 @@ pub async fn run(cli: Cli, now: OffsetDateTime, offset: UtcOffset) -> Result<Str
                 None => to_datetime(now)?,
             };
             let stamp = stamp(&started_at)?;
-            // id は repo・版か digest・動き始めた時から作る（同じ命令を打ち直しても 1 件）。
+            // id は動き始めた時と、repo・版か digest の短い hash から作る（長い repo の名でも切れない）。
+            // 同じ --at で打ち直せば 1 件。--at を書かずに打ち直すと、打った時が替わるので別の 1 件になる。
             let key = version
                 .clone()
                 .or_else(|| digest.clone())
                 .unwrap_or_default();
-            let id = format!(
-                "cli:{}:{}:{}",
-                repo.replace('/', "."),
-                key.replace("sha256:", ""),
-                stamp
-            );
-            let id: String = id.chars().take(128).collect();
+            let id = format!("cli:{stamp}:{:016x}", fnv(&format!("{repo}\n{key}")));
             let out = client
                 .put_deployment()
                 .id(&id)
                 .repo(&repo)
-                .set_version(version)
-                .set_digest(digest)
+                .set_version(version.clone())
+                .set_digest(digest.clone())
                 .started_at(started_at)
                 .source("cli")
                 .send()
                 .await
-                .map_err(|e| sdk("deploy", e))?;
+                .map_err(|e| {
+                    let timed_out = timed_out(&e);
+                    let mut f = sdk("deploy", e);
+                    if timed_out {
+                        let _ = write!(
+                            f.0,
+                            "\n届いたかもしれない。同じ 1 件として打ち直すなら: four-keys deploy {repo} {} --at {stamp}",
+                            match (&version, &digest) {
+                                (Some(v), _) => v.clone(),
+                                (None, Some(d)) => format!("--digest {d}"),
+                                (None, None) => String::new(),
+                            }
+                        );
+                    }
+                    f
+                })?;
             let d = out.deployment();
             let verb = if out.created() {
                 "記した"
@@ -309,6 +332,7 @@ pub async fn run(cli: Cli, now: OffsetDateTime, offset: UtcOffset) -> Result<Str
             title,
             at: started,
             version,
+            token: sent_token,
         }) => {
             let repo = resolve(&client, &repo).await?;
             // 書かなければ、打った手元の今（server の時計でなく）。
@@ -316,16 +340,29 @@ pub async fn run(cli: Cli, now: OffsetDateTime, offset: UtcOffset) -> Result<Str
                 Some(s) => at(&s, offset)?,
                 None => to_datetime(now)?,
             };
+            let token = sent_token.unwrap_or_else(|| token(now));
+            let stamp = stamp(&started_at)?;
             let out = client
                 .open_incident()
                 .repo(&repo)
-                .title(title)
+                .title(&title)
                 .started_at(started_at)
-                .set_version(version)
-                .client_token(token(now))
+                .set_version(version.clone())
+                .client_token(&token)
                 .send()
                 .await
-                .map_err(|e| sdk("incident open", e))?;
+                .map_err(|e| {
+                    let timed_out = timed_out(&e);
+                    let mut f = sdk("incident open", e);
+                    if timed_out {
+                        let _ = write!(
+                            f.0,
+                            "\n届いたかもしれない。先に four-keys incident list --repo {repo} --open を見る。\n同じ 1 件として打ち直すなら: four-keys incident open {repo} {title:?} --at {stamp} --token {token}{}",
+                            version.map(|v| format!(" --version {v}")).unwrap_or_default()
+                        );
+                    }
+                    f
+                })?;
             let i = out.incident();
             let caused = i
                 .caused_by()
@@ -344,14 +381,12 @@ pub async fn run(cli: Cli, now: OffsetDateTime, offset: UtcOffset) -> Result<Str
             at: closed,
             version,
         }) => {
-            let closed_at = match closed {
-                Some(s) => at(&s, offset)?,
-                None => to_datetime(now)?,
-            };
+            // --at を書かなければ送らない（server が受けた時で閉じ、打ち直しは同じ 1 件として 200 で返る）。
+            let closed_at = closed.map(|s| at(&s, offset)).transpose()?;
             let out = client
                 .close_incident()
                 .number(number)
-                .closed_at(closed_at)
+                .set_closed_at(closed_at)
                 .set_version(version)
                 .send()
                 .await
@@ -361,7 +396,7 @@ pub async fn run(cli: Cli, now: OffsetDateTime, offset: UtcOffset) -> Result<Str
                 .ended_at()
                 .map_or_else(|| "-".to_owned(), |t| show(t, offset));
             let how = match i.fixed_version() {
-                Some(v) if i.ended_at() != i.closed_at() => format!("{v} が動き始めた時"),
+                Some(v) if fixed_deployed(&client, i).await? => format!("{v} が動き始めた時"),
                 Some(v) => format!(
                     "{v} のデプロイがまだ無いので、閉じた時。後で {v} が動き始めれば、終わりはその時に替わる"
                 ),
@@ -519,6 +554,42 @@ fn show(t: &DateTime, offset: UtcOffset) -> String {
             )
         },
     )
+}
+
+/// 直した版のデプロイが、障害の始まりより後に在るか（終わりの字を選ぶため。時刻の比べでなく一覧で見る）。
+async fn fixed_deployed(client: &Client, i: &Incident) -> Result<bool, Failure> {
+    let Some(fixed) = i.fixed_version() else {
+        return Ok(false);
+    };
+    let out = client
+        .list_deployments()
+        .repo(i.repo())
+        .from(*i.started_at())
+        .max_results(1000)
+        .send()
+        .await
+        .map_err(|e| sdk("直した版のデプロイを見る", e))?;
+    Ok(out.deployments().iter().any(|d| {
+        d.version()
+            .is_some_and(|v| v.trim_start_matches('v') == fixed.trim_start_matches('v'))
+    }))
+}
+
+/// 時間切れで終わったか（届いたかもしれない）。
+fn timed_out<E, R>(e: &four_keys_client::error::SdkError<E, R>) -> bool {
+    use four_keys_client::error::SdkError;
+    match e {
+        SdkError::TimeoutError(_) => true,
+        SdkError::DispatchFailure(d) => d.is_timeout(),
+        _ => false,
+    }
+}
+
+/// 短い hash（FNV-1a 64 bit）。id を長くしないため。
+fn fnv(s: &str) -> u64 {
+    s.bytes().fold(0xcbf2_9ce4_8422_2325, |h, b| {
+        (h ^ u64::from(b)).wrapping_mul(0x0000_0100_0000_01b3)
+    })
 }
 
 /// 送り直しの印: 今の時刻と process の番号から作る（打つたびに違い、同じ打ちの中の送り直しでは同じ）。

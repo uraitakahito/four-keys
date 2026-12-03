@@ -99,19 +99,19 @@ async fn repo_を足し_デプロイと障害を記して読む() {
     // 名の最後の部分で書け、--at は手元の時差（+09:00）で読む。同じ命令の打ち直しは 1 件。
     let out = four_keys(
         &s,
-        &["deploy", "pagetray", "v3.0.0", "--at", "2026-12-04 19:00"],
+        &["deploy", "pagetray", "v3.0.0", "--at", "2026-12-01 19:00"],
     )
     .await
     .unwrap();
     assert!(
         out.contains(
-            "記した: uraitakahito/pagetray v3.0.0（2026-12-04 19:00:00 +09:00 に動き始めた）"
+            "記した: uraitakahito/pagetray v3.0.0（2026-12-01 19:00:00 +09:00 に動き始めた）"
         ),
         "{out}"
     );
     let again = four_keys(
         &s,
-        &["deploy", "pagetray", "v3.0.0", "--at", "2026-12-04 19:00"],
+        &["deploy", "pagetray", "v3.0.0", "--at", "2026-12-01 19:00"],
     )
     .await
     .unwrap();
@@ -123,7 +123,7 @@ async fn repo_を足し_デプロイと障害を記して読む() {
             "pagetray",
             "v3.0.1",
             "--at",
-            "2026-12-04T12:00:00Z",
+            "2026-12-01T12:00:00Z",
         ],
     )
     .await
@@ -137,7 +137,7 @@ async fn repo_を足し_デプロイと障害を記して読む() {
             "pagetray",
             "置き場が 503 を返す",
             "--at",
-            "2026-12-04 20:00",
+            "2026-12-01 20:00",
         ],
     )
     .await
@@ -163,7 +163,7 @@ async fn repo_を足し_デプロイと障害を記して読む() {
         .unwrap();
     assert!(
         out.contains(
-            "閉じた: 障害 1（終わり = v3.0.1 が動き始めた時・2026-12-04 21:00:00 +09:00）"
+            "閉じた: 障害 1（終わり = v3.0.1 が動き始めた時・2026-12-01 21:00:00 +09:00）"
         ),
         "{out}"
     );
@@ -177,7 +177,7 @@ async fn repo_を足し_デプロイと障害を記して読む() {
         .unwrap();
     let v: serde_json::Value = serde_json::from_str(&json).unwrap();
     assert_eq!(v[0]["fixedVersion"], "v3.0.1");
-    assert_eq!(v[0]["endedAt"], "2026-12-04T12:00:00Z");
+    assert_eq!(v[0]["endedAt"], "2026-12-01T12:00:00Z");
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -243,4 +243,214 @@ async fn 繋がらない時は_url_を見るよう言う() {
         .await
         .unwrap_err();
     assert!(e.to_string().contains("server に繋がらない"), "{e}");
+}
+
+/// 「今」を替えて命令を流す（打ち直しを、別の時に打った物として試す）。
+async fn four_keys_at(server: &Server, now: &str, args: &[&str]) -> Result<String, String> {
+    let mut argv = vec!["four-keys", "--url", &server.url];
+    argv.extend_from_slice(args);
+    let cli = Cli::try_parse_from(argv).map_err(|e| e.to_string())?;
+    let now = OffsetDateTime::parse(now, &time::format_description::well_known::Rfc3339).unwrap();
+    run(cli, now, UtcOffset::from_hms(9, 0, 0).unwrap())
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn 打ち直しが_1_件になる条件() {
+    let s = server().await;
+    four_keys(
+        &s,
+        &[
+            "repo",
+            "add",
+            "uraitakahito/castlist",
+            "--deploy",
+            "container",
+            "--image",
+            "ghcr.io/uraitakahito/castlist",
+        ],
+    )
+    .await
+    .unwrap();
+
+    // deploy: 同じ --at なら 1 件。--at を書かずに別の時に打てば別の 1 件（docs のとおり）。
+    let first = four_keys_at(
+        &s,
+        "2026-12-04T13:00:00Z",
+        &["deploy", "castlist", "v2.2.2", "--at", "2026-12-04 21:00"],
+    )
+    .await
+    .unwrap();
+    let again = four_keys_at(
+        &s,
+        "2026-12-04T13:05:00Z",
+        &["deploy", "castlist", "v2.2.2", "--at", "2026-12-04 21:00"],
+    )
+    .await
+    .unwrap();
+    assert!(first.starts_with("記した"), "{first}");
+    assert!(again.starts_with("もう記してある"), "{again}");
+    let later = four_keys_at(
+        &s,
+        "2026-12-04T13:10:00Z",
+        &["deploy", "castlist", "v2.2.2"],
+    )
+    .await
+    .unwrap();
+    assert!(
+        later.starts_with("記した"),
+        "--at 無しは打った時の 1 件: {later}"
+    );
+
+    // open: 出た打ち直しの命令の --token を付ければ、同じ 1 件。
+    let a = four_keys_at(
+        &s,
+        "2026-12-01T14:00:00Z",
+        &[
+            "incident",
+            "open",
+            "castlist",
+            "落ちる",
+            "--token",
+            "cli-retry-1",
+        ],
+    )
+    .await
+    .unwrap();
+    let b = four_keys_at(
+        &s,
+        "2026-12-01T14:01:00Z",
+        &[
+            "incident",
+            "open",
+            "castlist",
+            "落ちる",
+            "--token",
+            "cli-retry-1",
+        ],
+    )
+    .await
+    .unwrap();
+    assert!(a.contains("開いた: 障害 1"), "{a}");
+    assert!(b.contains("開いた: 障害 1"), "{b}");
+
+    // close: --at を書かずに打ち直せば、同じ版なら 200（2 度目も「閉じた」）。
+    four_keys(
+        &s,
+        &[
+            "deploy",
+            "castlist",
+            "v2.2.3",
+            "--at",
+            "2026-12-01T14:30:00Z",
+        ],
+    )
+    .await
+    .unwrap();
+    let c1 = four_keys(&s, &["incident", "close", "1", "--version", "v2.2.3"])
+        .await
+        .unwrap();
+    let c2 = four_keys(&s, &["incident", "close", "1", "--version", "v2.2.3"])
+        .await
+        .unwrap();
+    assert!(c1.contains("終わり = v2.2.3 が動き始めた時"), "{c1}");
+    assert_eq!(c1, c2);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn 直した版のデプロイが閉じた時と同じ時刻でも_動き始めた時と言う() {
+    let s = server().await;
+    four_keys(
+        &s,
+        &["repo", "add", "uraitakahito/roster", "--deploy", "merge"],
+    )
+    .await
+    .unwrap();
+    four_keys(
+        &s,
+        &[
+            "incident",
+            "open",
+            "roster",
+            "x",
+            "--at",
+            "2026-12-04T10:00:00Z",
+        ],
+    )
+    .await
+    .unwrap();
+    four_keys(
+        &s,
+        &["deploy", "roster", "v1.0.1", "--at", "2026-12-04T11:00:00Z"],
+    )
+    .await
+    .unwrap();
+    let out = four_keys(
+        &s,
+        &[
+            "incident",
+            "close",
+            "1",
+            "--version",
+            "v1.0.1",
+            "--at",
+            "2026-12-04T11:00:00Z",
+        ],
+    )
+    .await
+    .unwrap();
+    assert!(out.contains("終わり = v1.0.1 が動き始めた時"), "{out}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn 長い_repo_の名と_digest_でも_id_が切れない() {
+    let s = server().await;
+    let long = format!("uraitakahito/{}", "a".repeat(100));
+    let image = format!("ghcr.io/{long}");
+    four_keys(
+        &s,
+        &[
+            "repo",
+            "add",
+            &long,
+            "--deploy",
+            "container",
+            "--image",
+            &image,
+        ],
+    )
+    .await
+    .unwrap();
+    let digest = format!("sha256:{}", "b".repeat(64));
+    let one = four_keys(
+        &s,
+        &[
+            "deploy",
+            &long,
+            "--digest",
+            &digest,
+            "--at",
+            "2026-12-04T10:00:00Z",
+        ],
+    )
+    .await
+    .unwrap();
+    let two = four_keys(
+        &s,
+        &[
+            "deploy",
+            &long,
+            "--digest",
+            &digest,
+            "--at",
+            "2026-12-04T11:00:00Z",
+        ],
+    )
+    .await
+    .unwrap();
+    assert!(
+        one.starts_with("記した") && two.starts_with("記した"),
+        "時刻の違う 2 件: {one} {two}"
+    );
 }
