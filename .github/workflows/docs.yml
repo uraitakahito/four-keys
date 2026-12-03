@@ -1,12 +1,18 @@
 name: docs
 
-# docs/ の本（mdBook）を作れるかを見る。GitHub Pages に出すのは、release の workflow を足す段 8 から。
+# docs/ の本（mdBook）を作り、GitHub Pages（https://uraitakahito.github.io/four-keys/）に出す。
+#   - PR・main への push: 作れるかを見るだけ（job docs）。出さない。
+#   - release の workflow（release.yml）が image を置いた後に呼ぶ（workflow_call）・手動の起動: 作った物を Pages に出す（job deploy）。
+#     tag の push では、ここは動かない。release の check か push が落ちれば呼ばれず、出ていない版を指す本は出ない。
+#     呼ばれた時の github.ref は呼んだ workflow の物（refs/tags/v…）なので、下の if は tag の時に出す、のまま当たる。
+# PR で動く job には pages・id-token の権限を渡さない（PR の branch から本物の site に出さないため）。
 # path で絞らない: job docs を main を守る ruleset の必須の check にした時、docs を触らない PR で結果が出なくなる。
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -34,3 +40,26 @@ jobs:
           echo "$HOME/docs-tools/bin" >> "$GITHUB_PATH"
       - name: 本を作る
         run: mdbook build docs
+      - if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: docs/book
+
+  deploy:
+    # 出すのは、release の workflow から呼ばれた時（ref は release の tag）か手動の起動の時だけ。
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    needs: docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -8,6 +8,10 @@ on:
     - cron: "0 0 * * 1"
 permissions:
   contents: read
+env:
+  # 秘密の走査の道具。版と、release の checksums.txt の値（linux_arm64）を一緒に上げる。release.yml と同じ値にする。
+  GITLEAKS_VERSION: 8.30.1
+  GITLEAKS_SHA256: e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080
 # action は commit の SHA で固定する（tag は後から中身が替わりうる）。
 jobs:
   test:
@@ -15,6 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 出した移行を release の tag と比べる（ci/check-migrations.sh）ため、tag も取る。
+          fetch-depth: 0
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
       - run: cargo fmt --all --check
       # 塞ぐ呼び出し（clippy.toml の disallowed-methods）と、鍵を握ったままの await も、ここで落ちる。
@@ -24,6 +31,16 @@ jobs:
       - run: ci/check-sql.sh
       # 見張りが、そういう SQL を本当に当てるか（当てなければ落とす。見られなかった時と分ける）。
       - run: ci/test-check-sql.sh
+      # 出した移行の SQL（最新の release の tag の crates/server/migrations/）を替えていないか（足すのはよい）。
+      - run: ci/check-migrations.sh
+      # その確かめが、替えた・消した移行を本当に当てるか。
+      - run: ci/test-check-migrations.sh
+      # release の workflow が使う、tag と版の突き合わせ（ci/check-release-version.sh）の試験。
+      - run: ci/test-check-release-version.sh
+      # 出した版を書き写した所（README.md・index.md・run.md）が、Cargo.toml の版と同じか（release の手順の 1）。
+      - run: ci/check-docs-version.sh
+      # その確かめが、古い版と書き写す所の無い file を本当に当てるか。
+      - run: ci/test-check-docs-version.sh
       # 定義の例（@httpRequestTests・@httpResponseTests）から作った、生成した骨の中の試験（protocol の試験）。
       - run: cargo test --locked -p four_keys_sdk
       # 呼ぶ側の crate が build できるか（既定の member の外なので、名指す）。
@@ -51,6 +68,24 @@ jobs:
       - run: ci/gen.sh --check
       # 定義が、定義の入った最新の release から壊す形に変わっていないか（smithy diff。DANGER 以上で落ちる）。
       - run: ci/gen.sh --diff
+  image:
+    if: github.event_name != 'schedule'
+    # 動かす機械（Apple Container の動く Apple silicon）と同じ CPU の種類（arm64）で作る。
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # 出どころの記録（provenance・SBOM）は付けない。付ける時は、中身を見てから。
+      - run: docker build --provenance=false --sbom=false -t four-keys:ci -f Containerfile .
+      - name: gitleaks を入れる（版と checksum を固定）
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_arm64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          sudo tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C /usr/local/bin gitleaks
+      - name: image に、入ってよい物だけが入っているか（中身の一覧・設定・秘密の走査）
+        run: ci/check-image.sh four-keys:ci
+      - name: 空の image の中で起き、書いて読め、断るべき物を断り、止めて起こし直せるか
+        run: ci/smoke-image.sh four-keys:ci
   advisories:
     runs-on: ubuntu-latest
     steps:

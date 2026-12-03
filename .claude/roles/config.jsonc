@@ -1,7 +1,8 @@
 // この repo（とその上の folder）で、roster で担当を起こしたときの設定。書いていない欄は既定のまま。
 {
   // roster push が、push の前に流す確かめ（書き方は roster の docs-site の設定のページの「push の前の確かめ」）。
-  // CI（ci.yml の test と docs.yml）と同じ物。弱点と license の検査（cargo deny）は CI に任せる。
+  // CI（ci.yml の test と docs.yml）の中で手元で速く流せる物。生成した骨の試験・model・image（docker を要る）・
+  // 弱点と license の検査（cargo deny）は CI に任せる。
   "push": {
     "checks": [
       {
@@ -25,13 +26,33 @@
         "run": ["ci/test-check-sql.sh"],
       },
       {
+        "name": "check-migrations",
+        "run": ["ci/check-migrations.sh"],
+      },
+      {
+        "name": "test-check-migrations",
+        "run": ["ci/test-check-migrations.sh"],
+      },
+      {
+        "name": "check-release-version",
+        "run": ["ci/test-check-release-version.sh"],
+      },
+      {
+        "name": "check-docs-version",
+        "run": ["ci/check-docs-version.sh"],
+      },
+      {
+        "name": "test-check-docs-version",
+        "run": ["ci/test-check-docs-version.sh"],
+      },
+      {
         "name": "docs-build",
         "run": ["mdbook", "build", "docs"],
       },
     ],
   },
   "infra": {
-    // Four Keys のサーバー（four-keys の container と、DB を置く volume。段 8 から）。止めると、roster が送る起こし直しが
+    // Four Keys のサーバー（four-keys の container と、DB を置く volume。0.1.0 から。docs/src/run.md）。止めると、roster が送る起こし直しが
     // 溜めに回り、callboard・hexascope の画面の数が出なくなる。起こす・止める・版を上げるのは、callboard・hexascope と同じ
     // 「TPM に相談」（guard: tpm。DevOps Engineer 担当だけが打てる）。volume を消すと、記した障害が戻らない。
     // container の名は four-keys.box（同じ network の container が DNS の domain box で名で引く）。volume は four-keys-data-v1。

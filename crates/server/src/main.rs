@@ -1,4 +1,4 @@
-//! four-keys の server を起こす binary（段 8 から image の中の /four-keys-server）。
+//! four-keys の server を起こす binary（image の中の /four-keys-server。Containerfile）。
 //! - DB の path は `FOUR_KEYS_DB`（既定 `/data/four-keys.db`）、待ち受ける所は `FOUR_KEYS_LISTEN`（既定 `0.0.0.0:8080`）。
 //! - 止める合図（SIGTERM・SIGINT）で新しい問い合わせを断り、走っている物を終えてから閉じる。
 use std::path::Path;

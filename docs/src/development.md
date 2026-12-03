@@ -16,6 +16,10 @@
 | 定義と生成物が合うか | `ci/gen.sh --check` | CI（Smithy の CLI と Maven を取るので、push の前には流さない） |
 | 定義が壊す形に変わっていないか | `ci/gen.sh --diff` | CI（release の tag が出てから効く） |
 | 表は足すだけ | `ci/check-sql.sh`（server の source と移行の SQL に、行を書き替える・消す SQL と trigger を外す SQL が無いか）・`ci/test-check-sql.sh`（見張りが当てるか） | push の前と CI |
+| 出した移行を替えていない | `ci/check-migrations.sh`（最新の release の tag の `crates/server/migrations/` の file が今も同じ中身か。足すのはよい）・`ci/test-check-migrations.sh`（見張りが当てるか） | push の前と CI（tag を比べるので、CI は履歴をみな取る） |
+| tag と版の突き合わせ | `ci/test-check-release-version.sh`（release の workflow が使う `ci/check-release-version.sh` の試験） | push の前と CI |
+| 書き写した版 | `ci/check-docs-version.sh`（README.md・index.md・run.md の版が `Cargo.toml` の版と同じか）・`ci/test-check-docs-version.sh` | push の前と CI |
+| image | `ci/check-image.sh`（中身の一覧・設定・秘密の走査）・`ci/smoke-image.sh`（空の image で起き、書いて読め、断り、起こし直せるか） | CI の job `image` と release（docker を要る。[release を出す](release.md)） |
 | 本 | `mdbook build docs` | push の前と CI |
 | 弱点と license | `cargo deny check advisories licenses` | CI（PR ごとと週に 1 度） |
 
