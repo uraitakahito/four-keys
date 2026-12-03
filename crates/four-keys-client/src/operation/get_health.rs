@@ -277,10 +277,10 @@ impl ::aws_smithy_runtime_api::client::interceptors::Intercept
 mod get_health_test {
 
     /// 本文も引数も無い
-    /// Test ID: GetHealthRequest
+    /// Test ID: FourKeysGetHealthRequest
     #[::tokio::test]
     #[::tracing_test::traced_test]
-    async fn get_health_request_request() {
+    async fn four_keys_get_health_request_request() {
         let (http_client, request_receiver) =
             ::aws_smithy_http_client::test_util::capture_request(None);
         let config_builder = crate::config::Config::builder()
@@ -300,10 +300,10 @@ mod get_health_test {
     }
 
     /// 状態・版・今の時刻を返す
-    /// Test ID: GetHealthResponse
+    /// Test ID: FourKeysGetHealthResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
-    async fn get_health_response_response() {
+    async fn four_keys_get_health_response_response() {
         let expected_output = crate::operation::get_health::GetHealthOutput::builder()
             .set_status(::std::option::Option::Some("ok".to_owned()))
             .set_version(::std::option::Option::Some("0.1.0".to_owned()))

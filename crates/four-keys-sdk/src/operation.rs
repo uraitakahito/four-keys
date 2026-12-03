@@ -103,10 +103,10 @@ impl
 mod get_health_test {
 
     /// 本文も引数も無い
-    /// Test ID: GetHealthRequest
+    /// Test ID: FourKeysGetHealthRequest
     #[::tokio::test]
     #[::tracing_test::traced_test]
-    async fn get_health_request_request() {
+    async fn four_keys_get_health_request_request() {
         #[allow(unused_mut)]
         let mut http_request = ::http_1x::Request::builder()
             .uri("/healthz")
@@ -155,10 +155,10 @@ mod get_health_test {
     }
 
     /// 状態・版・今の時刻を返す
-    /// Test ID: GetHealthResponse
+    /// Test ID: FourKeysGetHealthResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
-    async fn get_health_response_response() {
+    async fn four_keys_get_health_response_response() {
         let output = crate::output::GetHealthOutput {
             status: "ok".to_owned(),
             version: "0.1.0".to_owned(),

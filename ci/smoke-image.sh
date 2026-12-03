@@ -32,6 +32,9 @@ cleanup() {
   if docker inspect "$name" >/dev/null 2>&1; then docker logs "$name" || true; fi
   docker rm -f "$name" >/dev/null 2>&1 || true
   docker volume rm "$name-data" >/dev/null 2>&1 || true
+  if docker inspect "$name-prev" >/dev/null 2>&1; then docker logs "$name-prev" || true; fi
+  docker rm -f "$name-prev" >/dev/null 2>&1 || true
+  docker volume rm "$name-prev-data" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
@@ -78,6 +81,16 @@ rm -f "$logs"
 docker start "$name"
 up
 read_back
-# 出した版が書いた volume を、この image で開けるか（版を上げる時の形）は、v0.1.0 を出した後に足す
-# （castlist の smoke-image.sh の「出した版」の段の形。出した版の image を release の digest で名指す）。
+# 出した版（v0.1.0。release の本文の digest で固める）が書いた volume を、この image で開いて読めるか
+# （版を上げる時の形。出した移行の file を替えると、ここで断られる）。port は同じ物を使うので、先の container は止める。
+docker stop "$name" >/dev/null
+released=ghcr.io/uraitakahito/four-keys@sha256:3895a872595f7ad355f3093f0bb37936b616f118b0a195b93d27d24a8bb46565
+docker run -d --name "$name-prev" -p "127.0.0.1:$port:8080" -v "$name-prev-data:/data" "$released"
+up
+test "$(code -X PUT -H "$json" --data "$repo" "$url/api/repos/smoke/one")" = 200
+docker stop "$name-prev" >/dev/null
+docker rm "$name-prev" >/dev/null
+docker run -d --name "$name-prev" -p "127.0.0.1:$port:8080" -v "$name-prev-data:/data" "$image"
+up
+read_back
 echo "image は動く: ${image}"
