@@ -17,10 +17,11 @@ pub struct Version {
 
 impl Version {
     /// 頭の `v` は有っても無くてもよい。`x.y.z` の 3 つの数が無い物と、余計な字（`+build` など）は読まない。
+    /// `-` の後ろは、`.` で割った部分がどれも空でなく `[0-9A-Za-z-]` だけで、数だけの部分は頭に 0 が無い時だけ読む（semver と同じ）。
     pub fn parse(tag: &str) -> Option<Version> {
         let body = tag.strip_prefix('v').unwrap_or(tag);
         let (core, pre) = match body.split_once('-') {
-            Some((core, pre)) if !pre.is_empty() => (core, Some(pre.to_owned())),
+            Some((core, pre)) if pre.split('.').all(pre_part) => (core, Some(pre.to_owned())),
             Some(_) => return None,
             None => (body, None),
         };
@@ -54,6 +55,38 @@ fn number(s: &str) -> Option<u64> {
     s.parse().ok()
 }
 
+/// pre-release の部分 1 つ: 空でなく `[0-9A-Za-z-]` だけで、数だけなら頭に 0 が無い。
+fn pre_part(s: &str) -> bool {
+    !s.is_empty()
+        && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+        && (!s.bytes().all(|b| b.is_ascii_digit()) || number(s).is_some())
+}
+
+/// pre-release の並び（semver の規則）: `.` で割った部分ごとに、両方数なら数で、片方だけ数なら数が前、両方字なら字で比べる。
+/// 共通の部分が同じなら、部分の少ない方が前（`alpha` < `alpha.1`）。
+fn cmp_pre(a: &str, b: &str) -> Ordering {
+    let mut a = a.split('.');
+    let mut b = b.split('.');
+    loop {
+        match (a.next(), b.next()) {
+            (None, None) => return Ordering::Equal,
+            (None, Some(_)) => return Ordering::Less,
+            (Some(_), None) => return Ordering::Greater,
+            (Some(x), Some(y)) => {
+                let order = match (number(x), number(y)) {
+                    (Some(x), Some(y)) => x.cmp(&y),
+                    (Some(_), None) => Ordering::Less,
+                    (None, Some(_)) => Ordering::Greater,
+                    (None, None) => x.cmp(y),
+                };
+                if order != Ordering::Equal {
+                    return order;
+                }
+            }
+        }
+    }
+}
+
 impl Ord for Version {
     fn cmp(&self, other: &Self) -> Ordering {
         (self.major, self.minor, self.patch)
@@ -62,7 +95,7 @@ impl Ord for Version {
                 (None, None) => Ordering::Equal,
                 (None, Some(_)) => Ordering::Greater,
                 (Some(_), None) => Ordering::Less,
-                (Some(a), Some(b)) => a.cmp(b),
+                (Some(a), Some(b)) => cmp_pre(a, b),
             })
     }
 }
@@ -119,6 +152,10 @@ mod tests {
             "latest",
             "sha256:abc",
             "1.2.3+build",
+            "1.2.3-rc.1+build",
+            "1.2.3-rc..1",
+            "1.2.3-01",
+            "1.2.3-rc.01",
         ] {
             assert_eq!(Version::parse(s), None, "{s}");
         }
@@ -136,6 +173,10 @@ mod tests {
         assert!(v("v1.9.0") < v("v1.10.0"));
         assert!(v("v2.0.0-rc.1") < v("v2.0.0"));
         assert!(v("v2.0.0-rc.1") < v("v2.0.0-rc.2"));
+        assert!(v("v2.0.0-rc.9") < v("v2.0.0-rc.10"));
+        assert!(v("v1.0.0-alpha") < v("v1.0.0-alpha.1"));
+        assert!(v("v1.0.0-1") < v("v1.0.0-alpha"));
+        assert!(v("v1.0.0-alpha.beta") < v("v1.0.0-beta"));
         assert!(v("v1.0.1") > v("v1.0.0"));
     }
 

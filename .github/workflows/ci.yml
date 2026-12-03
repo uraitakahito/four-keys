@@ -28,5 +28,5 @@ jobs:
         with:
           # 弱点と、crate の license（MIT の four-keys と一緒に配れる物か）。
           command: check advisories licenses
-          # workspace の member をみな見る（root は仮想の workspace なので、付けないと既定の member だけを見る）。
+          # workspace の member をみな見る（後で default-members を絞っても、全部の member を見るため）。
           arguments: --workspace
