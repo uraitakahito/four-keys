@@ -8,7 +8,7 @@ license.workspace = true
 publish = false
 
 [[bin]]
-# server を起こす binary（段 8 から image の中の /four-keys-server）。
+# server を起こす binary（image の中の /four-keys-server。Containerfile）。
 name = "four-keys-server"
 path = "src/main.rs"
 

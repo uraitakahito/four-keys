@@ -2,14 +2,16 @@
 [advisories]
 yanked = "deny"
 
-# crate の license。four-keys は MIT で配る（段 8 から image に crate の code が入る）。
+# crate の license。four-keys は MIT で配る（image に、crate の code が入る）。
 # ここに無い license の crate が入ると落ちる。足す時は、MIT の物と一緒に配れるかを見てから、PR で足す。
+# 足したら about.toml の accepted にも同じ並びで足す（image の /licenses の一覧を作る cargo-about が、--fail で落ちる）。
 [licenses]
 allow = ["MIT", "Apache-2.0", "Unicode-3.0", "Zlib", "BSD-3-Clause"]
 
 # 許す一覧の外の license を、名指した crate 1 つだけに許す。訳も一緒に書く。
 # minicbor（BlueOak-1.0.0）: server の実行の crate aws-smithy-http-server が、外せない依存の aws-smithy-cbor を通して持つ。
 # BlueOak-1.0.0 は MIT と同じく使う・変える・配るを許し、許しの文を残すことを求める（copyleft は無い）。
+# 許しの文は、image の /licenses/four-keys-server.third-party.txt に入る（cargo-about が crate の LICENSE.md を写す）。
 # castlist の deny.toml と同じ例外（castlist では AI-36 の confirm-3 の Product Manager の決め）。four-keys の分は
 # AI-55 で Product Manager が「許す」と答えた（2026-12-04）。ほかの crate がこの license で入れば、また止まる。
 [[licenses.exceptions]]

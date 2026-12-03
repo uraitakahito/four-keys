@@ -1,0 +1,8 @@
+d ./data
+f ./four-keys-server
+d ./licenses
+f ./licenses/four-keys-LICENSE
+f ./licenses/four-keys-server.third-party.txt
+f ./licenses/musl-COPYRIGHT
+f ./licenses/rust-std-COPYRIGHT.html
+f ./licenses/third-party-holders.txt
