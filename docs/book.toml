@@ -1,0 +1,14 @@
+# four-keys の本（mdBook）。作るのは `mdbook build docs`（CI の docs.yml も同じ）。
+[book]
+title = "four-keys"
+description = "開発の Four Keys を数えるサーバーと CLI"
+language = "ja"
+src = "src"
+
+[build]
+build-dir = "book"
+
+[output.html]
+git-repository-url = "https://github.com/uraitakahito/four-keys"
+edit-url-template = "https://github.com/uraitakahito/four-keys/edit/main/docs/{path}"
+site-url = "/four-keys/"

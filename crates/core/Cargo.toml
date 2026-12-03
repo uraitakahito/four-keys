@@ -1,0 +1,12 @@
+# 数え方の純粋な計算（DB も網も持たない）。server と CLI が使う。
+[package]
+name = "four_keys_core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lints.clippy]
+await_holding_lock = "deny"
+disallowed_methods = "deny"

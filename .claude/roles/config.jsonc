@@ -1,0 +1,51 @@
+// この repo（とその上の folder）で、roster で担当を起こしたときの設定。書いていない欄は既定のまま。
+{
+  // roster push が、push の前に流す確かめ（書き方は roster の docs-site の設定のページの「push の前の確かめ」）。
+  // CI（ci.yml の test と docs.yml）と同じ物。弱点と license の検査（cargo deny）は CI に任せる。
+  "push": {
+    "checks": [
+      {
+        "name": "fmt",
+        "run": ["cargo", "fmt", "--all", "--check"],
+      },
+      {
+        "name": "clippy",
+        "run": ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"],
+      },
+      {
+        "name": "test",
+        "run": ["cargo", "test", "--locked"],
+      },
+      {
+        "name": "docs-build",
+        "run": ["mdbook", "build", "docs"],
+      },
+    ],
+  },
+  "infra": {
+    // Four Keys のサーバー（four-keys の container と、DB を置く volume。段 8 から）。止めると、roster が送る起こし直しが
+    // 溜めに回り、callboard・hexascope の画面の数が出なくなる。起こす・止める・版を上げるのは、callboard・hexascope と同じ
+    // 「TPM に相談」（guard: tpm。DevOps Engineer 担当だけが打てる）。volume を消すと、記した障害が戻らない。
+    // container の名は four-keys.box（同じ network の container が DNS の domain box で名で引く）。volume は four-keys-data-v1。
+    // roster の guard の当て方（roster の docs-site の設定のページの「環境の手続き」）のうち、要るところだけ:
+    // - 項目は命令の語で当て、末尾に * の語は前方一致（four-keys-data* は volume の four-keys-data-v1 と、-v の値 four-keys-data-v1:/data に当たる）。
+    // - 名を宣言した container（--name の項目）と volume（-v の項目）を的にする container の命令は、ここに書いていない動詞
+    //   （exec・cp・commit・export など）でも止まる。読むだけの logs・inspect・stats・ls（volume は inspect・ls）は通る。
+    "four-keys": {
+      "guard": "tpm",
+      "match": [
+        "--name four-keys.box",
+        "container start four-keys.box",
+        "container stop four-keys.box",
+        "container kill four-keys.box",
+        "container delete four-keys.box",
+        "container rm four-keys.box",
+        "container volume delete four-keys-data*",
+        "container volume rm four-keys-data*",
+        "-v four-keys-data*",
+        "container v delete four-keys-data*",
+        "container v rm four-keys-data*",
+      ],
+    },
+  },
+}
