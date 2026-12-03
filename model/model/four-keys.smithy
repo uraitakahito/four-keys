@@ -1,0 +1,471 @@
+$version: "2"
+
+// four-keys の API の定義。server の骨（crates/four-keys-sdk/）と、CLI が使う呼ぶ側の crate（crates/four-keys-client/）を、
+// ここから ci/gen.sh で作る。操作は段ごとに足す（段 3・4: repo・デプロイ・障害。取り込み・数・候補は段 5〜7）。
+namespace dev.fourkeys
+
+use aws.protocols#restJson1
+use smithy.test#httpRequestTests
+use smithy.test#httpResponseTests
+
+/// 開発の Four Keys（デプロイの頻度・変更のリードタイム・変更障害率・復元時間）を数えるサーバー。
+/// 受けるのは、この機械の中からの要求（`Host` が 127.0.0.1・localhost）だけ。
+@restJson1
+@title("four-keys")
+service FourKeys {
+    version: "2026-12-04"
+    operations: [
+        GetHealth
+        PutRepo
+        ListRepos
+        PutDeployment
+        ListDeployments
+        OpenIncident
+        CloseIncident
+        ListIncidents
+    ]
+    errors: [
+        Forbidden
+        PayloadTooLarge
+        InternalError
+        Unavailable
+    ]
+}
+
+// ---- 共通の形 ----
+
+/// 時刻（RFC 3339）。
+@timestampFormat("date-time")
+timestamp DateTime
+
+/// 次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。
+@length(min: 1, max: 512)
+string NextToken
+
+/// 1 頁の数。
+@range(min: 1, max: 1000)
+integer MaxResults
+
+/// repo の名: `<owner>/<name>`（GitHub の名と同じ字）。
+@pattern("^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$")
+string RepoName
+
+/// GitHub の owner。
+@pattern("^[A-Za-z0-9-]{1,39}$")
+string Owner
+
+/// GitHub の repo の名（owner を除く）。
+@pattern("^[A-Za-z0-9._-]{1,100}$")
+string Name
+
+/// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+@pattern("^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$")
+string Version
+
+/// image の名指し（`ghcr.io/<owner>/<名>:v<版>` か `…@sha256:<64 字>`）。
+@length(min: 1, max: 512)
+string ImageRef
+
+/// image の digest（`sha256:` と 64 字の小文字の 16 進）。
+@pattern("^sha256:[0-9a-f]{64}$")
+string Digest
+
+/// git の commit（40 字の小文字の 16 進）。
+@pattern("^[0-9a-f]{40}$")
+string Sha
+
+/// 送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。
+@pattern("^[A-Za-z0-9._:-]{1,128}$")
+string DeploymentId
+
+/// 何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
+/// enum にしないのは、smithy-rs（codegen-server 0.1.40）が、enum のある操作の要求の例から落ちる試験を作るため（castlist の ActorKind と同じ訳）。
+@pattern("^(container|release|merge)$")
+string DeployFrom
+
+/// デプロイを誰が送ったか: `roster`・`cli`・`release`・`merge`。
+@pattern("^(roster|cli|release|merge)$")
+string DeploymentSource
+
+/// 障害の番号（1 から。server が出す）。
+@range(min: 1)
+long IncidentNumber
+
+/// 障害の短い題。
+@length(min: 1, max: 200)
+string IncidentTitle
+
+list ImageAliases {
+    member: Name
+}
+
+// ---- 誤り ----
+
+/// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+@error("client")
+@httpError(403)
+structure Forbidden {
+    @required
+    message: String
+}
+
+/// 本文が上限より大きい。どの操作の前でも効く。
+@error("client")
+@httpError(413)
+structure PayloadTooLarge {
+    @required
+    message: String
+}
+
+/// 名指した物が無い。
+@error("client")
+@httpError(404)
+structure NotFound {
+    @required
+    message: String
+}
+
+/// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
+@error("client")
+@httpError(409)
+structure Conflict {
+    @required
+    message: String
+}
+
+/// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+@error("server")
+@httpError(500)
+structure InternalError {
+    @required
+    message: String
+}
+
+/// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+@error("server")
+@httpError(503)
+@retryable
+structure Unavailable {
+    @required
+    message: String
+}
+
+// ---- 動いているか ----
+
+/// 動いているかと、four-keys の今の時刻。
+@readonly
+@http(method: "GET", uri: "/healthz")
+@httpRequestTests([
+    {
+        id: "GetHealthRequest"
+        documentation: "本文も引数も無い"
+        protocol: restJson1
+        method: "GET"
+        uri: "/healthz"
+    }
+])
+@httpResponseTests([
+    {
+        id: "GetHealthResponse"
+        documentation: "状態・版・今の時刻を返す"
+        protocol: restJson1
+        code: 200
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"status":"ok","version":"0.1.0","now":"2026-12-04T00:00:00Z"}"""
+        bodyMediaType: "application/json"
+        params: { status: "ok", version: "0.1.0", now: 1796342400 }
+    }
+])
+operation GetHealth {
+    input := {}
+
+    output := {
+        /// いつも `ok`。
+        @required
+        status: String
+
+        /// four-keys の版。
+        @required
+        version: String
+
+        /// four-keys の今の時刻。
+        @required
+        now: DateTime
+    }
+}
+
+// ---- repo ----
+
+/// 測る repo を足す・替える。替えた時も行を足し、repo ごとに新しい行を読む（同じ中身なら何も足さない）。
+@idempotent
+@http(method: "PUT", uri: "/api/repos/{owner}/{name}", code: 200)
+operation PutRepo {
+    input := {
+        @required
+        @httpLabel
+        owner: Owner
+
+        @required
+        @httpLabel
+        name: Name
+
+        @required
+        deployFrom: DeployFrom
+
+        /// container の repo の image の名（`ghcr.io/<owner>/<名>`。tag と digest を除く）。
+        image: String
+
+        /// 前の image の名（`usagescope` など）。この名で来たデプロイも、この repo の物とする。
+        imageAliases: ImageAliases
+
+        /// 記し始めた時。これより前の直しの版は、推し量りで障害とする。
+        recordingSince: DateTime
+    }
+    output := {
+        @required
+        repo: Repo
+    }
+}
+
+@readonly
+@http(method: "GET", uri: "/api/repos", code: 200)
+operation ListRepos {
+    output := {
+        @required
+        repos: RepoList
+    }
+}
+
+structure Repo {
+    @required
+    name: RepoName
+
+    @required
+    deployFrom: DeployFrom
+
+    image: String
+
+    imageAliases: ImageAliases
+
+    recordingSince: DateTime
+
+    /// この中身の行を足した時。
+    @required
+    updatedAt: DateTime
+}
+
+list RepoList {
+    member: Repo
+}
+
+// ---- デプロイ ----
+
+/// デプロイを記す（roster の起こし直し・CLI の `four-keys deploy`）。同じ id で同じ中身なら何もしない（送り直しのため）。
+/// 版か digest のどちらかが要る。repo は、名か、repo の image の名・前の名から引く。
+@idempotent
+@http(method: "PUT", uri: "/api/deployments/{id}", code: 200)
+operation PutDeployment {
+    input := {
+        @required
+        @httpLabel
+        id: DeploymentId
+
+        /// repo の名。書かなければ imageRef の image の名から引く。
+        repo: RepoName
+
+        version: Version
+
+        imageRef: ImageRef
+
+        digest: Digest
+
+        /// 送り手が知っている時だけ。
+        sha: Sha
+
+        /// 動き始めた時。
+        @required
+        startedAt: DateTime
+
+        @required
+        source: DeploymentSource
+    }
+    output := {
+        @required
+        deployment: Deployment
+
+        /// 新しく足したか（false は、同じ id・同じ中身の物がもうあった）。
+        @required
+        created: Boolean
+    }
+    errors: [
+        NotFound
+        Conflict
+    ]
+}
+
+@readonly
+@http(method: "GET", uri: "/api/deployments", code: 200)
+operation ListDeployments {
+    input := {
+        @httpQuery("repo")
+        repo: RepoName
+
+        /// この時より後に動き始めた物（含む）。
+        @httpQuery("from")
+        from: DateTime
+
+        /// この時より前に動き始めた物（含まない）。
+        @httpQuery("to")
+        to: DateTime
+
+        @httpQuery("maxResults")
+        maxResults: MaxResults
+
+        @httpQuery("nextToken")
+        nextToken: NextToken
+    }
+    output := {
+        @required
+        deployments: DeploymentList
+
+        nextToken: NextToken
+    }
+    errors: [
+        NotFound
+    ]
+}
+
+structure Deployment {
+    @required
+    id: DeploymentId
+
+    @required
+    repo: RepoName
+
+    version: Version
+
+    imageRef: ImageRef
+
+    digest: Digest
+
+    sha: Sha
+
+    @required
+    startedAt: DateTime
+
+    @required
+    source: DeploymentSource
+
+    @required
+    receivedAt: DateTime
+}
+
+list DeploymentList {
+    member: Deployment
+}
+
+// ---- 障害 ----
+
+/// 障害を開く（`four-keys incident open`）。壊したデプロイは、版を名指せばそれ、名指さなければ
+/// 始まりより前にその repo で最後に動き始めたデプロイに結ぶ。
+@http(method: "POST", uri: "/api/incidents", code: 201)
+operation OpenIncident {
+    input := {
+        @required
+        repo: RepoName
+
+        @required
+        title: IncidentTitle
+
+        /// 始まり。書かなければ受けた時。
+        startedAt: DateTime
+
+        /// 壊した版。書かなければ時刻で見立てる。
+        version: Version
+    }
+    output := {
+        @required
+        incident: Incident
+    }
+    errors: [
+        NotFound
+    ]
+}
+
+/// 障害を閉じる（`four-keys incident close`）。直した版を名指せば、その版のデプロイが動き始めた時が終わり。
+/// 名指さなければ、閉じた時が終わり。
+@http(method: "POST", uri: "/api/incidents/{number}/close", code: 200)
+operation CloseIncident {
+    input := {
+        @required
+        @httpLabel
+        number: IncidentNumber
+
+        /// 閉じた時。書かなければ受けた時。
+        closedAt: DateTime
+
+        /// 直した版。
+        version: Version
+    }
+    output := {
+        @required
+        incident: Incident
+    }
+    errors: [
+        NotFound
+        Conflict
+    ]
+}
+
+@readonly
+@http(method: "GET", uri: "/api/incidents", code: 200)
+operation ListIncidents {
+    input := {
+        @httpQuery("repo")
+        repo: RepoName
+
+        /// true なら開いている物だけ。
+        @httpQuery("open")
+        open: Boolean
+    }
+    output := {
+        @required
+        incidents: IncidentList
+    }
+    errors: [
+        NotFound
+    ]
+}
+
+structure Incident {
+    @required
+    number: IncidentNumber
+
+    @required
+    repo: RepoName
+
+    @required
+    title: IncidentTitle
+
+    @required
+    startedAt: DateTime
+
+    /// 開く時に名指した壊した版。
+    version: Version
+
+    /// 壊したデプロイの見立て（名指した版のデプロイか、始まりより前の最後のデプロイ。無ければ空）。
+    causedBy: Deployment
+
+    closedAt: DateTime
+
+    /// 閉じる時に名指した直した版。
+    fixedVersion: Version
+
+    /// 終わり（直した版のデプロイの始まりか、閉じた時）。開いている間は空。
+    endedAt: DateTime
+}
+
+list IncidentList {
+    member: Incident
+}
