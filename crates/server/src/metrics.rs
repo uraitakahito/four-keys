@@ -32,16 +32,32 @@ struct Rows {
     commits: Vec<(String, String)>,
     incidents: Vec<IncidentRow>,
     releases: Vec<(String, String)>,
+    /// release から推し量るデプロイの id（`inferred:<tag>`。releases と同じ並び）。
+    inferred_ids: Vec<String>,
+    /// 記録のあるデプロイの版（取り消した物も含む）。
+    recorded_versions: Vec<String>,
+    /// 記し始めた時（repo の recordingSince。無ければ repo を初めて足した時）。
+    recording_since: Option<String>,
 }
 
 async fn rows(db: &Db, operation: &str, repo: RepoRow) -> Result<Rows, Failure> {
     let e = |e| Failure::db(operation, e);
+    let releases = db.releases_of(&repo.name).await.map_err(e)?;
     Ok(Rows {
         deployments: db.deployments_of(&repo.name).await.map_err(e)?,
         changes: db.changes_of(&repo.name).await.map_err(e)?,
         commits: db.commits_of(&repo.name).await.map_err(e)?,
         incidents: db.incidents(Some(&repo.name), false).await.map_err(e)?,
-        releases: db.releases_of(&repo.name).await.map_err(e)?,
+        inferred_ids: releases
+            .iter()
+            .map(|(tag, _)| format!("inferred:{tag}"))
+            .collect(),
+        releases,
+        recorded_versions: db.recorded_versions_of(&repo.name).await.map_err(e)?,
+        recording_since: match &repo.recording_since {
+            Some(since) => Some(since.clone()),
+            None => db.repo_added_at(&repo.name).await.map_err(e)?,
+        },
         repo,
     })
 }
@@ -112,20 +128,27 @@ fn input(rows: &Rows) -> RepoIn<'_> {
 
 /// 推し量りを足した数の元。
 fn prepared<'a>(rows: &'a Rows, repo_in: &RepoIn<'a>, options: infer::Options) -> RepoIn<'a> {
-    let releases: Vec<ReleaseIn<'_>> = rows
-        .releases
-        .iter()
-        .map(|(tag, at)| ReleaseIn {
-            tag,
-            published_at: at,
-        })
-        .collect();
+    let versions: Vec<&str> = rows.recorded_versions.iter().map(String::as_str).collect();
     infer::prepare(
         repo_in,
-        &releases,
-        rows.repo.recording_since.as_deref(),
+        &release_ins(rows),
+        &versions,
+        rows.recording_since.as_deref(),
         options,
     )
+}
+
+/// release を core の形にする（推し量りのデプロイの id を添える）。
+fn release_ins(rows: &Rows) -> Vec<ReleaseIn<'_>> {
+    rows.releases
+        .iter()
+        .zip(&rows.inferred_ids)
+        .map(|((tag, at), id)| ReleaseIn {
+            tag,
+            published_at: at,
+            inferred_id: id,
+        })
+        .collect()
 }
 
 /// 窓（書かなければ、今の週の終わりまでの 12 週）を、DB の字にする。
@@ -169,11 +192,11 @@ fn check_window(from: &str, to: &str) -> Result<(), Failure> {
     Ok(())
 }
 
-/// 元の始まり: 記し始めた時・最初のデプロイ・最初の merge の、いちばん早い物。
-fn data_start(rows: &Rows) -> Option<&str> {
+/// 元の始まり: 記し始めた時・最初のデプロイ（推し量りのデプロイも）・最初の merge の、いちばん早い物。
+fn data_start<'a>(rows: &'a Rows, prepared: &RepoIn<'a>) -> Option<&'a str> {
     [
-        rows.repo.recording_since.as_deref(),
-        rows.deployments.iter().map(|d| d.started_at.as_str()).min(),
+        rows.recording_since.as_deref(),
+        prepared.deployments.iter().map(|d| d.started_at).min(),
         rows.changes.iter().map(|c| c.merged_at.as_str()).min(),
     ]
     .into_iter()
@@ -212,7 +235,7 @@ pub async fn get_metrics(
         let base = input(&rows);
         let repo_in = prepared(&rows, &base, options);
         let (weeks, total) = metrics::weekly(&repo_in, &from, &to);
-        let span = metrics::span_weeks(&from, &to, data_start(&rows), &crate::db::now());
+        let span = metrics::span_weeks(&from, &to, data_start(&rows, &repo_in), &crate::db::now());
         let levels = metrics::levels(&total, span);
         out.push(RepoNumbers {
             repo: rows.repo.name.clone(),
@@ -293,14 +316,7 @@ pub async fn list_gaps(
     for repo in repos(&db, "ListGaps", input_.repo.as_deref()).await? {
         let rows = rows(&db, "ListGaps", repo).await?;
         let base = input(&rows);
-        let releases: Vec<ReleaseIn<'_>> = rows
-            .releases
-            .iter()
-            .map(|(tag, at)| ReleaseIn {
-                tag,
-                published_at: at,
-            })
-            .collect();
+        let releases = release_ins(&rows);
         let recorded: Vec<RecordedIncident<'_>> = rows
             .incidents
             .iter()
@@ -317,7 +333,7 @@ pub async fn list_gaps(
             &base.deployments,
             &recorded,
             &releases,
-            rows.repo.recording_since.as_deref(),
+            rows.recording_since.as_deref(),
             &now,
         ) {
             out.push(Gap {

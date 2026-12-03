@@ -957,3 +957,60 @@ async fn 推し量りは変更障害率に入り_候補と取り消しが効く(
         "取り消した障害は閉じられない"
     );
 }
+
+#[tokio::test]
+async fn 取り消した版は推し量りで生き返らず_記し始めた後の_release_は推し量らない() {
+    let app = App::new().await;
+    // recordingSince を書かない: 記し始めた時は、repo を初めて足した時（今）。
+    app.add_repo(
+        "uraitakahito/callboard",
+        json!({"deployFrom": "container", "image": "ghcr.io/uraitakahito/callboard"}),
+    )
+    .await;
+    app.send(
+        Method::POST,
+        "/api/repos/uraitakahito/callboard/releases",
+        Some(json!({"releases": [
+            {"tag": "v1.0.0", "sha": SHA1, "publishedAt": "2026-11-01T00:00:00Z"},
+            {"tag": "v1.1.0", "sha": SHA2, "publishedAt": "2027-06-01T00:00:00Z"}
+        ]})),
+    )
+    .await;
+    app.deploy(
+        "r-1",
+        json!({"repo": "uraitakahito/callboard", "version": "v1.0.0", "startedAt": "2026-11-02T00:00:00Z", "source": "roster"}),
+    )
+    .await;
+    app.send(
+        Method::POST,
+        "/api/deployments/r-1/void",
+        Some(json!({"reason": "打ち違え"})),
+    )
+    .await;
+    let (_, v) = app
+        .send(
+            Method::GET,
+            "/api/metrics?from=2026-10-26T00%3A00%3A00Z&to=2027-06-07T00%3A00%3A00Z",
+            None,
+        )
+        .await;
+    assert_eq!(
+        v["repos"][0]["total"]["deployments"], 0,
+        "取り消した v1.0.0 は release から生き返らない。v1.1.0 は記し始めた後: {v}"
+    );
+
+    // 取り消した障害の送り直しの印は 409。
+    let body = json!({"repo": "uraitakahito/callboard", "title": "x", "clientToken": "cli-void-1"});
+    let (_, opened) = app
+        .send(Method::POST, "/api/incidents", Some(body.clone()))
+        .await;
+    let n = opened["incident"]["number"].as_i64().unwrap();
+    app.send(
+        Method::POST,
+        &format!("/api/incidents/{n}/void"),
+        Some(json!({"reason": "x"})),
+    )
+    .await;
+    let (status, value) = app.send(Method::POST, "/api/incidents", Some(body)).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{value}");
+}

@@ -415,6 +415,17 @@ impl Db {
             .fetch_optional(&mut *tx)
             .await?;
             if let Some((number, before_repo, before_title)) = before {
+                let voided: Option<(i64,)> = sqlx::query_as(
+                    "select 1 from voids where kind = 'incident' and target = cast(?1 as text)",
+                )
+                .bind(number)
+                .fetch_optional(&mut *tx)
+                .await?;
+                if voided.is_some() {
+                    return Err(WriteError::Conflict(format!(
+                        "送り直しの印 {token} の障害 {number} は取り消してある"
+                    )));
+                }
                 return if before_repo == repo && before_title.as_deref() == Some(title) {
                     Ok(number)
                 } else {
@@ -712,5 +723,26 @@ impl Db {
         }
         tx.commit().await?;
         Ok(())
+    }
+
+    /// 1 つの repo の、記録のあるデプロイの版をみな（取り消した物も含む）。
+    pub async fn recorded_versions_of(&self, repo: &str) -> Result<Vec<String>, sqlx::Error> {
+        let rows: Vec<(String,)> = sqlx::query_as(
+            "select distinct version from deployments where repo = ?1 and version is not null",
+        )
+        .bind(repo)
+        .fetch_all(&self.read)
+        .await?;
+        Ok(rows.into_iter().map(|(v,)| v).collect())
+    }
+
+    /// repo を初めて足した時（記し始めた時の既定）。
+    pub async fn repo_added_at(&self, repo: &str) -> Result<Option<String>, sqlx::Error> {
+        let row: (Option<String>,) =
+            sqlx::query_as("select min(received_at) from repos where name = ?1")
+                .bind(repo)
+                .fetch_one(&self.read)
+                .await?;
+        Ok(row.0)
     }
 }

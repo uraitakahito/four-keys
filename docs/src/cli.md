@@ -18,6 +18,8 @@ four-keys repo list
 
 `--deploy` は、何をデプロイと数えるか: `container`（手元で動き始めた時）・`release`（release の公開）・`merge`（main への merge）。
 
+`--recording-since <時>` は、記し始めた時（これより前は推し量りで埋め、これより後は記し忘れの候補を出す。[数え方](metrics.md)）。書かなければ、repo を初めて足した時。
+
 ## デプロイ
 
 roster の起こし直しは roster が送る。roster を通さずに起こした container（castlist など）は、起こした後に 1 行:

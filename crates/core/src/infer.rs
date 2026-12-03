@@ -22,6 +22,8 @@ use crate::version::Version;
 pub struct ReleaseIn<'a> {
     pub tag: &'a str,
     pub published_at: &'a str,
+    /// この release から推し量るデプロイの id（`inferred:<tag>`。呼ぶ側が作って持つ。ほかの id と重ならない名の空間）。
+    pub inferred_id: &'a str,
 }
 
 /// 推し量りの使い方。
@@ -33,10 +35,12 @@ pub struct Options {
     pub with_inferred: bool,
 }
 
-/// 推し量りを足した数の元を返す（元は替えない）。
+/// 推し量りを足した数の元を返す（元は替えない）。`recorded_versions` は、記録のあるデプロイの版をみな（取り消した
+/// デプロイの版も含む。取り消した版を、release から推し量りで生き返らせないため）。
 pub fn prepare<'a>(
     repo: &RepoIn<'a>,
     releases: &[ReleaseIn<'a>],
+    recorded_versions: &[&str],
     recording_since: Option<&'a str>,
     options: Options,
 ) -> RepoIn<'a> {
@@ -44,20 +48,23 @@ pub fn prepare<'a>(
     if options.recorded_only {
         return out;
     }
-    // 1. 推し量りのデプロイ（container の repo で、その版の記録が無い release）。
+    // 1. 推し量りのデプロイ（container の repo で、その版の記録が無い、記し始める前に公開した release）。
+    //    記し始めた後の記録の無い release は「まだ起こしていない」物なので、推し量らない。
     if repo.deploy_from == "container" {
-        let known: HashSet<Version> = repo
-            .deployments
+        let known: HashSet<Version> = recorded_versions
             .iter()
-            .filter_map(|d| d.version.and_then(Version::parse))
+            .filter_map(|v| Version::parse(v))
             .collect();
-        for r in releases {
+        for r in releases
+            .iter()
+            .filter(|r| recording_since.is_none_or(|since| r.published_at < since))
+        {
             let Some(v) = Version::parse(r.tag) else {
                 continue;
             };
             if v.pre.is_none() && !known.contains(&v) {
                 out.deployments.push(Deploy {
-                    id: r.tag,
+                    id: r.inferred_id,
                     version: Some(r.tag),
                     digest: None,
                     sha: None,
@@ -182,13 +189,23 @@ pub fn gaps<'a>(
                         && !releases.iter().any(|r| {
                             r.published_at < since && Version::parse(r.tag).as_ref() == Some(&v)
                         });
-                    let previous = sorted[..i]
+                    // 前の版: prepare と同じ規則（それより小さい中で最も大きい、正式の版）。release も見る。
+                    let previous: Option<&'a str> = sorted[..i]
                         .iter()
-                        .rev()
-                        .find(|e| e.version.and_then(Version::parse).is_some_and(|w| w < v));
+                        .filter_map(|e| e.version)
+                        .chain(releases.iter().map(|r| r.tag))
+                        .filter_map(|s| Version::parse(s).map(|p| (p, s)))
+                        .filter(|(w, _)| w.pre.is_none() && *w < v)
+                        .max_by(|a, b| a.0.cmp(&b.0))
+                        .map(|(_, s)| s);
+                    let previous_v = previous.and_then(Version::parse);
+                    // 結ばれているか: 直した版がこの版の障害か、壊したデプロイの版が前の版の障害（起こし直しのどれでもよい）。
                     let linked = incidents.iter().any(|x| {
                         x.fixed_version.and_then(Version::parse).as_ref() == Some(&v)
-                            || previous.is_some_and(|p| x.caused_by == Some(p.id))
+                            || x.caused_by
+                                .and_then(|id| deployments.iter().find(|e| e.id == id))
+                                .and_then(|e| e.version.and_then(Version::parse))
+                                .is_some_and(|w| Some(&w) == previous_v.as_ref())
                     });
                     if first_of_version && !linked {
                         out.push(Gap {
@@ -197,7 +214,7 @@ pub fn gaps<'a>(
                             deployment_id: Some(d.id),
                             what: d.version,
                             incident: None,
-                            previous_version: previous.and_then(|p| p.version),
+                            previous_version: previous,
                         });
                     }
                 }
@@ -236,10 +253,11 @@ mod tests {
         }
     }
 
-    fn r<'a>(tag: &'a str, at: &'a str) -> ReleaseIn<'a> {
+    fn r<'a>(tag: &'a str, at: &'a str, id: &'a str) -> ReleaseIn<'a> {
         ReleaseIn {
             tag,
             published_at: at,
+            inferred_id: id,
         }
     }
 
@@ -251,16 +269,20 @@ mod tests {
             ..RepoIn::default()
         };
         let releases = [
-            r("v1.0.0", "2026-11-19T23:00:00Z"),
-            r("v1.0.1", "2026-11-21T00:00:00Z"),
-            r("v1.1.0-rc.1", "2026-11-22T00:00:00Z"),
-            r("v1.1.0", "2026-11-23T00:00:00Z"),
+            r("v1.0.0", "2026-11-19T23:00:00Z", "inferred:v1.0.0"),
+            r("v1.0.1", "2026-11-21T00:00:00Z", "inferred:v1.0.1"),
+            r(
+                "v1.1.0-rc.1",
+                "2026-11-22T00:00:00Z",
+                "inferred:v1.1.0-rc.1",
+            ),
+            r("v1.1.0", "2026-11-23T00:00:00Z", "inferred:v1.1.0"),
         ];
-        let out = prepare(&repo, &releases, None, Options::default());
+        let out = prepare(&repo, &releases, &["v1.0.0"], None, Options::default());
         let ids: Vec<&str> = out.deployments.iter().map(|d| d.id).collect();
         assert_eq!(
             ids,
-            ["roster:1", "v1.0.1", "v1.1.0"],
+            ["roster:1", "inferred:v1.0.1", "inferred:v1.1.0"],
             "記録のある版と pre-release は足さない"
         );
         assert_eq!(out.incidents.len(), 1);
@@ -275,6 +297,7 @@ mod tests {
         let with = prepare(
             &repo,
             &releases,
+            &["v1.0.0"],
             None,
             Options {
                 with_inferred: true,
@@ -285,6 +308,7 @@ mod tests {
         let recorded = prepare(
             &repo,
             &releases,
+            &["v1.0.0"],
             None,
             Options {
                 recorded_only: true,
@@ -299,6 +323,7 @@ mod tests {
         let since = prepare(
             &repo,
             &releases,
+            &["v1.0.0"],
             Some("2026-11-20T12:00:00Z"),
             Options::default(),
         );
@@ -367,6 +392,7 @@ mod tests {
         let before = [ReleaseIn {
             tag: "v1.0.1",
             published_at: "2026-11-30T00:00:00Z",
+            inferred_id: "inferred:v1.0.1",
         }];
         let g = super::gaps(
             &ds,
@@ -376,5 +402,32 @@ mod tests {
             "2026-12-04T00:00:00Z",
         );
         assert!(g.iter().all(|g| g.what != Some("v1.0.1")), "{g:?}");
+    }
+
+    #[test]
+    fn 候補の前の版は正式の版で_起こし直しのどれに結ばれていてもよい() {
+        let ds = [
+            d("a", "v1.0.0", "2026-12-01T00:00:00Z"),
+            d("a2", "v1.0.0", "2026-12-01T06:00:00Z"),
+            d("rc", "v1.0.1-rc.1", "2026-12-01T12:00:00Z"),
+            d("b", "v1.0.1", "2026-12-02T00:00:00Z"),
+        ];
+        let since = Some("2026-11-30T00:00:00Z");
+        let g = gaps(&ds, &[], &[], since, "2026-12-03T00:00:00Z");
+        assert_eq!(g[0].what, Some("v1.0.1"));
+        assert_eq!(
+            g[0].previous_version,
+            Some("v1.0.0"),
+            "pre-release でなく正式の版"
+        );
+        // 障害が前の方の起こし直し（a）に結ばれていても、前の版の障害として結ばれている。
+        let x = [RecordedIncident {
+            number: 1,
+            started_at: "2026-12-01T03:00:00Z",
+            closed: true,
+            caused_by: Some("a"),
+            fixed_version: None,
+        }];
+        assert!(gaps(&ds, &x, &[], since, "2026-12-03T00:00:00Z").is_empty());
     }
 }
