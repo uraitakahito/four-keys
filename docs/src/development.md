@@ -13,7 +13,7 @@
 | lint | `cargo clippy --locked --all-targets -- -D warnings` | push の前と CI |
 | 試験 | `cargo test --locked` | push の前と CI |
 | 骨の protocol の試験 | `cargo test --locked -p four_keys_sdk` | CI |
-| 定義と生成物が合うか | `ci/gen.sh --check` | CI（Smithy の CLI と Maven を取るので、push の前には流さない） |
+| 定義と生成物が合うか | `ci/gen.sh --check` | CI（Smithy の CLI と生成器の jar を取るので、push の前には流さない） |
 | 定義が壊す形に変わっていないか | `ci/gen.sh --diff` | CI（release の tag が出てから効く） |
 | 表は足すだけ | `ci/check-sql.sh`（server の source と移行の SQL に、行を書き替える・消す SQL と trigger を外す SQL が無いか）・`ci/test-check-sql.sh`（見張りが当てるか） | push の前と CI |
 | 出した移行を替えていない | `ci/check-migrations.sh`（最新の release の tag の `crates/server/migrations/` の file が今も同じ中身か。足すのはよい）・`ci/test-check-migrations.sh`（見張りが当てるか） | push の前と CI（tag を比べるので、CI は履歴をみな取る） |
@@ -48,7 +48,8 @@ curl -s http://127.0.0.1:8807/healthz
 ## 定義を替える
 
 1. `model/model/four-keys.smithy` を直す。
-2. `ci/gen.sh` で 2 つの crate を作り直す（要る物: curl・unzip・jq・rustfmt。Smithy の CLI は版と digest を固めて取る。生成器は公開から 2 日たった物だけ）。
+2. `ci/gen.sh` で 2 つの crate を作り直す（要る物: curl・unzip・jq・rustfmt。Smithy の CLI は版と digest を固めて取る。生成器は公開から 2 日たった物だけ。生成器とその依存の jar は `model/smithy-lock.json` の一覧と sha1 のとおりに取り、Smithy の CLI に Maven で依存を解かせない）。
+   生成器の版（`model/smithy-build.json` の `maven.dependencies`）を替えたら、先に `ci/gen.sh --lock` で `model/smithy-lock.json` を作り直し、一緒に commit する。
 3. 作り直した crate を、定義と同じ commit に入れる（CI の `ci/gen.sh --check` が合うかを見る）。
 
 ## 作る段
