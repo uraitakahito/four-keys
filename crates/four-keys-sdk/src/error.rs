@@ -1612,6 +1612,361 @@ impl ::std::convert::From<crate::error::ValidationException> for crate::error::L
     }
 }
 
+/// Error type for the `ListGaps` operation.
+/// Each variant represents an error that can occur for the `ListGaps` operation.
+#[derive(::std::fmt::Debug)]
+pub enum ListGapsError {
+    /// 名指した物が無い。
+    NotFound(crate::error::NotFound),
+    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+}
+impl ::std::fmt::Display for ListGapsError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            ListGapsError::NotFound(_inner) => _inner.fmt(f),
+            ListGapsError::Forbidden(_inner) => _inner.fmt(f),
+            ListGapsError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            ListGapsError::InternalError(_inner) => _inner.fmt(f),
+            ListGapsError::Unavailable(_inner) => _inner.fmt(f),
+            ListGapsError::ValidationException(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl ListGapsError {
+    /// Returns `true` if the error kind is `ListGapsError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, ListGapsError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `ListGapsError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, ListGapsError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `ListGapsError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, ListGapsError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `ListGapsError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, ListGapsError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `ListGapsError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, ListGapsError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `ListGapsError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, ListGapsError::ValidationException(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            ListGapsError::NotFound(_inner) => _inner.name(),
+            ListGapsError::Forbidden(_inner) => _inner.name(),
+            ListGapsError::PayloadTooLarge(_inner) => _inner.name(),
+            ListGapsError::InternalError(_inner) => _inner.name(),
+            ListGapsError::Unavailable(_inner) => _inner.name(),
+            ListGapsError::ValidationException(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for ListGapsError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            ListGapsError::NotFound(_inner) => Some(_inner),
+            ListGapsError::Forbidden(_inner) => Some(_inner),
+            ListGapsError::PayloadTooLarge(_inner) => Some(_inner),
+            ListGapsError::InternalError(_inner) => Some(_inner),
+            ListGapsError::Unavailable(_inner) => Some(_inner),
+            ListGapsError::ValidationException(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::ListGapsError {
+    fn from(variant: crate::error::NotFound) -> crate::error::ListGapsError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::ListGapsError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::ListGapsError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::ListGapsError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::ListGapsError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::ListGapsError {
+    fn from(variant: crate::error::InternalError) -> crate::error::ListGapsError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListGapsError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::ListGapsError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::ListGapsError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::ListGapsError {
+        Self::ValidationException(variant)
+    }
+}
+
+/// Error type for the `VoidIncident` operation.
+/// Each variant represents an error that can occur for the `VoidIncident` operation.
+#[derive(::std::fmt::Debug)]
+pub enum VoidIncidentError {
+    /// 名指した物が無い。
+    NotFound(crate::error::NotFound),
+    /// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
+    Conflict(crate::error::Conflict),
+    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+}
+impl ::std::fmt::Display for VoidIncidentError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            VoidIncidentError::NotFound(_inner) => _inner.fmt(f),
+            VoidIncidentError::Conflict(_inner) => _inner.fmt(f),
+            VoidIncidentError::Forbidden(_inner) => _inner.fmt(f),
+            VoidIncidentError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            VoidIncidentError::InternalError(_inner) => _inner.fmt(f),
+            VoidIncidentError::Unavailable(_inner) => _inner.fmt(f),
+            VoidIncidentError::ValidationException(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl VoidIncidentError {
+    /// Returns `true` if the error kind is `VoidIncidentError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, VoidIncidentError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `VoidIncidentError::Conflict`.
+    pub fn is_conflict(&self) -> bool {
+        matches!(&self, VoidIncidentError::Conflict(_))
+    }
+    /// Returns `true` if the error kind is `VoidIncidentError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, VoidIncidentError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `VoidIncidentError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, VoidIncidentError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `VoidIncidentError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, VoidIncidentError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `VoidIncidentError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, VoidIncidentError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `VoidIncidentError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, VoidIncidentError::ValidationException(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            VoidIncidentError::NotFound(_inner) => _inner.name(),
+            VoidIncidentError::Conflict(_inner) => _inner.name(),
+            VoidIncidentError::Forbidden(_inner) => _inner.name(),
+            VoidIncidentError::PayloadTooLarge(_inner) => _inner.name(),
+            VoidIncidentError::InternalError(_inner) => _inner.name(),
+            VoidIncidentError::Unavailable(_inner) => _inner.name(),
+            VoidIncidentError::ValidationException(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for VoidIncidentError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            VoidIncidentError::NotFound(_inner) => Some(_inner),
+            VoidIncidentError::Conflict(_inner) => Some(_inner),
+            VoidIncidentError::Forbidden(_inner) => Some(_inner),
+            VoidIncidentError::PayloadTooLarge(_inner) => Some(_inner),
+            VoidIncidentError::InternalError(_inner) => Some(_inner),
+            VoidIncidentError::Unavailable(_inner) => Some(_inner),
+            VoidIncidentError::ValidationException(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::VoidIncidentError {
+    fn from(variant: crate::error::NotFound) -> crate::error::VoidIncidentError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Conflict> for crate::error::VoidIncidentError {
+    fn from(variant: crate::error::Conflict) -> crate::error::VoidIncidentError {
+        Self::Conflict(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::VoidIncidentError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::VoidIncidentError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::VoidIncidentError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::VoidIncidentError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::VoidIncidentError {
+    fn from(variant: crate::error::InternalError) -> crate::error::VoidIncidentError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::VoidIncidentError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::VoidIncidentError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::VoidIncidentError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::VoidIncidentError {
+        Self::ValidationException(variant)
+    }
+}
+
+/// Error type for the `VoidDeployment` operation.
+/// Each variant represents an error that can occur for the `VoidDeployment` operation.
+#[derive(::std::fmt::Debug)]
+pub enum VoidDeploymentError {
+    /// 名指した物が無い。
+    NotFound(crate::error::NotFound),
+    /// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
+    Conflict(crate::error::Conflict),
+    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+}
+impl ::std::fmt::Display for VoidDeploymentError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            VoidDeploymentError::NotFound(_inner) => _inner.fmt(f),
+            VoidDeploymentError::Conflict(_inner) => _inner.fmt(f),
+            VoidDeploymentError::Forbidden(_inner) => _inner.fmt(f),
+            VoidDeploymentError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            VoidDeploymentError::InternalError(_inner) => _inner.fmt(f),
+            VoidDeploymentError::Unavailable(_inner) => _inner.fmt(f),
+            VoidDeploymentError::ValidationException(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl VoidDeploymentError {
+    /// Returns `true` if the error kind is `VoidDeploymentError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, VoidDeploymentError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `VoidDeploymentError::Conflict`.
+    pub fn is_conflict(&self) -> bool {
+        matches!(&self, VoidDeploymentError::Conflict(_))
+    }
+    /// Returns `true` if the error kind is `VoidDeploymentError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, VoidDeploymentError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `VoidDeploymentError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, VoidDeploymentError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `VoidDeploymentError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, VoidDeploymentError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `VoidDeploymentError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, VoidDeploymentError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `VoidDeploymentError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, VoidDeploymentError::ValidationException(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            VoidDeploymentError::NotFound(_inner) => _inner.name(),
+            VoidDeploymentError::Conflict(_inner) => _inner.name(),
+            VoidDeploymentError::Forbidden(_inner) => _inner.name(),
+            VoidDeploymentError::PayloadTooLarge(_inner) => _inner.name(),
+            VoidDeploymentError::InternalError(_inner) => _inner.name(),
+            VoidDeploymentError::Unavailable(_inner) => _inner.name(),
+            VoidDeploymentError::ValidationException(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for VoidDeploymentError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            VoidDeploymentError::NotFound(_inner) => Some(_inner),
+            VoidDeploymentError::Conflict(_inner) => Some(_inner),
+            VoidDeploymentError::Forbidden(_inner) => Some(_inner),
+            VoidDeploymentError::PayloadTooLarge(_inner) => Some(_inner),
+            VoidDeploymentError::InternalError(_inner) => Some(_inner),
+            VoidDeploymentError::Unavailable(_inner) => Some(_inner),
+            VoidDeploymentError::ValidationException(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::VoidDeploymentError {
+    fn from(variant: crate::error::NotFound) -> crate::error::VoidDeploymentError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Conflict> for crate::error::VoidDeploymentError {
+    fn from(variant: crate::error::Conflict) -> crate::error::VoidDeploymentError {
+        Self::Conflict(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::VoidDeploymentError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::VoidDeploymentError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::VoidDeploymentError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::VoidDeploymentError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::VoidDeploymentError {
+    fn from(variant: crate::error::InternalError) -> crate::error::VoidDeploymentError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::VoidDeploymentError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::VoidDeploymentError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::VoidDeploymentError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::VoidDeploymentError {
+        Self::ValidationException(variant)
+    }
+}
+
 /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,

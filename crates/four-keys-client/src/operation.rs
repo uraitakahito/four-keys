@@ -18,6 +18,9 @@ pub mod list_changes;
 /// Types for the `ListDeployments` operation.
 pub mod list_deployments;
 
+/// Types for the `ListGaps` operation.
+pub mod list_gaps;
+
 /// Types for the `ListIncidents` operation.
 pub mod list_incidents;
 
@@ -44,3 +47,9 @@ pub mod put_repo;
 
 /// Types for the `PutSyncRun` operation.
 pub mod put_sync_run;
+
+/// Types for the `VoidDeployment` operation.
+pub mod void_deployment;
+
+/// Types for the `VoidIncident` operation.
+pub mod void_incident;

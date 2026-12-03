@@ -3,10 +3,10 @@ use std::sync::Arc;
 
 use four_keys_core::image::ImageRef;
 use four_keys_core::version::Version;
-use four_keys_sdk::error::{ListDeploymentsError, PutDeploymentError};
-use four_keys_sdk::input::{ListDeploymentsInput, PutDeploymentInput};
+use four_keys_sdk::error::{ListDeploymentsError, PutDeploymentError, VoidDeploymentError};
+use four_keys_sdk::input::{ListDeploymentsInput, PutDeploymentInput, VoidDeploymentInput};
 use four_keys_sdk::model::Deployment;
-use four_keys_sdk::output::{ListDeploymentsOutput, PutDeploymentOutput};
+use four_keys_sdk::output::{ListDeploymentsOutput, PutDeploymentOutput, VoidDeploymentOutput};
 
 use crate::db::{Db, DeploymentFilter, DeploymentRow, NewDeployment};
 use crate::errors::Failure;
@@ -197,6 +197,16 @@ pub async fn list_deployments(
         deployments,
         next_token,
     })
+}
+
+pub async fn void_deployment(
+    db: Arc<Db>,
+    input: VoidDeploymentInput,
+) -> Result<VoidDeploymentOutput, VoidDeploymentError> {
+    db.put_void("deployment", &input.id, &input.reason)
+        .await
+        .map_err(|e| Failure::write("VoidDeployment", e))?;
+    Ok(VoidDeploymentOutput {})
 }
 
 /// DB の行を答えの形にする。

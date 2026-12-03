@@ -824,3 +824,136 @@ async fn 数は週ごとに出て_変更ごとのリードタイムも読める(
         .await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
 }
+
+#[tokio::test]
+async fn 推し量りは変更障害率に入り_候補と取り消しが効く() {
+    let app = App::new().await;
+    app.add_repo(
+        "uraitakahito/castlist",
+        json!({"deployFrom": "container", "image": "ghcr.io/uraitakahito/castlist", "recordingSince": "2026-12-01T00:00:00Z"}),
+    )
+    .await;
+    // release だけ（起こし直しの記録が無い）: v2.0.0・v2.0.1（記し始める前の直しの版）。
+    app.send(
+        Method::POST,
+        "/api/repos/uraitakahito/castlist/releases",
+        Some(json!({"releases": [
+            {"tag": "v2.0.0", "sha": SHA1, "publishedAt": "2026-11-24T00:00:00Z"},
+            {"tag": "v2.0.1", "sha": SHA2, "publishedAt": "2026-11-24T03:00:00Z"}
+        ]})),
+    )
+    .await;
+    let window = "from=2026-11-23T00%3A00%3A00Z&to=2026-12-14T00%3A00%3A00Z";
+    let (_, value) = app
+        .send(Method::GET, &format!("/api/metrics?{window}"), None)
+        .await;
+    let t = &value["repos"][0]["total"];
+    assert_eq!(t["deployments"], 2, "推し量りのデプロイ 2");
+    assert_eq!(t["failedDeployments"], 1);
+    assert_eq!(t["inferredFailedDeployments"], 1);
+    assert!(
+        t.get("recoveryMedianHours").is_none(),
+        "既定では復元時間に混ぜない"
+    );
+    let (_, with) = app
+        .send(
+            Method::GET,
+            &format!("/api/metrics?{window}&withInferred=true"),
+            None,
+        )
+        .await;
+    assert_eq!(with["repos"][0]["total"]["recoveryMedianHours"], 3.0);
+    let (_, recorded) = app
+        .send(
+            Method::GET,
+            &format!("/api/metrics?{window}&recordedOnly=true"),
+            None,
+        )
+        .await;
+    assert_eq!(recorded["repos"][0]["total"]["deployments"], 0);
+    let (status, _) = app
+        .send(
+            Method::GET,
+            &format!("/api/metrics?{window}&recordedOnly=true&withInferred=true"),
+            None,
+        )
+        .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+
+    // 記し始めた後: v2.0.2（直しの版）を起こしたが、障害を記していない → 候補。
+    app.deploy("c-1", json!({"repo": "uraitakahito/castlist", "version": "v2.0.1", "startedAt": "2026-12-02T00:00:00Z", "source": "cli"})).await;
+    app.deploy("c-2", json!({"repo": "uraitakahito/castlist", "version": "v2.0.2", "startedAt": "2026-12-03T00:00:00Z", "source": "cli"})).await;
+    let (_, gaps) = app.send(Method::GET, "/api/gaps", None).await;
+    let g = &gaps["gaps"][0];
+    assert_eq!(g["kind"], "fix-without-incident", "{gaps}");
+    assert_eq!(g["what"], "v2.0.2");
+    assert_eq!(g["previousVersion"], "v2.0.1");
+
+    // 間違えたデプロイを取り消すと、候補からも数からも消える。2 度目は 409、無い物は 404。
+    let (status, _) = app
+        .send(
+            Method::POST,
+            "/api/deployments/c-2/void",
+            Some(json!({"reason": "打ち違え"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, gaps) = app.send(Method::GET, "/api/gaps", None).await;
+    assert_eq!(gaps["gaps"].as_array().unwrap().len(), 0, "{gaps}");
+    let (status, _) = app
+        .send(
+            Method::POST,
+            "/api/deployments/c-2/void",
+            Some(json!({"reason": "2 度目"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    let (status, _) = app
+        .send(
+            Method::POST,
+            "/api/deployments/none/void",
+            Some(json!({"reason": "x"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let (_, list) = app
+        .send(
+            Method::GET,
+            "/api/deployments?repo=uraitakahito/castlist",
+            None,
+        )
+        .await;
+    assert_eq!(list["deployments"].as_array().unwrap().len(), 1);
+
+    // 障害の取り消し。
+    let (_, v) = app
+        .send(
+            Method::POST,
+            "/api/incidents",
+            Some(json!({"repo": "uraitakahito/castlist", "title": "違う repo だった"})),
+        )
+        .await;
+    let n = v["incident"]["number"].as_i64().unwrap();
+    let (status, _) = app
+        .send(
+            Method::POST,
+            &format!("/api/incidents/{n}/void"),
+            Some(json!({"reason": "違う repo"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, list) = app.send(Method::GET, "/api/incidents", None).await;
+    assert_eq!(list["incidents"].as_array().unwrap().len(), 0);
+    let (status, _) = app
+        .send(
+            Method::POST,
+            &format!("/api/incidents/{n}/close"),
+            Some(json!({})),
+        )
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::NOT_FOUND,
+        "取り消した障害は閉じられない"
+    );
+}

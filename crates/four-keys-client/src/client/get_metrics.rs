@@ -4,6 +4,8 @@ impl super::Client {
     ///
     /// - The fluent builder is configurable:
     ///   - [`repo(impl Into<String>)`](crate::operation::get_metrics::builders::GetMetricsFluentBuilder::repo) / [`set_repo(Option<String>)`](crate::operation::get_metrics::builders::GetMetricsFluentBuilder::set_repo):<br>required: **false**<br>repo の名: `<owner>  /  <name>   `（GitHub の名と同じ字）。  </name> </owner><br>
+    ///   - [`recorded_only(bool)`](crate::operation::get_metrics::builders::GetMetricsFluentBuilder::recorded_only) / [`set_recorded_only(Option<bool>)`](crate::operation::get_metrics::builders::GetMetricsFluentBuilder::set_recorded_only):<br>required: **false**<br>true なら推し量りをみな使わない（記した物だけで数える）。<br>
+    ///   - [`with_inferred(bool)`](crate::operation::get_metrics::builders::GetMetricsFluentBuilder::with_inferred) / [`set_with_inferred(Option<bool>)`](crate::operation::get_metrics::builders::GetMetricsFluentBuilder::set_with_inferred):<br>required: **false**<br>true なら推し量りの障害を復元時間にも混ぜる。<br>
     ///   - [`from(DateTime)`](crate::operation::get_metrics::builders::GetMetricsFluentBuilder::from) / [`set_from(Option<DateTime>)`](crate::operation::get_metrics::builders::GetMetricsFluentBuilder::set_from):<br>required: **false**<br>時刻（RFC 3339）。<br>
     ///   - [`to(DateTime)`](crate::operation::get_metrics::builders::GetMetricsFluentBuilder::to) / [`set_to(Option<DateTime>)`](crate::operation::get_metrics::builders::GetMetricsFluentBuilder::set_to):<br>required: **false**<br>時刻（RFC 3339）。<br>
     /// - On success, responds with [`GetMetricsOutput`](crate::operation::get_metrics::GetMetricsOutput) with field(s):

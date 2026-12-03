@@ -6,7 +6,7 @@ use std::cmp::Ordering;
 use std::fmt;
 
 /// 読んだ版。並びは semver と同じ（`1.2.3-rc.1` は `1.2.3` より前）。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Version {
     pub major: u64,
     pub minor: u64,

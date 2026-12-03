@@ -362,6 +362,52 @@ impl ListChangesOutput {
         crate::output::list_changes_output::Builder::default()
     }
 }
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ListGapsOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub gaps: ::std::vec::Vec<crate::model::Gap>,
+}
+impl ListGapsOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn gaps(&self) -> &[crate::model::Gap] {
+        use std::ops::Deref;
+        self.gaps.deref()
+    }
+}
+impl ListGapsOutput {
+    /// Creates a new builder-style object to manufacture [`ListGapsOutput`](crate::output::ListGapsOutput).
+    pub fn builder() -> crate::output::list_gaps_output::Builder {
+        crate::output::list_gaps_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct VoidIncidentOutput {}
+impl VoidIncidentOutput {
+    /// Creates a new builder-style object to manufacture [`VoidIncidentOutput`](crate::output::VoidIncidentOutput).
+    pub fn builder() -> crate::output::void_incident_output::Builder {
+        crate::output::void_incident_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct VoidDeploymentOutput {}
+impl VoidDeploymentOutput {
+    /// Creates a new builder-style object to manufacture [`VoidDeploymentOutput`](crate::output::VoidDeploymentOutput).
+    pub fn builder() -> crate::output::void_deployment_output::Builder {
+        crate::output::void_deployment_output::Builder::default()
+    }
+}
 /// See [`GetHealthOutput`](crate::output::GetHealthOutput).
 pub mod get_health_output {
 
@@ -1242,6 +1288,103 @@ pub mod list_changes_output {
             Ok(crate::output::ListChangesOutput {
                 changes: self.changes.ok_or(ConstraintViolation::MissingChanges)?,
             })
+        }
+    }
+}
+/// See [`ListGapsOutput`](crate::output::ListGapsOutput).
+pub mod list_gaps_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `gaps` was not provided but it is required when building `ListGapsOutput`.
+        MissingGaps,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingGaps => write!(
+                    f,
+                    "`gaps` was not provided but it is required when building `ListGapsOutput`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::ListGapsOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListGapsOutput`](crate::output::ListGapsOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) gaps: ::std::option::Option<::std::vec::Vec<crate::model::Gap>>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn gaps(mut self, input: ::std::vec::Vec<crate::model::Gap>) -> Self {
+            self.gaps = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`ListGapsOutput`](crate::output::ListGapsOutput).
+        ///
+        /// The builder fails to construct a [`ListGapsOutput`](crate::output::ListGapsOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::ListGapsOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::ListGapsOutput, ConstraintViolation> {
+            Ok(crate::output::ListGapsOutput {
+                gaps: self.gaps.ok_or(ConstraintViolation::MissingGaps)?,
+            })
+        }
+    }
+}
+/// See [`VoidIncidentOutput`](crate::output::VoidIncidentOutput).
+pub mod void_incident_output {
+
+    impl ::std::convert::From<Builder> for crate::output::VoidIncidentOutput {
+        fn from(builder: Builder) -> Self {
+            builder.build()
+        }
+    }
+    /// A builder for [`VoidIncidentOutput`](crate::output::VoidIncidentOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {}
+    impl Builder {
+        /// Consumes the builder and constructs a [`VoidIncidentOutput`](crate::output::VoidIncidentOutput).
+        pub fn build(self) -> crate::output::VoidIncidentOutput {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(self) -> crate::output::VoidIncidentOutput {
+            crate::output::VoidIncidentOutput {}
+        }
+    }
+}
+/// See [`VoidDeploymentOutput`](crate::output::VoidDeploymentOutput).
+pub mod void_deployment_output {
+
+    impl ::std::convert::From<Builder> for crate::output::VoidDeploymentOutput {
+        fn from(builder: Builder) -> Self {
+            builder.build()
+        }
+    }
+    /// A builder for [`VoidDeploymentOutput`](crate::output::VoidDeploymentOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {}
+    impl Builder {
+        /// Consumes the builder and constructs a [`VoidDeploymentOutput`](crate::output::VoidDeploymentOutput).
+        pub fn build(self) -> crate::output::VoidDeploymentOutput {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(self) -> crate::output::VoidDeploymentOutput {
+            crate::output::VoidDeploymentOutput {}
         }
     }
 }

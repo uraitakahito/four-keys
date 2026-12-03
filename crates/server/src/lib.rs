@@ -99,6 +99,18 @@ pub fn app_with(db: Arc<Db>, timeout: Duration) -> Router {
             let db = db.clone();
             move |input| metrics::list_changes(db.clone(), input)
         })
+        .list_gaps({
+            let db = db.clone();
+            move |input| metrics::list_gaps(db.clone(), input)
+        })
+        .void_incident({
+            let db = db.clone();
+            move |input| incidents::void_incident(db.clone(), input)
+        })
+        .void_deployment({
+            let db = db.clone();
+            move |input| deployments::void_deployment(db.clone(), input)
+        })
         .build()
         .expect("どの操作にも handler がある");
     Router::new()

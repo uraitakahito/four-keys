@@ -6,8 +6,10 @@
 pub struct Numbers {
     /// 数えたデプロイ（container の repo は、前と違う版が動き始めた時だけ）。
     pub deployments: i32,
-    /// 障害が結ばれた、数えたデプロイ。
+    /// 障害が結ばれた、数えたデプロイ（推し量りの障害も含む）。
     pub failed_deployments: i32,
+    /// failedDeployments のうち、推し量りの障害だけが結ばれた物。
+    pub inferred_failed_deployments: i32,
     /// リードタイムを数えた変更（bot を除く。数えたデプロイに入った物）。
     pub changes: i32,
     /// 変更のリードタイム（最初の commit → その変更を含むデプロイ）の中央値。
@@ -32,9 +34,13 @@ impl Numbers {
     pub fn deployments(&self) -> i32 {
         self.deployments
     }
-    /// 障害が結ばれた、数えたデプロイ。
+    /// 障害が結ばれた、数えたデプロイ（推し量りの障害も含む）。
     pub fn failed_deployments(&self) -> i32 {
         self.failed_deployments
+    }
+    /// failedDeployments のうち、推し量りの障害だけが結ばれた物。
+    pub fn inferred_failed_deployments(&self) -> i32 {
+        self.inferred_failed_deployments
     }
     /// リードタイムを数えた変更（bot を除く。数えたデプロイに入った物）。
     pub fn changes(&self) -> i32 {
@@ -88,6 +94,7 @@ impl Numbers {
 pub struct NumbersBuilder {
     pub(crate) deployments: ::std::option::Option<i32>,
     pub(crate) failed_deployments: ::std::option::Option<i32>,
+    pub(crate) inferred_failed_deployments: ::std::option::Option<i32>,
     pub(crate) changes: ::std::option::Option<i32>,
     pub(crate) lead_time_median_hours: ::std::option::Option<f64>,
     pub(crate) coding_median_hours: ::std::option::Option<f64>,
@@ -114,20 +121,35 @@ impl NumbersBuilder {
     pub fn get_deployments(&self) -> &::std::option::Option<i32> {
         &self.deployments
     }
-    /// 障害が結ばれた、数えたデプロイ。
+    /// 障害が結ばれた、数えたデプロイ（推し量りの障害も含む）。
     /// This field is required.
     pub fn failed_deployments(mut self, input: i32) -> Self {
         self.failed_deployments = ::std::option::Option::Some(input);
         self
     }
-    /// 障害が結ばれた、数えたデプロイ。
+    /// 障害が結ばれた、数えたデプロイ（推し量りの障害も含む）。
     pub fn set_failed_deployments(mut self, input: ::std::option::Option<i32>) -> Self {
         self.failed_deployments = input;
         self
     }
-    /// 障害が結ばれた、数えたデプロイ。
+    /// 障害が結ばれた、数えたデプロイ（推し量りの障害も含む）。
     pub fn get_failed_deployments(&self) -> &::std::option::Option<i32> {
         &self.failed_deployments
+    }
+    /// failedDeployments のうち、推し量りの障害だけが結ばれた物。
+    /// This field is required.
+    pub fn inferred_failed_deployments(mut self, input: i32) -> Self {
+        self.inferred_failed_deployments = ::std::option::Option::Some(input);
+        self
+    }
+    /// failedDeployments のうち、推し量りの障害だけが結ばれた物。
+    pub fn set_inferred_failed_deployments(mut self, input: ::std::option::Option<i32>) -> Self {
+        self.inferred_failed_deployments = input;
+        self
+    }
+    /// failedDeployments のうち、推し量りの障害だけが結ばれた物。
+    pub fn get_inferred_failed_deployments(&self) -> &::std::option::Option<i32> {
+        &self.inferred_failed_deployments
     }
     /// リードタイムを数えた変更（bot を除く。数えたデプロイに入った物）。
     /// This field is required.
@@ -261,6 +283,7 @@ impl NumbersBuilder {
     /// This method will fail if any of the following fields are not set:
     /// - [`deployments`](crate::types::builders::NumbersBuilder::deployments)
     /// - [`failed_deployments`](crate::types::builders::NumbersBuilder::failed_deployments)
+    /// - [`inferred_failed_deployments`](crate::types::builders::NumbersBuilder::inferred_failed_deployments)
     /// - [`changes`](crate::types::builders::NumbersBuilder::changes)
     /// - [`recoveries`](crate::types::builders::NumbersBuilder::recoveries)
     pub fn build(
@@ -269,38 +292,48 @@ impl NumbersBuilder {
         crate::types::Numbers,
         ::aws_smithy_types::error::operation::BuildError,
     > {
-        ::std::result::Result::Ok(crate::types::Numbers {
-            deployments: self.deployments.ok_or_else(|| {
-                ::aws_smithy_types::error::operation::BuildError::missing_field(
-                    "deployments",
-                    "deployments was not specified but it is required when building Numbers",
-                )
-            })?,
-            failed_deployments: self.failed_deployments.ok_or_else(|| {
-                ::aws_smithy_types::error::operation::BuildError::missing_field(
-                    "failed_deployments",
-                    "failed_deployments was not specified but it is required when building Numbers",
-                )
-            })?,
-            changes: self.changes.ok_or_else(|| {
-                ::aws_smithy_types::error::operation::BuildError::missing_field(
-                    "changes",
-                    "changes was not specified but it is required when building Numbers",
-                )
-            })?,
-            lead_time_median_hours: self.lead_time_median_hours,
-            coding_median_hours: self.coding_median_hours,
-            pickup_median_hours: self.pickup_median_hours,
-            review_median_hours: self.review_median_hours,
-            deploy_median_hours: self.deploy_median_hours,
-            change_failure_rate: self.change_failure_rate,
-            recoveries: self.recoveries.ok_or_else(|| {
-                ::aws_smithy_types::error::operation::BuildError::missing_field(
-                    "recoveries",
-                    "recoveries was not specified but it is required when building Numbers",
-                )
-            })?,
-            recovery_median_hours: self.recovery_median_hours,
-        })
+        ::std::result::Result::Ok(
+            crate::types::Numbers {
+                deployments: self.deployments
+                    .ok_or_else(||
+                        ::aws_smithy_types::error::operation::BuildError::missing_field("deployments", "deployments was not specified but it is required when building Numbers")
+                    )?
+                ,
+                failed_deployments: self.failed_deployments
+                    .ok_or_else(||
+                        ::aws_smithy_types::error::operation::BuildError::missing_field("failed_deployments", "failed_deployments was not specified but it is required when building Numbers")
+                    )?
+                ,
+                inferred_failed_deployments: self.inferred_failed_deployments
+                    .ok_or_else(||
+                        ::aws_smithy_types::error::operation::BuildError::missing_field("inferred_failed_deployments", "inferred_failed_deployments was not specified but it is required when building Numbers")
+                    )?
+                ,
+                changes: self.changes
+                    .ok_or_else(||
+                        ::aws_smithy_types::error::operation::BuildError::missing_field("changes", "changes was not specified but it is required when building Numbers")
+                    )?
+                ,
+                lead_time_median_hours: self.lead_time_median_hours
+                ,
+                coding_median_hours: self.coding_median_hours
+                ,
+                pickup_median_hours: self.pickup_median_hours
+                ,
+                review_median_hours: self.review_median_hours
+                ,
+                deploy_median_hours: self.deploy_median_hours
+                ,
+                change_failure_rate: self.change_failure_rate
+                ,
+                recoveries: self.recoveries
+                    .ok_or_else(||
+                        ::aws_smithy_types::error::operation::BuildError::missing_field("recoveries", "recoveries was not specified but it is required when building Numbers")
+                    )?
+                ,
+                recovery_median_hours: self.recovery_median_hours
+                ,
+            }
+        )
     }
 }

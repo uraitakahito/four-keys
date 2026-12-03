@@ -8,3 +8,4 @@
 - CLI `four-keys` を置いた: `repo add|list`・`deploy`・`incident open|close|list`。`--at` は手元の時差で読める（AI-55 の段 4）。
 - 取り込みを置いた: `four-keys init --since`・`sync` が、GitHub（`gh api`）と手元の bare clone から、merge した変更・release・デプロイの間の commit を server に送る。merge・release を数える repo は、そのデプロイも送る。server に取り込みの操作（PutChanges・PutReleases・PutDeploymentCommits・PutSyncRun・GetSyncState）と表を足した。CLI の送り直しの 1 度の上限を 6 秒にした（AI-55 の段 5）。
 - 4 つの数を置いた: `GET /api/metrics`（repo ごと・週ごと・窓の全体・DORA 2023 の段）・`GET /api/changes`（変更ごとのリードタイムと 4 区間・課題の Key）・`four-keys report`（AI-55 の段 6）。
+- 推し量り・記し忘れの候補・取り消しを置いた: 起こし直しの記録が無い release を推し量りのデプロイに、記し始める前の直しの版を推し量りの障害にする（変更障害率に入れ、復元時間には既定で入れない。`recordedOnly`・`withInferred`）。`GET /api/gaps`・`four-keys gaps`（直しの版で障害に結ばれていない・7 日を過ぎて閉じていない・版の読めないデプロイ）。`four-keys void incident|deployment`（行を消さずに取り消す）（AI-55 の段 7）。

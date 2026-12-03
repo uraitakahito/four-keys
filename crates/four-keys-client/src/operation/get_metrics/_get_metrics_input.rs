@@ -10,6 +10,10 @@ pub struct GetMetricsInput {
     /// </name>
     /// </owner>
     pub repo: ::std::option::Option<::std::string::String>,
+    /// true なら推し量りをみな使わない（記した物だけで数える）。
+    pub recorded_only: ::std::option::Option<bool>,
+    /// true なら推し量りの障害を復元時間にも混ぜる。
+    pub with_inferred: ::std::option::Option<bool>,
     /// 時刻（RFC 3339）。
     pub from: ::std::option::Option<::aws_smithy_types::DateTime>,
     /// 時刻（RFC 3339）。
@@ -24,6 +28,14 @@ impl GetMetricsInput {
     /// </owner>
     pub fn repo(&self) -> ::std::option::Option<&str> {
         self.repo.as_deref()
+    }
+    /// true なら推し量りをみな使わない（記した物だけで数える）。
+    pub fn recorded_only(&self) -> ::std::option::Option<bool> {
+        self.recorded_only
+    }
+    /// true なら推し量りの障害を復元時間にも混ぜる。
+    pub fn with_inferred(&self) -> ::std::option::Option<bool> {
+        self.with_inferred
     }
     /// 時刻（RFC 3339）。
     pub fn from(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
@@ -48,6 +60,8 @@ impl GetMetricsInput {
 #[non_exhaustive]
 pub struct GetMetricsInputBuilder {
     pub(crate) repo: ::std::option::Option<::std::string::String>,
+    pub(crate) recorded_only: ::std::option::Option<bool>,
+    pub(crate) with_inferred: ::std::option::Option<bool>,
     pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
     pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
 }
@@ -80,6 +94,34 @@ impl GetMetricsInputBuilder {
     /// </owner>
     pub fn get_repo(&self) -> &::std::option::Option<::std::string::String> {
         &self.repo
+    }
+    /// true なら推し量りをみな使わない（記した物だけで数える）。
+    pub fn recorded_only(mut self, input: bool) -> Self {
+        self.recorded_only = ::std::option::Option::Some(input);
+        self
+    }
+    /// true なら推し量りをみな使わない（記した物だけで数える）。
+    pub fn set_recorded_only(mut self, input: ::std::option::Option<bool>) -> Self {
+        self.recorded_only = input;
+        self
+    }
+    /// true なら推し量りをみな使わない（記した物だけで数える）。
+    pub fn get_recorded_only(&self) -> &::std::option::Option<bool> {
+        &self.recorded_only
+    }
+    /// true なら推し量りの障害を復元時間にも混ぜる。
+    pub fn with_inferred(mut self, input: bool) -> Self {
+        self.with_inferred = ::std::option::Option::Some(input);
+        self
+    }
+    /// true なら推し量りの障害を復元時間にも混ぜる。
+    pub fn set_with_inferred(mut self, input: ::std::option::Option<bool>) -> Self {
+        self.with_inferred = input;
+        self
+    }
+    /// true なら推し量りの障害を復元時間にも混ぜる。
+    pub fn get_with_inferred(&self) -> &::std::option::Option<bool> {
+        &self.with_inferred
     }
     /// 時刻（RFC 3339）。
     pub fn from(mut self, input: ::aws_smithy_types::DateTime) -> Self {
@@ -118,6 +160,8 @@ impl GetMetricsInputBuilder {
     > {
         ::std::result::Result::Ok(crate::operation::get_metrics::GetMetricsInput {
             repo: self.repo,
+            recorded_only: self.recorded_only,
+            with_inferred: self.with_inferred,
             from: self.from,
             to: self.to,
         })

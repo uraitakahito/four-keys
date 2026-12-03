@@ -15,6 +15,8 @@ pub use crate::types::_repo_numbers::RepoNumbers;
 
 pub use crate::types::_change_lead::ChangeLead;
 
+pub use crate::types::_gap::Gap;
+
 pub use crate::types::_numbers::Numbers;
 
 pub use crate::types::_levels::Levels;
@@ -26,6 +28,8 @@ mod _change;
 mod _change_lead;
 
 mod _deployment;
+
+mod _gap;
 
 mod _incident;
 

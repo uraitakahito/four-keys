@@ -69,6 +69,9 @@ four-keys sync                     # 先に取り込む
 four-keys report                   # 今の週を含む 4 週
 four-keys report --weeks 12 --repo pagetray
 four-keys report --json            # 段も含む
+four-keys report --recorded-only   # 推し量りを使わない
+four-keys gaps                     # 記し忘れの候補
+four-keys void incident 13 '違う repo だった'
 ```
 
 数え方は [数え方](metrics.md)。

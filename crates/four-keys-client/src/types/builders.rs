@@ -15,6 +15,8 @@ pub use crate::types::_repo_numbers::RepoNumbersBuilder;
 
 pub use crate::types::_change_lead::ChangeLeadBuilder;
 
+pub use crate::types::_gap::GapBuilder;
+
 pub use crate::types::_numbers::NumbersBuilder;
 
 pub use crate::types::_levels::LevelsBuilder;

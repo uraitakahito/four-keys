@@ -377,6 +377,51 @@ impl From<crate::operation::list_deployments::ListDeploymentsError> for Error {
 impl<R>
     From<
         ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::list_gaps::ListGapsError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::list_gaps::ListGapsError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::list_gaps::ListGapsError> for Error {
+    fn from(err: crate::operation::list_gaps::ListGapsError) -> Self {
+        match err {
+            crate::operation::list_gaps::ListGapsError::NotFound(inner) => Error::NotFound(inner),
+            crate::operation::list_gaps::ListGapsError::Forbidden(inner) => Error::Forbidden(inner),
+            crate::operation::list_gaps::ListGapsError::PayloadTooLarge(inner) => {
+                Error::PayloadTooLarge(inner)
+            }
+            crate::operation::list_gaps::ListGapsError::InternalError(inner) => {
+                Error::InternalError(inner)
+            }
+            crate::operation::list_gaps::ListGapsError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::list_gaps::ListGapsError::Unhandled(inner) => Error::Unhandled(inner),
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
             crate::operation::list_incidents::ListIncidentsError,
             R,
         >,
@@ -812,6 +857,114 @@ impl From<crate::operation::put_sync_run::PutSyncRunError> for Error {
                 Error::Unavailable(inner)
             }
             crate::operation::put_sync_run::PutSyncRunError::Unhandled(inner) => {
+                Error::Unhandled(inner)
+            }
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::void_deployment::VoidDeploymentError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::void_deployment::VoidDeploymentError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::void_deployment::VoidDeploymentError> for Error {
+    fn from(err: crate::operation::void_deployment::VoidDeploymentError) -> Self {
+        match err {
+            crate::operation::void_deployment::VoidDeploymentError::NotFound(inner) => {
+                Error::NotFound(inner)
+            }
+            crate::operation::void_deployment::VoidDeploymentError::Conflict(inner) => {
+                Error::Conflict(inner)
+            }
+            crate::operation::void_deployment::VoidDeploymentError::Forbidden(inner) => {
+                Error::Forbidden(inner)
+            }
+            crate::operation::void_deployment::VoidDeploymentError::PayloadTooLarge(inner) => {
+                Error::PayloadTooLarge(inner)
+            }
+            crate::operation::void_deployment::VoidDeploymentError::InternalError(inner) => {
+                Error::InternalError(inner)
+            }
+            crate::operation::void_deployment::VoidDeploymentError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::void_deployment::VoidDeploymentError::Unhandled(inner) => {
+                Error::Unhandled(inner)
+            }
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::void_incident::VoidIncidentError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::void_incident::VoidIncidentError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::void_incident::VoidIncidentError> for Error {
+    fn from(err: crate::operation::void_incident::VoidIncidentError) -> Self {
+        match err {
+            crate::operation::void_incident::VoidIncidentError::NotFound(inner) => {
+                Error::NotFound(inner)
+            }
+            crate::operation::void_incident::VoidIncidentError::Conflict(inner) => {
+                Error::Conflict(inner)
+            }
+            crate::operation::void_incident::VoidIncidentError::Forbidden(inner) => {
+                Error::Forbidden(inner)
+            }
+            crate::operation::void_incident::VoidIncidentError::PayloadTooLarge(inner) => {
+                Error::PayloadTooLarge(inner)
+            }
+            crate::operation::void_incident::VoidIncidentError::InternalError(inner) => {
+                Error::InternalError(inner)
+            }
+            crate::operation::void_incident::VoidIncidentError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::void_incident::VoidIncidentError::Unhandled(inner) => {
                 Error::Unhandled(inner)
             }
         }

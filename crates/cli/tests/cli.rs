@@ -490,3 +490,97 @@ async fn report_は週ごとの表と段を出す() {
     assert_eq!(v["repos"][0]["total"]["deployments"], 1);
     assert_eq!(v["from"], "2026-11-30T00:00:00Z");
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn gaps_と_void_と_report_の推し量り() {
+    let s = server().await;
+    four_keys(
+        &s,
+        &[
+            "repo",
+            "add",
+            "uraitakahito/castlist",
+            "--deploy",
+            "container",
+            "--image",
+            "ghcr.io/uraitakahito/castlist",
+            "--recording-since",
+            "2026-12-01T00:00:00Z",
+        ],
+    )
+    .await
+    .unwrap();
+    four_keys(
+        &s,
+        &[
+            "deploy",
+            "castlist",
+            "v2.1.0",
+            "--at",
+            "2026-12-02T00:00:00Z",
+        ],
+    )
+    .await
+    .unwrap();
+    four_keys(
+        &s,
+        &[
+            "deploy",
+            "castlist",
+            "v2.1.1",
+            "--at",
+            "2026-12-03T00:00:00Z",
+        ],
+    )
+    .await
+    .unwrap();
+    let out = four_keys(&s, &["gaps"]).await.unwrap();
+    assert!(
+        out.contains("uraitakahito/castlist  v2.1.1  直しの版だが、記した障害に結ばれていない"),
+        "{out}"
+    );
+    assert!(
+        out.contains("four-keys incident open castlist '<何が起きたか>' --version v2.1.0"),
+        "{out}"
+    );
+
+    let ids = four_keys_client(&s).await;
+    let id = ids
+        .iter()
+        .find(|i| i.contains("2026-12-03"))
+        .unwrap()
+        .clone();
+    let out = four_keys(&s, &["void", "deployment", &id, "打ち違え"])
+        .await
+        .unwrap();
+    assert!(out.starts_with("取り消した: デプロイ"), "{out}");
+    assert_eq!(
+        four_keys(&s, &["gaps"]).await.unwrap(),
+        "記し忘れの候補は無い\n"
+    );
+
+    let out = four_keys(&s, &["report", "--weeks", "1", "--recorded-only"])
+        .await
+        .unwrap();
+    assert!(
+        out.contains("uraitakahito/castlist        2026-W49       1"),
+        "{out}"
+    );
+    let e = four_keys(&s, &["report", "--recorded-only", "--with-inferred"])
+        .await
+        .unwrap_err();
+    assert!(e.contains("cannot be used with"), "{e}");
+}
+
+/// デプロイの id をみな（作った client で読む）。
+async fn four_keys_client(s: &Server) -> Vec<String> {
+    four_keys_cli::client(&s.url)
+        .list_deployments()
+        .send()
+        .await
+        .unwrap()
+        .deployments()
+        .iter()
+        .map(|d| d.id().to_owned())
+        .collect()
+}
