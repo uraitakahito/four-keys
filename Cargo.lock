@@ -953,6 +953,7 @@ dependencies = [
  "clap",
  "four-keys",
  "four_keys_client",
+ "four_keys_core",
  "serde_json",
  "time",
  "tokio",

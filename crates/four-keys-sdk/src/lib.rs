@@ -179,12 +179,17 @@
 //!    let app = FourKeys::builder(config)
 //!        .close_incident(close_incident)
 //!        .get_health(get_health)
+//!        .get_sync_state(get_sync_state)
 //!        .list_deployments(list_deployments)
 //!        .list_incidents(list_incidents)
 //!        .list_repos(list_repos)
 //!        .open_incident(open_incident)
+//!        .put_changes(put_changes)
 //!        .put_deployment(put_deployment)
+//!        .put_deployment_commits(put_deployment_commits)
+//!        .put_releases(put_releases)
 //!        .put_repo(put_repo)
+//!        .put_sync_run(put_sync_run)
 //!        .build()
 //!        .expect("failed to build an instance of FourKeys");
 //!
@@ -210,6 +215,10 @@
 //!     todo!()
 //! }
 //!
+//! async fn get_sync_state(input: input::GetSyncStateInput) -> Result<output::GetSyncStateOutput, error::GetSyncStateError> {
+//!     todo!()
+//! }
+//!
 //! async fn list_deployments(input: input::ListDeploymentsInput) -> Result<output::ListDeploymentsOutput, error::ListDeploymentsError> {
 //!     todo!()
 //! }
@@ -226,11 +235,27 @@
 //!     todo!()
 //! }
 //!
+//! async fn put_changes(input: input::PutChangesInput) -> Result<output::PutChangesOutput, error::PutChangesError> {
+//!     todo!()
+//! }
+//!
 //! async fn put_deployment(input: input::PutDeploymentInput) -> Result<output::PutDeploymentOutput, error::PutDeploymentError> {
 //!     todo!()
 //! }
 //!
+//! async fn put_deployment_commits(input: input::PutDeploymentCommitsInput) -> Result<output::PutDeploymentCommitsOutput, error::PutDeploymentCommitsError> {
+//!     todo!()
+//! }
+//!
+//! async fn put_releases(input: input::PutReleasesInput) -> Result<output::PutReleasesOutput, error::PutReleasesError> {
+//!     todo!()
+//! }
+//!
 //! async fn put_repo(input: input::PutRepoInput) -> Result<output::PutRepoOutput, error::PutRepoError> {
+//!     todo!()
+//! }
+//!
+//! async fn put_sync_run(input: input::PutSyncRunInput) -> Result<output::PutSyncRunOutput, error::PutSyncRunError> {
 //!     todo!()
 //! }
 //!

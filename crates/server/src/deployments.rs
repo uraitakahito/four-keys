@@ -67,9 +67,9 @@ pub async fn put_deployment(
         ))
         .into());
     }
-    if version.is_none() && digest.is_none() {
+    if version.is_none() && digest.is_none() && input.sha.is_none() {
         return Err(Failure::Invalid(
-            "版か digest のどちらかが要る（version・digest か、版の tag か digest の付いた imageRef）".to_owned(),
+            "版・digest・sha のどれかが要る（version・digest・sha か、版の tag か digest の付いた imageRef）".to_owned(),
         )
         .into());
     }

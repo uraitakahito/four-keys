@@ -845,6 +845,555 @@ impl ::std::convert::From<crate::error::ValidationException> for crate::error::L
     }
 }
 
+/// Error type for the `PutChanges` operation.
+/// Each variant represents an error that can occur for the `PutChanges` operation.
+#[derive(::std::fmt::Debug)]
+pub enum PutChangesError {
+    /// 名指した物が無い。
+    NotFound(crate::error::NotFound),
+    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+}
+impl ::std::fmt::Display for PutChangesError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            PutChangesError::NotFound(_inner) => _inner.fmt(f),
+            PutChangesError::Forbidden(_inner) => _inner.fmt(f),
+            PutChangesError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            PutChangesError::InternalError(_inner) => _inner.fmt(f),
+            PutChangesError::Unavailable(_inner) => _inner.fmt(f),
+            PutChangesError::ValidationException(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl PutChangesError {
+    /// Returns `true` if the error kind is `PutChangesError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, PutChangesError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `PutChangesError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, PutChangesError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `PutChangesError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, PutChangesError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `PutChangesError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, PutChangesError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `PutChangesError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, PutChangesError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `PutChangesError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, PutChangesError::ValidationException(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            PutChangesError::NotFound(_inner) => _inner.name(),
+            PutChangesError::Forbidden(_inner) => _inner.name(),
+            PutChangesError::PayloadTooLarge(_inner) => _inner.name(),
+            PutChangesError::InternalError(_inner) => _inner.name(),
+            PutChangesError::Unavailable(_inner) => _inner.name(),
+            PutChangesError::ValidationException(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for PutChangesError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            PutChangesError::NotFound(_inner) => Some(_inner),
+            PutChangesError::Forbidden(_inner) => Some(_inner),
+            PutChangesError::PayloadTooLarge(_inner) => Some(_inner),
+            PutChangesError::InternalError(_inner) => Some(_inner),
+            PutChangesError::Unavailable(_inner) => Some(_inner),
+            PutChangesError::ValidationException(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::PutChangesError {
+    fn from(variant: crate::error::NotFound) -> crate::error::PutChangesError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::PutChangesError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::PutChangesError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::PutChangesError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::PutChangesError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::PutChangesError {
+    fn from(variant: crate::error::InternalError) -> crate::error::PutChangesError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::PutChangesError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::PutChangesError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::PutChangesError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::PutChangesError {
+        Self::ValidationException(variant)
+    }
+}
+
+/// Error type for the `PutReleases` operation.
+/// Each variant represents an error that can occur for the `PutReleases` operation.
+#[derive(::std::fmt::Debug)]
+pub enum PutReleasesError {
+    /// 名指した物が無い。
+    NotFound(crate::error::NotFound),
+    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+}
+impl ::std::fmt::Display for PutReleasesError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            PutReleasesError::NotFound(_inner) => _inner.fmt(f),
+            PutReleasesError::Forbidden(_inner) => _inner.fmt(f),
+            PutReleasesError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            PutReleasesError::InternalError(_inner) => _inner.fmt(f),
+            PutReleasesError::Unavailable(_inner) => _inner.fmt(f),
+            PutReleasesError::ValidationException(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl PutReleasesError {
+    /// Returns `true` if the error kind is `PutReleasesError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, PutReleasesError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `PutReleasesError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, PutReleasesError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `PutReleasesError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, PutReleasesError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `PutReleasesError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, PutReleasesError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `PutReleasesError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, PutReleasesError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `PutReleasesError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, PutReleasesError::ValidationException(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            PutReleasesError::NotFound(_inner) => _inner.name(),
+            PutReleasesError::Forbidden(_inner) => _inner.name(),
+            PutReleasesError::PayloadTooLarge(_inner) => _inner.name(),
+            PutReleasesError::InternalError(_inner) => _inner.name(),
+            PutReleasesError::Unavailable(_inner) => _inner.name(),
+            PutReleasesError::ValidationException(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for PutReleasesError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            PutReleasesError::NotFound(_inner) => Some(_inner),
+            PutReleasesError::Forbidden(_inner) => Some(_inner),
+            PutReleasesError::PayloadTooLarge(_inner) => Some(_inner),
+            PutReleasesError::InternalError(_inner) => Some(_inner),
+            PutReleasesError::Unavailable(_inner) => Some(_inner),
+            PutReleasesError::ValidationException(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::PutReleasesError {
+    fn from(variant: crate::error::NotFound) -> crate::error::PutReleasesError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::PutReleasesError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::PutReleasesError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::PutReleasesError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::PutReleasesError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::PutReleasesError {
+    fn from(variant: crate::error::InternalError) -> crate::error::PutReleasesError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::PutReleasesError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::PutReleasesError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::PutReleasesError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::PutReleasesError {
+        Self::ValidationException(variant)
+    }
+}
+
+/// Error type for the `PutDeploymentCommits` operation.
+/// Each variant represents an error that can occur for the `PutDeploymentCommits` operation.
+#[derive(::std::fmt::Debug)]
+pub enum PutDeploymentCommitsError {
+    /// 名指した物が無い。
+    NotFound(crate::error::NotFound),
+    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+}
+impl ::std::fmt::Display for PutDeploymentCommitsError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            PutDeploymentCommitsError::NotFound(_inner) => _inner.fmt(f),
+            PutDeploymentCommitsError::Forbidden(_inner) => _inner.fmt(f),
+            PutDeploymentCommitsError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            PutDeploymentCommitsError::InternalError(_inner) => _inner.fmt(f),
+            PutDeploymentCommitsError::Unavailable(_inner) => _inner.fmt(f),
+            PutDeploymentCommitsError::ValidationException(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl PutDeploymentCommitsError {
+    /// Returns `true` if the error kind is `PutDeploymentCommitsError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, PutDeploymentCommitsError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `PutDeploymentCommitsError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, PutDeploymentCommitsError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `PutDeploymentCommitsError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, PutDeploymentCommitsError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `PutDeploymentCommitsError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, PutDeploymentCommitsError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `PutDeploymentCommitsError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, PutDeploymentCommitsError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `PutDeploymentCommitsError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, PutDeploymentCommitsError::ValidationException(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            PutDeploymentCommitsError::NotFound(_inner) => _inner.name(),
+            PutDeploymentCommitsError::Forbidden(_inner) => _inner.name(),
+            PutDeploymentCommitsError::PayloadTooLarge(_inner) => _inner.name(),
+            PutDeploymentCommitsError::InternalError(_inner) => _inner.name(),
+            PutDeploymentCommitsError::Unavailable(_inner) => _inner.name(),
+            PutDeploymentCommitsError::ValidationException(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for PutDeploymentCommitsError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            PutDeploymentCommitsError::NotFound(_inner) => Some(_inner),
+            PutDeploymentCommitsError::Forbidden(_inner) => Some(_inner),
+            PutDeploymentCommitsError::PayloadTooLarge(_inner) => Some(_inner),
+            PutDeploymentCommitsError::InternalError(_inner) => Some(_inner),
+            PutDeploymentCommitsError::Unavailable(_inner) => Some(_inner),
+            PutDeploymentCommitsError::ValidationException(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::PutDeploymentCommitsError {
+    fn from(variant: crate::error::NotFound) -> crate::error::PutDeploymentCommitsError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::PutDeploymentCommitsError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::PutDeploymentCommitsError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge>
+    for crate::error::PutDeploymentCommitsError
+{
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::PutDeploymentCommitsError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::PutDeploymentCommitsError {
+    fn from(variant: crate::error::InternalError) -> crate::error::PutDeploymentCommitsError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::PutDeploymentCommitsError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::PutDeploymentCommitsError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException>
+    for crate::error::PutDeploymentCommitsError
+{
+    fn from(variant: crate::error::ValidationException) -> crate::error::PutDeploymentCommitsError {
+        Self::ValidationException(variant)
+    }
+}
+
+/// Error type for the `PutSyncRun` operation.
+/// Each variant represents an error that can occur for the `PutSyncRun` operation.
+#[derive(::std::fmt::Debug)]
+pub enum PutSyncRunError {
+    /// 名指した物が無い。
+    NotFound(crate::error::NotFound),
+    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+}
+impl ::std::fmt::Display for PutSyncRunError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            PutSyncRunError::NotFound(_inner) => _inner.fmt(f),
+            PutSyncRunError::Forbidden(_inner) => _inner.fmt(f),
+            PutSyncRunError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            PutSyncRunError::InternalError(_inner) => _inner.fmt(f),
+            PutSyncRunError::Unavailable(_inner) => _inner.fmt(f),
+            PutSyncRunError::ValidationException(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl PutSyncRunError {
+    /// Returns `true` if the error kind is `PutSyncRunError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, PutSyncRunError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `PutSyncRunError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, PutSyncRunError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `PutSyncRunError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, PutSyncRunError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `PutSyncRunError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, PutSyncRunError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `PutSyncRunError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, PutSyncRunError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `PutSyncRunError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, PutSyncRunError::ValidationException(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            PutSyncRunError::NotFound(_inner) => _inner.name(),
+            PutSyncRunError::Forbidden(_inner) => _inner.name(),
+            PutSyncRunError::PayloadTooLarge(_inner) => _inner.name(),
+            PutSyncRunError::InternalError(_inner) => _inner.name(),
+            PutSyncRunError::Unavailable(_inner) => _inner.name(),
+            PutSyncRunError::ValidationException(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for PutSyncRunError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            PutSyncRunError::NotFound(_inner) => Some(_inner),
+            PutSyncRunError::Forbidden(_inner) => Some(_inner),
+            PutSyncRunError::PayloadTooLarge(_inner) => Some(_inner),
+            PutSyncRunError::InternalError(_inner) => Some(_inner),
+            PutSyncRunError::Unavailable(_inner) => Some(_inner),
+            PutSyncRunError::ValidationException(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::PutSyncRunError {
+    fn from(variant: crate::error::NotFound) -> crate::error::PutSyncRunError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::PutSyncRunError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::PutSyncRunError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::PutSyncRunError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::PutSyncRunError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::PutSyncRunError {
+    fn from(variant: crate::error::InternalError) -> crate::error::PutSyncRunError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::PutSyncRunError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::PutSyncRunError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::PutSyncRunError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::PutSyncRunError {
+        Self::ValidationException(variant)
+    }
+}
+
+/// Error type for the `GetSyncState` operation.
+/// Each variant represents an error that can occur for the `GetSyncState` operation.
+#[derive(::std::fmt::Debug)]
+pub enum GetSyncStateError {
+    /// 名指した物が無い。
+    NotFound(crate::error::NotFound),
+    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+}
+impl ::std::fmt::Display for GetSyncStateError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            GetSyncStateError::NotFound(_inner) => _inner.fmt(f),
+            GetSyncStateError::Forbidden(_inner) => _inner.fmt(f),
+            GetSyncStateError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            GetSyncStateError::InternalError(_inner) => _inner.fmt(f),
+            GetSyncStateError::Unavailable(_inner) => _inner.fmt(f),
+            GetSyncStateError::ValidationException(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl GetSyncStateError {
+    /// Returns `true` if the error kind is `GetSyncStateError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, GetSyncStateError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `GetSyncStateError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, GetSyncStateError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `GetSyncStateError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, GetSyncStateError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `GetSyncStateError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, GetSyncStateError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `GetSyncStateError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, GetSyncStateError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `GetSyncStateError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, GetSyncStateError::ValidationException(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            GetSyncStateError::NotFound(_inner) => _inner.name(),
+            GetSyncStateError::Forbidden(_inner) => _inner.name(),
+            GetSyncStateError::PayloadTooLarge(_inner) => _inner.name(),
+            GetSyncStateError::InternalError(_inner) => _inner.name(),
+            GetSyncStateError::Unavailable(_inner) => _inner.name(),
+            GetSyncStateError::ValidationException(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for GetSyncStateError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            GetSyncStateError::NotFound(_inner) => Some(_inner),
+            GetSyncStateError::Forbidden(_inner) => Some(_inner),
+            GetSyncStateError::PayloadTooLarge(_inner) => Some(_inner),
+            GetSyncStateError::InternalError(_inner) => Some(_inner),
+            GetSyncStateError::Unavailable(_inner) => Some(_inner),
+            GetSyncStateError::ValidationException(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::GetSyncStateError {
+    fn from(variant: crate::error::NotFound) -> crate::error::GetSyncStateError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::GetSyncStateError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::GetSyncStateError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::GetSyncStateError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::GetSyncStateError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::GetSyncStateError {
+    fn from(variant: crate::error::InternalError) -> crate::error::GetSyncStateError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetSyncStateError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::GetSyncStateError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::GetSyncStateError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::GetSyncStateError {
+        Self::ValidationException(variant)
+    }
+}
+
 /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,

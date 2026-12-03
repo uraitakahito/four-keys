@@ -13,6 +13,7 @@ path = "src/main.rs"
 
 [dependencies]
 four_keys_client = { path = "../four-keys-client" }
+four_keys_core = { path = "../core" }
 # 呼ぶ側の crate は既定の HTTP の client を持たない（ci/gen.sh が https の features を外した）ので、TLS の無い client を渡す（callboard と同じ）。
 aws-smithy-http-client = { version = "1.5.3", default-features = false, features = ["default-client"] }
 aws-smithy-types = "1.9.4"
@@ -20,7 +21,8 @@ clap = { version = "4.6", features = ["derive"] }
 serde_json = "1"
 # local-offset: `--at` の時刻を、書いた人の手元の時差で読む（`2026-12-04 21:40`）。
 time = { version = "0.3", features = ["formatting", "parsing", "local-offset"] }
-tokio = { version = "1.54", features = ["rt", "macros"] }
+# process: sync が gh と git を、糸を塞がずに起こす。
+tokio = { version = "1.54", features = ["rt", "macros", "process", "fs"] }
 
 [dev-dependencies]
 four-keys = { path = "../server" }

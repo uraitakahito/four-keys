@@ -195,6 +195,121 @@ impl ListIncidentsOutput {
         crate::output::list_incidents_output::Builder::default()
     }
 }
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct PutChangesOutput {
+    /// 新しく足した数。
+    pub added: i32,
+    /// もうあった数。
+    pub known: i32,
+}
+impl PutChangesOutput {
+    /// 新しく足した数。
+    pub fn added(&self) -> i32 {
+        self.added
+    }
+    /// もうあった数。
+    pub fn known(&self) -> i32 {
+        self.known
+    }
+}
+impl PutChangesOutput {
+    /// Creates a new builder-style object to manufacture [`PutChangesOutput`](crate::output::PutChangesOutput).
+    pub fn builder() -> crate::output::put_changes_output::Builder {
+        crate::output::put_changes_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct PutReleasesOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub added: i32,
+    #[allow(missing_docs)] // documentation missing in model
+    pub known: i32,
+}
+impl PutReleasesOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn added(&self) -> i32 {
+        self.added
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn known(&self) -> i32 {
+        self.known
+    }
+}
+impl PutReleasesOutput {
+    /// Creates a new builder-style object to manufacture [`PutReleasesOutput`](crate::output::PutReleasesOutput).
+    pub fn builder() -> crate::output::put_releases_output::Builder {
+        crate::output::put_releases_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct PutDeploymentCommitsOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub added: i32,
+    #[allow(missing_docs)] // documentation missing in model
+    pub known: i32,
+}
+impl PutDeploymentCommitsOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn added(&self) -> i32 {
+        self.added
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn known(&self) -> i32 {
+        self.known
+    }
+}
+impl PutDeploymentCommitsOutput {
+    /// Creates a new builder-style object to manufacture [`PutDeploymentCommitsOutput`](crate::output::PutDeploymentCommitsOutput).
+    pub fn builder() -> crate::output::put_deployment_commits_output::Builder {
+        crate::output::put_deployment_commits_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct PutSyncRunOutput {}
+impl PutSyncRunOutput {
+    /// Creates a new builder-style object to manufacture [`PutSyncRunOutput`](crate::output::PutSyncRunOutput).
+    pub fn builder() -> crate::output::put_sync_run_output::Builder {
+        crate::output::put_sync_run_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct GetSyncStateOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub runs: ::std::vec::Vec<crate::model::SyncRun>,
+}
+impl GetSyncStateOutput {
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn runs(&self) -> &[crate::model::SyncRun] {
+        use std::ops::Deref;
+        self.runs.deref()
+    }
+}
+impl GetSyncStateOutput {
+    /// Creates a new builder-style object to manufacture [`GetSyncStateOutput`](crate::output::GetSyncStateOutput).
+    pub fn builder() -> crate::output::get_sync_state_output::Builder {
+        crate::output::get_sync_state_output::Builder::default()
+    }
+}
 /// See [`GetHealthOutput`](crate::output::GetHealthOutput).
 pub mod get_health_output {
 
@@ -665,6 +780,282 @@ pub mod list_incidents_output {
                 incidents: self
                     .incidents
                     .ok_or(ConstraintViolation::MissingIncidents)?,
+            })
+        }
+    }
+}
+/// See [`PutChangesOutput`](crate::output::PutChangesOutput).
+pub mod put_changes_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `added` was not provided but it is required when building `PutChangesOutput`.
+        MissingAdded,
+        /// `known` was not provided but it is required when building `PutChangesOutput`.
+        MissingKnown,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingAdded => write!(
+                    f,
+                    "`added` was not provided but it is required when building `PutChangesOutput`"
+                ),
+                ConstraintViolation::MissingKnown => write!(
+                    f,
+                    "`known` was not provided but it is required when building `PutChangesOutput`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::PutChangesOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutChangesOutput`](crate::output::PutChangesOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) added: ::std::option::Option<i32>,
+        pub(crate) known: ::std::option::Option<i32>,
+    }
+    impl Builder {
+        /// 新しく足した数。
+        pub fn added(mut self, input: i32) -> Self {
+            self.added = Some(input);
+            self
+        }
+        /// もうあった数。
+        pub fn known(mut self, input: i32) -> Self {
+            self.known = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`PutChangesOutput`](crate::output::PutChangesOutput).
+        ///
+        /// The builder fails to construct a [`PutChangesOutput`](crate::output::PutChangesOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::PutChangesOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::PutChangesOutput, ConstraintViolation> {
+            Ok(crate::output::PutChangesOutput {
+                added: self.added.ok_or(ConstraintViolation::MissingAdded)?,
+                known: self.known.ok_or(ConstraintViolation::MissingKnown)?,
+            })
+        }
+    }
+}
+/// See [`PutReleasesOutput`](crate::output::PutReleasesOutput).
+pub mod put_releases_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `added` was not provided but it is required when building `PutReleasesOutput`.
+        MissingAdded,
+        /// `known` was not provided but it is required when building `PutReleasesOutput`.
+        MissingKnown,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingAdded => write!(
+                    f,
+                    "`added` was not provided but it is required when building `PutReleasesOutput`"
+                ),
+                ConstraintViolation::MissingKnown => write!(
+                    f,
+                    "`known` was not provided but it is required when building `PutReleasesOutput`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::PutReleasesOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutReleasesOutput`](crate::output::PutReleasesOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) added: ::std::option::Option<i32>,
+        pub(crate) known: ::std::option::Option<i32>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn added(mut self, input: i32) -> Self {
+            self.added = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn known(mut self, input: i32) -> Self {
+            self.known = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`PutReleasesOutput`](crate::output::PutReleasesOutput).
+        ///
+        /// The builder fails to construct a [`PutReleasesOutput`](crate::output::PutReleasesOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::PutReleasesOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::PutReleasesOutput, ConstraintViolation> {
+            Ok(crate::output::PutReleasesOutput {
+                added: self.added.ok_or(ConstraintViolation::MissingAdded)?,
+                known: self.known.ok_or(ConstraintViolation::MissingKnown)?,
+            })
+        }
+    }
+}
+/// See [`PutDeploymentCommitsOutput`](crate::output::PutDeploymentCommitsOutput).
+pub mod put_deployment_commits_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `added` was not provided but it is required when building `PutDeploymentCommitsOutput`.
+        MissingAdded,
+        /// `known` was not provided but it is required when building `PutDeploymentCommitsOutput`.
+        MissingKnown,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingAdded => write!(f, "`added` was not provided but it is required when building `PutDeploymentCommitsOutput`"),
+                ConstraintViolation::MissingKnown => write!(f, "`known` was not provided but it is required when building `PutDeploymentCommitsOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::PutDeploymentCommitsOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutDeploymentCommitsOutput`](crate::output::PutDeploymentCommitsOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) added: ::std::option::Option<i32>,
+        pub(crate) known: ::std::option::Option<i32>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn added(mut self, input: i32) -> Self {
+            self.added = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn known(mut self, input: i32) -> Self {
+            self.known = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`PutDeploymentCommitsOutput`](crate::output::PutDeploymentCommitsOutput).
+        ///
+        /// The builder fails to construct a [`PutDeploymentCommitsOutput`](crate::output::PutDeploymentCommitsOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(
+            self,
+        ) -> Result<crate::output::PutDeploymentCommitsOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::PutDeploymentCommitsOutput, ConstraintViolation> {
+            Ok(crate::output::PutDeploymentCommitsOutput {
+                added: self.added.ok_or(ConstraintViolation::MissingAdded)?,
+                known: self.known.ok_or(ConstraintViolation::MissingKnown)?,
+            })
+        }
+    }
+}
+/// See [`PutSyncRunOutput`](crate::output::PutSyncRunOutput).
+pub mod put_sync_run_output {
+
+    impl ::std::convert::From<Builder> for crate::output::PutSyncRunOutput {
+        fn from(builder: Builder) -> Self {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutSyncRunOutput`](crate::output::PutSyncRunOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {}
+    impl Builder {
+        /// Consumes the builder and constructs a [`PutSyncRunOutput`](crate::output::PutSyncRunOutput).
+        pub fn build(self) -> crate::output::PutSyncRunOutput {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(self) -> crate::output::PutSyncRunOutput {
+            crate::output::PutSyncRunOutput {}
+        }
+    }
+}
+/// See [`GetSyncStateOutput`](crate::output::GetSyncStateOutput).
+pub mod get_sync_state_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `runs` was not provided but it is required when building `GetSyncStateOutput`.
+        MissingRuns,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingRuns => write!(
+                    f,
+                    "`runs` was not provided but it is required when building `GetSyncStateOutput`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::GetSyncStateOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetSyncStateOutput`](crate::output::GetSyncStateOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) runs: ::std::option::Option<::std::vec::Vec<crate::model::SyncRun>>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn runs(mut self, input: ::std::vec::Vec<crate::model::SyncRun>) -> Self {
+            self.runs = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`GetSyncStateOutput`](crate::output::GetSyncStateOutput).
+        ///
+        /// The builder fails to construct a [`GetSyncStateOutput`](crate::output::GetSyncStateOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::GetSyncStateOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::GetSyncStateOutput, ConstraintViolation> {
+            Ok(crate::output::GetSyncStateOutput {
+                runs: self.runs.ok_or(ConstraintViolation::MissingRuns)?,
             })
         }
     }

@@ -82,6 +82,15 @@ pub(crate) fn get_health_output_output_correct_errors(
     builder
 }
 
+pub(crate) fn get_sync_state_output_output_correct_errors(
+    mut builder: crate::operation::get_sync_state::builders::GetSyncStateOutputBuilder,
+) -> crate::operation::get_sync_state::builders::GetSyncStateOutputBuilder {
+    if builder.runs.is_none() {
+        builder.runs = Some(Default::default())
+    }
+    builder
+}
+
 pub(crate) fn list_deployments_output_output_correct_errors(
     mut builder: crate::operation::list_deployments::builders::ListDeploymentsOutputBuilder,
 ) -> crate::operation::list_deployments::builders::ListDeploymentsOutputBuilder {
@@ -123,6 +132,18 @@ pub(crate) fn open_incident_output_output_correct_errors(
     builder
 }
 
+pub(crate) fn put_changes_output_output_correct_errors(
+    mut builder: crate::operation::put_changes::builders::PutChangesOutputBuilder,
+) -> crate::operation::put_changes::builders::PutChangesOutputBuilder {
+    if builder.added.is_none() {
+        builder.added = Some(Default::default())
+    }
+    if builder.known.is_none() {
+        builder.known = Some(Default::default())
+    }
+    builder
+}
+
 pub(crate) fn put_deployment_output_output_correct_errors(
     mut builder: crate::operation::put_deployment::builders::PutDeploymentOutputBuilder,
 ) -> crate::operation::put_deployment::builders::PutDeploymentOutputBuilder {
@@ -136,6 +157,30 @@ pub(crate) fn put_deployment_output_output_correct_errors(
     }
     if builder.created.is_none() {
         builder.created = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn put_deployment_commits_output_output_correct_errors(
+    mut builder: crate::operation::put_deployment_commits::builders::PutDeploymentCommitsOutputBuilder,
+) -> crate::operation::put_deployment_commits::builders::PutDeploymentCommitsOutputBuilder {
+    if builder.added.is_none() {
+        builder.added = Some(Default::default())
+    }
+    if builder.known.is_none() {
+        builder.known = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn put_releases_output_output_correct_errors(
+    mut builder: crate::operation::put_releases::builders::PutReleasesOutputBuilder,
+) -> crate::operation::put_releases::builders::PutReleasesOutputBuilder {
+    if builder.added.is_none() {
+        builder.added = Some(Default::default())
+    }
+    if builder.known.is_none() {
+        builder.known = Some(Default::default())
     }
     builder
 }
@@ -202,6 +247,24 @@ pub(crate) fn repo_correct_errors(
     }
     if builder.updated_at.is_none() {
         builder.updated_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    builder
+}
+
+pub(crate) fn sync_run_correct_errors(
+    mut builder: crate::types::builders::SyncRunBuilder,
+) -> crate::types::builders::SyncRunBuilder {
+    if builder.kind.is_none() {
+        builder.kind = Some(Default::default())
+    }
+    if builder.started_at.is_none() {
+        builder.started_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.finished_at.is_none() {
+        builder.finished_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.summary.is_none() {
+        builder.summary = Some(Default::default())
     }
     builder
 }

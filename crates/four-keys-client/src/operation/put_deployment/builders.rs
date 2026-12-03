@@ -22,7 +22,7 @@ impl crate::operation::put_deployment::builders::PutDeploymentInputBuilder {
 }
 /// Fluent builder constructing a request to `PutDeployment`.
 ///
-/// デプロイを記す（roster の起こし直し・CLI の `four-keys deploy`）。同じ id で同じ中身なら何もしない（送り直しのため）。 版か digest のどちらかが要る。repo は、名か、repo の image の名・前の名から引く。
+/// デプロイを記す（roster の起こし直し・CLI の `four-keys deploy`）。同じ id で同じ中身なら何もしない（送り直しのため）。 版・digest・sha のどれかが要る（merge をデプロイと数える repo は sha だけ）。repo は、名か、repo の image の名・前の名から引く。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct PutDeploymentFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,

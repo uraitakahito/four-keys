@@ -3,7 +3,10 @@
 //! - server の URL は `FOUR_KEYS_URL`（既定 `http://127.0.0.1:8807`）か `--url`。
 //! - repo は `owner/name` か、名の最後の部分（`pagetray`）。最後の部分は、足した repo の中で 1 つに決まる時だけ使える。
 //! - 時刻（`--at`）は RFC 3339（`2026-12-04T12:40:00Z`）か、手元の時差で読む `2026-12-04 21:40`（秒は書いてもよい）。
+pub mod sync;
+
 use std::fmt::Write as _;
+use std::path::PathBuf;
 use std::time::Duration;
 
 use aws_smithy_types::DateTime;
@@ -17,10 +20,11 @@ use four_keys_client::{Client, Config};
 use time::format_description::well_known::Rfc3339;
 use time::{OffsetDateTime, PrimitiveDateTime, UtcOffset};
 
-/// 1 度の送りにかけてよい長さ。
-const ATTEMPT_TIMEOUT: Duration = Duration::from_secs(4);
+/// 1 度の送りにかけてよい長さ。server の時間切れ（5 秒。答えは 503）より長くして、server の 503 を受けて送り直す
+/// （短いと、server が 4〜5 秒かかる時に client が先に切り、server の訳の字が見えないまま 3 度とも切る）。
+const ATTEMPT_TIMEOUT: Duration = Duration::from_secs(6);
 /// 1 つの命令（送り直しを含む）にかけてよい長さ。
-const TIMEOUT: Duration = Duration::from_secs(15);
+const TIMEOUT: Duration = Duration::from_secs(20);
 /// 送る回数の上限（時間切れ・503 など、送り直せば通る見込みの物だけを送り直す）。
 const ATTEMPTS: u32 = 3;
 
@@ -63,6 +67,27 @@ pub enum Command {
     /// 障害を記す。打つ順: 気づいたら open → 直した版を起こす → 動いたのを見て close。
     #[command(subcommand)]
     Incident(IncidentCommand),
+    /// GitHub（gh の token）と手元の git から、merge した変更・release・デプロイの間の commit を取り込む（前の回の続きから）。
+    Sync {
+        /// この repo だけ（owner/name か名の最後の部分）。
+        #[arg(long)]
+        repo: Option<String>,
+        /// bare clone の置き場（既定 ~/.local/share/four-keys/git）。
+        #[arg(long)]
+        git_dir: Option<PathBuf>,
+    },
+    /// 初めの取り込み: この時より後に merge した変更から取る（前の回の印を使わない）。
+    Init {
+        /// この時より後（2026-11-21 や RFC 3339）。
+        #[arg(long)]
+        since: String,
+        /// この repo だけ（owner/name か名の最後の部分）。
+        #[arg(long)]
+        repo: Option<String>,
+        /// bare clone の置き場（既定 ~/.local/share/four-keys/git）。
+        #[arg(long)]
+        git_dir: Option<PathBuf>,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -166,7 +191,7 @@ impl std::fmt::Display for Failure {
 }
 
 /// 呼ぶ先の誤りを、人に見せる字にする（server の訳の字があればそれ、無ければ繋がらない訳）。
-fn sdk<E>(
+pub(crate) fn sdk<E>(
     what: &str,
     e: four_keys_client::error::SdkError<E, four_keys_client::config::http::HttpResponse>,
 ) -> Failure
@@ -218,6 +243,16 @@ pub fn local_offset() -> UtcOffset {
 
 /// 打った命令を流し、人に見せる字を返す。`now` は「今」（試験は固める）、`offset` は手元の時差。
 pub async fn run(cli: Cli, now: OffsetDateTime, offset: UtcOffset) -> Result<String, Failure> {
+    run_with(cli, now, offset, &sync::Real).await
+}
+
+/// [`run`] の、外の命令（gh と git）を差し替えられる形（試験が作り物を渡す）。
+pub async fn run_with(
+    cli: Cli,
+    now: OffsetDateTime,
+    offset: UtcOffset,
+    tools: &dyn sync::Tools,
+) -> Result<String, Failure> {
     let url = cli
         .url
         .or_else(|| std::env::var("FOUR_KEYS_URL").ok())
@@ -357,7 +392,8 @@ pub async fn run(cli: Cli, now: OffsetDateTime, offset: UtcOffset) -> Result<Str
                     if timed_out {
                         let _ = write!(
                             f.0,
-                            "\n届いたかもしれない。先に four-keys incident list --repo {repo} --open を見る。\n同じ 1 件として打ち直すなら: four-keys incident open {repo} {title:?} --at {stamp} --token {token}{}",
+                            "\n届いたかもしれない。先に four-keys incident list --repo {repo} --open を見る。\n同じ 1 件として打ち直すなら: four-keys incident open {repo} {} --at {stamp} --token {token}{}",
+                            shell_quote(&title),
                             version.map(|v| format!(" --version {v}")).unwrap_or_default()
                         );
                     }
@@ -406,6 +442,40 @@ pub async fn run(cli: Cli, now: OffsetDateTime, offset: UtcOffset) -> Result<Str
                 "閉じた: 障害 {}（終わり = {how}・{end}）\n",
                 i.number()
             ))
+        }
+        Command::Sync { repo, git_dir } => {
+            let repo = match repo {
+                Some(r) => Some(resolve(&client, &r).await?),
+                None => None,
+            };
+            let options = sync::Options {
+                repo,
+                since: None,
+                git_dir: git_dir.map_or_else(sync::default_git_dir, Ok)?,
+            };
+            sync::sync(&client, tools, &options, now).await
+        }
+        Command::Init {
+            since,
+            repo,
+            git_dir,
+        } => {
+            let repo = match repo {
+                Some(r) => Some(resolve(&client, &r).await?),
+                None => None,
+            };
+            // 日だけ（2026-11-21）なら、手元の時差のその日の 0 時。
+            let since = if since.len() == 10 {
+                at(&format!("{since} 00:00"), offset)?
+            } else {
+                at(&since, offset)?
+            };
+            let options = sync::Options {
+                repo,
+                since: Some(since),
+                git_dir: git_dir.map_or_else(sync::default_git_dir, Ok)?,
+            };
+            sync::sync(&client, tools, &options, now).await
         }
         Command::Incident(IncidentCommand::List { repo, open, json }) => {
             let repo = match repo {
@@ -585,6 +655,11 @@ fn timed_out<E, R>(e: &four_keys_client::error::SdkError<E, R>) -> bool {
     }
 }
 
+/// shell の 1 重の引用（'…'。中の ' は '\''）。打ち直しの命令を貼った時に、$・`・\ が展開されないように。
+fn shell_quote(s: &str) -> String {
+    format!("'{}'", s.replace('\'', "'\\''"))
+}
+
 /// 短い hash（FNV-1a 64 bit）。id を長くしないため。
 fn fnv(s: &str) -> u64 {
     s.bytes().fold(0xcbf2_9ce4_8422_2325, |h, b| {
@@ -669,4 +744,22 @@ fn incidents_json(incidents: &[Incident]) -> serde_json::Value {
             })
             .collect(),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{fnv, shell_quote};
+
+    #[test]
+    fn 打ち直しの命令の題は_shell_の_1_重の引用() {
+        assert_eq!(shell_quote("置き場が 503"), "'置き場が 503'");
+        assert_eq!(shell_quote("$HOME と `x` と \\"), "'$HOME と `x` と \\'");
+        assert_eq!(shell_quote("it's"), "'it'\\''s'");
+    }
+
+    #[test]
+    fn id_の_hash_は_repo_と版で替わる() {
+        assert_ne!(fnv("a/b\nv1.0.0"), fnv("a/b\nv1.0.1"));
+        assert_eq!(fnv(""), 0xcbf2_9ce4_8422_2325);
+    }
 }

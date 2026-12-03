@@ -145,6 +145,38 @@ pub struct IncidentRow {
     pub fixed_version: Option<String>,
 }
 
+/// 足す変更（時刻は four-keys の字）。
+pub struct NewChange {
+    pub number: i64,
+    pub title: String,
+    pub author: String,
+    pub is_bot: bool,
+    pub head_ref: String,
+    pub issue_key: Option<String>,
+    pub first_commit_at: Option<String>,
+    pub created_at: String,
+    pub first_review_at: Option<String>,
+    pub merged_at: String,
+    pub merge_sha: String,
+}
+
+/// 足す release。
+pub struct NewRelease {
+    pub tag: String,
+    pub sha: String,
+    pub published_at: String,
+}
+
+/// 取り込みの 1 回。
+#[derive(Debug, Clone, PartialEq, Eq, sqlx::FromRow)]
+pub struct SyncRunRow {
+    pub kind: String,
+    pub cursor: Option<String>,
+    pub started_at: String,
+    pub finished_at: String,
+    pub result: String,
+}
+
 /// デプロイを並べる絞り。
 pub struct DeploymentFilter<'a> {
     pub repo: Option<&'a str>,
@@ -451,5 +483,133 @@ impl Db {
             .bind(number)
             .fetch_optional(&self.write)
             .await
+    }
+
+    // ---- 取り込み ----
+
+    /// merge した変更を足す（repo と番号で 1 件）。足した数と、もうあった数。
+    pub async fn put_changes(
+        &self,
+        repo: &str,
+        changes: &[NewChange],
+    ) -> Result<(i64, i64), WriteError> {
+        let mut tx = self.write.begin().await?;
+        let received = now();
+        let mut added = 0;
+        for c in changes {
+            let r = sqlx::query(
+                "insert into changes(repo, number, title, author, is_bot, head_ref, issue_key, first_commit_at,
+                   created_at, first_review_at, merged_at, merge_sha, received_at)
+                 values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
+                 on conflict(repo, number) do nothing",
+            )
+            .bind(repo)
+            .bind(c.number)
+            .bind(&c.title)
+            .bind(&c.author)
+            .bind(c.is_bot)
+            .bind(&c.head_ref)
+            .bind(&c.issue_key)
+            .bind(&c.first_commit_at)
+            .bind(&c.created_at)
+            .bind(&c.first_review_at)
+            .bind(&c.merged_at)
+            .bind(&c.merge_sha)
+            .bind(&received)
+            .execute(&mut *tx)
+            .await?;
+            added += i64::try_from(r.rows_affected()).unwrap_or(0);
+        }
+        tx.commit().await?;
+        Ok((added, i64::try_from(changes.len()).unwrap_or(0) - added))
+    }
+
+    /// release を足す（repo と tag で 1 件）。
+    pub async fn put_releases(
+        &self,
+        repo: &str,
+        releases: &[NewRelease],
+    ) -> Result<(i64, i64), WriteError> {
+        let mut tx = self.write.begin().await?;
+        let received = now();
+        let mut added = 0;
+        for r in releases {
+            let done = sqlx::query(
+                "insert into releases(repo, tag, sha, published_at, received_at) values (?1, ?2, ?3, ?4, ?5)
+                 on conflict(repo, tag) do nothing",
+            )
+            .bind(repo)
+            .bind(&r.tag)
+            .bind(&r.sha)
+            .bind(&r.published_at)
+            .bind(&received)
+            .execute(&mut *tx)
+            .await?;
+            added += i64::try_from(done.rows_affected()).unwrap_or(0);
+        }
+        tx.commit().await?;
+        Ok((added, i64::try_from(releases.len()).unwrap_or(0) - added))
+    }
+
+    /// デプロイに入った commit を足す（デプロイと commit で 1 件）。デプロイが無ければ断る。
+    pub async fn put_deployment_commits(
+        &self,
+        id: &str,
+        shas: &[String],
+    ) -> Result<(i64, i64), WriteError> {
+        let mut tx = self.write.begin().await?;
+        let known: Option<(String,)> = sqlx::query_as("select id from deployments where id = ?1")
+            .bind(id)
+            .fetch_optional(&mut *tx)
+            .await?;
+        if known.is_none() {
+            return Err(WriteError::NotFound(format!("デプロイ {id} は無い")));
+        }
+        let received = now();
+        let mut added = 0;
+        for sha in shas {
+            let done = sqlx::query(
+                "insert into deployment_commits(deployment_id, sha, received_at) values (?1, ?2, ?3)
+                 on conflict(deployment_id, sha) do nothing",
+            )
+            .bind(id)
+            .bind(sha)
+            .bind(&received)
+            .execute(&mut *tx)
+            .await?;
+            added += i64::try_from(done.rows_affected()).unwrap_or(0);
+        }
+        tx.commit().await?;
+        Ok((added, i64::try_from(shas.len()).unwrap_or(0) - added))
+    }
+
+    /// 取り込みの 1 回を足す。
+    pub async fn put_sync_run(&self, run: &SyncRunRow, repo: &str) -> Result<(), WriteError> {
+        sqlx::query(
+            "insert into sync_runs(repo, kind, cursor, started_at, finished_at, result, received_at)
+             values (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        )
+        .bind(repo)
+        .bind(&run.kind)
+        .bind(&run.cursor)
+        .bind(&run.started_at)
+        .bind(&run.finished_at)
+        .bind(&run.result)
+        .bind(now())
+        .execute(&self.write)
+        .await?;
+        Ok(())
+    }
+
+    /// repo の、種類ごとの最後の取り込みの回。
+    pub async fn sync_state(&self, repo: &str) -> Result<Vec<SyncRunRow>, sqlx::Error> {
+        sqlx::query_as(
+            "select kind, cursor, started_at, finished_at, result from sync_runs s
+             where repo = ?1 and seq = (select max(seq) from sync_runs where repo = s.repo and kind = s.kind)
+             order by kind",
+        )
+        .bind(repo)
+        .fetch_all(&self.read)
+        .await
     }
 }
