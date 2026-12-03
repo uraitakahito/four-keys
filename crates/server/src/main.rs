@@ -17,7 +17,11 @@ async fn main() -> ExitCode {
         );
         return ExitCode::from(2);
     }
-    tracing_subscriber::fmt().with_target(false).init();
+    // 色の制御字は付けない（container の log を grep で読むため。端末に出すことは無い）。
+    tracing_subscriber::fmt()
+        .with_target(false)
+        .with_ansi(false)
+        .init();
     match serve().await {
         Ok(()) => {
             tracing::info!("four-keys stopped");
