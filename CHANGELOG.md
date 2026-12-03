@@ -2,6 +2,10 @@
 
 版ごとに、API（定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。出した移行の file は替えない（`ci/check-migrations.sh`）。
 
+## 0.1.1
+
+API と DB の移行は 0.1.0 と同じ。定義（`model/model/four-keys.smithy`）の GetHealth の試験の例の id を `FourKeysGetHealthRequest`・`FourKeysGetHealthResponse` にした（roster の `cli/gen` は、ほかの repo の定義と 1 度に build するので、castlist の `GetHealthResponse` と重なって落ちた。AI-55 の段 9）。image の smoke に、v0.1.0 が書いた volume をこの版で開いて読む段を足した。image は `ghcr.io/uraitakahito/four-keys:v0.1.1`。
+
 ## 0.1.0
 
 初めの版。image は `ghcr.io/uraitakahito/four-keys:v0.1.0`（arm64）。DB の移行は `0001_init.sql`・`0002_ingest.sql`・`0003_voids.sql`。

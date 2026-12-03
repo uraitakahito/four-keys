@@ -167,11 +167,13 @@ structure Unavailable {
 // ---- 動いているか ----
 
 /// 動いているかと、four-keys の今の時刻。
+// 試験の例の id は、ほかの repo の定義と 1 度に build する所（roster の cli/gen）で重ならないよう、頭に FourKeys を付ける
+// （castlist の GetHealthResponse と重なり、smithy build が落ちた。0.1.1）。
 @readonly
 @http(method: "GET", uri: "/healthz")
 @httpRequestTests([
     {
-        id: "GetHealthRequest"
+        id: "FourKeysGetHealthRequest"
         documentation: "本文も引数も無い"
         protocol: restJson1
         method: "GET"
@@ -180,7 +182,7 @@ structure Unavailable {
 ])
 @httpResponseTests([
     {
-        id: "GetHealthResponse"
+        id: "FourKeysGetHealthResponse"
         documentation: "状態・版・今の時刻を返す"
         protocol: restJson1
         code: 200
