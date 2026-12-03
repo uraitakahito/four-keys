@@ -62,7 +62,7 @@ four-keys sync --repo roster               # 1 つの repo だけ
 - 1 つの repo が落ちても、ほかの repo は続ける（落ちた repo は出力の行に出て、命令は 1 で終わる）。
 - 1 つの変わった物は、数えて飛ばし、repo の取り込みを止めない: 既定でない branch への merge・commit を引けない tag・版と読めない tag の release（`--deploy release` の時）・前と中身の違うデプロイ（tag の付け替え。409）・commit を結べないデプロイ（手元に無い commit）。数は出力の行に出る。
 - 並べた最初のデプロイも、merge なら初めの親から、版のあるデプロイなら前の版の release の tag から、commit を結ぶ。
-- digest だけで起こしたデプロイ（authzdesk）の版は、まだ読まない（ghcr の packages を読むには、`gh` の token に `read:packages` が要る）。
+- digest だけで起こしたデプロイ（authzdesk）の版は、ghcr の packages の記録（`gh api /users/<owner>/packages/container/<名>/versions`。人の package で無ければ `/orgs/…`）の、版と読める tag から読み、その release の tag から commit を引く。`gh` の token に `read:packages` が要る（`gh auth refresh -s read:packages`）。読めなければ（scope が無い・tag の無い digest）、そのデプロイは「sha の読めないデプロイ」に数え、server の記録は替えない。
 
 ## 数を見る
 

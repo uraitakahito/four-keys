@@ -18,11 +18,12 @@ use std::pin::Pin;
 
 use aws_smithy_types::DateTime;
 use four_keys_client::Client;
-use four_keys_client::types::{Change, Release};
+use four_keys_client::types::{Change, Deployment, Release};
 use serde_json::Value;
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 
+use four_keys_core::image::ImageRef;
 use four_keys_core::version::Version;
 
 use crate::{Failure, sdk};
@@ -628,10 +629,17 @@ async fn deployment_commits(
             None => break,
         }
     }
+    let digest_tags = digest_tags(tools, &deployments).await;
     let mut prev: Option<String> = None;
     for d in &deployments {
+        // digest だけで起こしたデプロイは、ghcr の packages の記録の tag を版とする。
+        let version = d
+            .version()
+            .map(str::to_owned)
+            .or_else(|| d.digest().and_then(|g| digest_tags.get(g).cloned()));
         let sha = d.sha().map(str::to_owned).or_else(|| {
-            d.version()
+            version
+                .as_deref()
                 .and_then(|v| tag_sha.get(&canonical(v)).cloned())
         });
         let Some(sha) = sha else {
@@ -645,7 +653,7 @@ async fn deployment_commits(
             Some(before) => Some(before.clone()),
             // 並べた最初のデプロイ。
             None if deploy_from == "merge" => Some(format!("{sha}^1")),
-            None => d.version().and_then(Version::parse).and_then(|v| {
+            None => version.as_deref().and_then(Version::parse).and_then(|v| {
                 by_version
                     .iter()
                     .rev()
@@ -676,6 +684,51 @@ async fn deployment_commits(
         tally.linked += 1;
     }
     Ok(())
+}
+
+/// 版も sha も無い、digest で起こしたデプロイの digest を、ghcr の packages の記録の版の tag に読み替える表。
+/// gh の token に `read:packages` が要る。読めない package（scope が無い・package が無い）は飛ばし、そのデプロイは版の無いまま。
+async fn digest_tags(tools: &dyn Tools, deployments: &[Deployment]) -> HashMap<String, String> {
+    let mut packages: Vec<(String, String)> = deployments
+        .iter()
+        .filter(|d| d.version().is_none() && d.sha().is_none())
+        .filter_map(|d| ImageRef::parse(d.image_ref()?))
+        .filter(|i| i.digest.is_some())
+        .filter_map(|i| {
+            let (owner, package) = i.name.strip_prefix("ghcr.io/")?.split_once('/')?;
+            Some((owner.to_owned(), package.to_owned()))
+        })
+        .collect();
+    packages.sort();
+    packages.dedup();
+    let mut tags = HashMap::new();
+    for (owner, package) in packages {
+        let package = package.replace('/', "%2F");
+        // 人の package と組織の package で道が違う。先に人を引き、無ければ組織を引く。
+        for scope in ["users", "orgs"] {
+            let args = vec![
+                "api".to_owned(),
+                "--paginate".to_owned(),
+                format!("/{scope}/{owner}/packages/container/{package}/versions"),
+                "--jq".to_owned(),
+                r#".[] | "\(.name) \(.metadata.container.tags | join(","))""#.to_owned(),
+            ];
+            let Ok(out) = tools.gh(&args).await else {
+                continue;
+            };
+            for line in out.lines() {
+                let Some((digest, list)) = line.split_once(' ') else {
+                    continue;
+                };
+                // 版と読める tag（`v1.2.3`）だけ。latest などは使わない。
+                if let Some(tag) = list.split(',').find(|t| Version::parse(t).is_some()) {
+                    tags.insert(digest.to_owned(), tag.to_owned());
+                }
+            }
+            break;
+        }
+    }
+    tags
 }
 
 #[allow(clippy::too_many_arguments)]
