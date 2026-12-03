@@ -183,6 +183,7 @@
 //!        .get_sync_state(get_sync_state)
 //!        .list_changes(list_changes)
 //!        .list_deployments(list_deployments)
+//!        .list_gaps(list_gaps)
 //!        .list_incidents(list_incidents)
 //!        .list_repos(list_repos)
 //!        .open_incident(open_incident)
@@ -192,6 +193,8 @@
 //!        .put_releases(put_releases)
 //!        .put_repo(put_repo)
 //!        .put_sync_run(put_sync_run)
+//!        .void_deployment(void_deployment)
+//!        .void_incident(void_incident)
 //!        .build()
 //!        .expect("failed to build an instance of FourKeys");
 //!
@@ -233,6 +236,10 @@
 //!     todo!()
 //! }
 //!
+//! async fn list_gaps(input: input::ListGapsInput) -> Result<output::ListGapsOutput, error::ListGapsError> {
+//!     todo!()
+//! }
+//!
 //! async fn list_incidents(input: input::ListIncidentsInput) -> Result<output::ListIncidentsOutput, error::ListIncidentsError> {
 //!     todo!()
 //! }
@@ -266,6 +273,14 @@
 //! }
 //!
 //! async fn put_sync_run(input: input::PutSyncRunInput) -> Result<output::PutSyncRunOutput, error::PutSyncRunError> {
+//!     todo!()
+//! }
+//!
+//! async fn void_deployment(input: input::VoidDeploymentInput) -> Result<output::VoidDeploymentOutput, error::VoidDeploymentError> {
+//!     todo!()
+//! }
+//!
+//! async fn void_incident(input: input::VoidIncidentInput) -> Result<output::VoidIncidentOutput, error::VoidIncidentError> {
 //!     todo!()
 //! }
 //!

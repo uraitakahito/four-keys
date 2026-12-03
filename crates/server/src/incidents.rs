@@ -3,10 +3,16 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use four_keys_core::incident::{DeploymentAt, IncidentAt, caused_by, ended_at};
-use four_keys_sdk::error::{CloseIncidentError, ListIncidentsError, OpenIncidentError};
-use four_keys_sdk::input::{CloseIncidentInput, ListIncidentsInput, OpenIncidentInput};
+use four_keys_sdk::error::{
+    CloseIncidentError, ListIncidentsError, OpenIncidentError, VoidIncidentError,
+};
+use four_keys_sdk::input::{
+    CloseIncidentInput, ListIncidentsInput, OpenIncidentInput, VoidIncidentInput,
+};
 use four_keys_sdk::model::Incident;
-use four_keys_sdk::output::{CloseIncidentOutput, ListIncidentsOutput, OpenIncidentOutput};
+use four_keys_sdk::output::{
+    CloseIncidentOutput, ListIncidentsOutput, OpenIncidentOutput, VoidIncidentOutput,
+};
 
 use crate::db::{Db, DeploymentRow, IncidentRow};
 use crate::errors::Failure;
@@ -135,6 +141,16 @@ pub async fn list_incidents(
         );
     }
     Ok(ListIncidentsOutput { incidents })
+}
+
+pub async fn void_incident(
+    db: Arc<Db>,
+    input: VoidIncidentInput,
+) -> Result<VoidIncidentOutput, VoidIncidentError> {
+    db.put_void("incident", &input.number.to_string(), &input.reason)
+        .await
+        .map_err(|e| Failure::write("VoidIncident", e))?;
+    Ok(VoidIncidentOutput {})
 }
 
 /// 書いた後の 1 つの障害を、結んだ形で読む。

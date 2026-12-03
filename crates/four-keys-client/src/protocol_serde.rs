@@ -44,6 +44,8 @@ pub(crate) mod shape_list_changes;
 
 pub(crate) mod shape_list_deployments;
 
+pub(crate) mod shape_list_gaps;
+
 pub(crate) mod shape_list_incidents;
 
 pub(crate) mod shape_list_repos;
@@ -61,6 +63,10 @@ pub(crate) mod shape_put_releases;
 pub(crate) mod shape_put_repo;
 
 pub(crate) mod shape_put_sync_run;
+
+pub(crate) mod shape_void_deployment;
+
+pub(crate) mod shape_void_incident;
 
 pub(crate) fn or_empty_doc(data: &[u8]) -> &[u8] {
     if data.is_empty() {
@@ -98,6 +104,10 @@ pub(crate) mod shape_put_sync_run_input;
 
 pub(crate) mod shape_unavailable;
 
+pub(crate) mod shape_void_deployment_input;
+
+pub(crate) mod shape_void_incident_input;
+
 pub(crate) mod shape_change;
 
 pub(crate) mod shape_change_lead_list;
@@ -105,6 +115,8 @@ pub(crate) mod shape_change_lead_list;
 pub(crate) mod shape_deployment;
 
 pub(crate) mod shape_deployment_list;
+
+pub(crate) mod shape_gap_list;
 
 pub(crate) mod shape_incident;
 
@@ -121,6 +133,8 @@ pub(crate) mod shape_repo_numbers_list;
 pub(crate) mod shape_sync_run_list;
 
 pub(crate) mod shape_change_lead;
+
+pub(crate) mod shape_gap;
 
 pub(crate) mod shape_image_aliases;
 

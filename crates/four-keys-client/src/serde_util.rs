@@ -124,6 +124,15 @@ pub(crate) fn list_deployments_output_output_correct_errors(
     builder
 }
 
+pub(crate) fn list_gaps_output_output_correct_errors(
+    mut builder: crate::operation::list_gaps::builders::ListGapsOutputBuilder,
+) -> crate::operation::list_gaps::builders::ListGapsOutputBuilder {
+    if builder.gaps.is_none() {
+        builder.gaps = Some(Default::default())
+    }
+    builder
+}
+
 pub(crate) fn list_incidents_output_output_correct_errors(
     mut builder: crate::operation::list_incidents::builders::ListIncidentsOutputBuilder,
 ) -> crate::operation::list_incidents::builders::ListIncidentsOutputBuilder {
@@ -305,6 +314,21 @@ pub(crate) fn change_lead_correct_errors(
     builder
 }
 
+pub(crate) fn gap_correct_errors(
+    mut builder: crate::types::builders::GapBuilder,
+) -> crate::types::builders::GapBuilder {
+    if builder.repo.is_none() {
+        builder.repo = Some(Default::default())
+    }
+    if builder.kind.is_none() {
+        builder.kind = Some(Default::default())
+    }
+    if builder.at.is_none() {
+        builder.at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    builder
+}
+
 pub(crate) fn repo_numbers_correct_errors(
     mut builder: crate::types::builders::RepoNumbersBuilder,
 ) -> crate::types::builders::RepoNumbersBuilder {
@@ -360,6 +384,9 @@ pub(crate) fn numbers_correct_errors(
     }
     if builder.failed_deployments.is_none() {
         builder.failed_deployments = Some(Default::default())
+    }
+    if builder.inferred_failed_deployments.is_none() {
+        builder.inferred_failed_deployments = Some(Default::default())
     }
     if builder.changes.is_none() {
         builder.changes = Some(Default::default())

@@ -1,7 +1,7 @@
 $version: "2"
 
 // four-keys の API の定義。server の骨（crates/four-keys-sdk/）と、CLI が使う呼ぶ側の crate（crates/four-keys-client/）を、
-// ここから ci/gen.sh で作る。操作は段ごとに足す（段 3・4: repo・デプロイ・障害。段 5: 取り込み。段 6: 数。候補は段 7）。
+// ここから ci/gen.sh で作る。操作は段ごとに足す（段 3・4: repo・デプロイ・障害。段 5: 取り込み。段 6: 数。段 7: 推し量り・候補・取り消し）。
 namespace dev.fourkeys
 
 use aws.protocols#restJson1
@@ -30,6 +30,9 @@ service FourKeys {
         GetSyncState
         GetMetrics
         ListChanges
+        ListGaps
+        VoidIncident
+        VoidDeployment
     ]
     errors: [
         Forbidden
@@ -733,9 +736,13 @@ structure Numbers {
     @required
     deployments: Integer
 
-    /// 障害が結ばれた、数えたデプロイ。
+    /// 障害が結ばれた、数えたデプロイ（推し量りの障害も含む）。
     @required
     failedDeployments: Integer
+
+    /// failedDeployments のうち、推し量りの障害だけが結ばれた物。
+    @required
+    inferredFailedDeployments: Integer
 
     /// リードタイムを数えた変更（bot を除く。数えたデプロイに入った物）。
     @required
@@ -815,12 +822,22 @@ list RepoNumbersList {
 
 /// 4 つの数を、repo ごと・週ごと（ISO の週・UTC）と窓の全体で返す。
 /// 窓は `from` を含み `to` を含まない。書かなければ、`to` は今の週の終わり（次の月曜）、`from` はその 12 週前。
+/// 推し量り（起こし直しの記録が無い release のデプロイ・記し始める前の直しの版の障害）は、既定で変更障害率とデプロイの頻度に入れ、
+/// 復元時間には入れない。
 @readonly
 @http(method: "GET", uri: "/api/metrics", code: 200)
 operation GetMetrics {
     input := {
         @httpQuery("repo")
         repo: RepoName
+
+        /// true なら推し量りをみな使わない（記した物だけで数える）。
+        @httpQuery("recordedOnly")
+        recordedOnly: Boolean
+
+        /// true なら推し量りの障害を復元時間にも混ぜる。
+        @httpQuery("withInferred")
+        withInferred: Boolean
 
         @httpQuery("from")
         from: DateTime
@@ -913,5 +930,96 @@ operation ListChanges {
     }
     errors: [
         NotFound
+    ]
+}
+
+// ---- 記し忘れの候補と取り消し（段 7） ----
+
+/// 候補の種類: `fix-without-incident`（直しの版のデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても
+/// 閉じていない障害）・`unknown-version`（版の読めないデプロイ）。
+@pattern("^(fix-without-incident|open-too-long|unknown-version)$")
+string GapKindName
+
+structure Gap {
+    @required
+    repo: RepoName
+
+    @required
+    kind: GapKindName
+
+    /// デプロイが動き始めた時か、障害の始まり。
+    @required
+    at: DateTime
+
+    deploymentId: DeploymentId
+
+    /// 版（直しの版の候補）か digest（版の読めない候補）。
+    what: String
+
+    /// 障害の番号（閉じていない候補）。
+    incident: IncidentNumber
+
+    /// 前の版（直しの版の候補。障害を開く時に名指す版）。
+    previousVersion: Version
+}
+
+list GapList {
+    member: Gap
+}
+
+/// 記し忘れの候補（repo の記し始めた時より後の物。閉じていない障害はみな）。
+@readonly
+@http(method: "GET", uri: "/api/gaps", code: 200)
+operation ListGaps {
+    input := {
+        @httpQuery("repo")
+        repo: RepoName
+    }
+    output := {
+        @required
+        gaps: GapList
+    }
+    errors: [
+        NotFound
+    ]
+}
+
+/// 取り消しの訳。
+@length(min: 1, max: 500)
+string VoidReason
+
+/// 間違えて記した障害を取り消す（行は消さず、取り消しの行を足す。数・一覧・候補から除く）。同じ障害の 2 度目は 409。
+@http(method: "POST", uri: "/api/incidents/{number}/void", code: 200)
+operation VoidIncident {
+    input := {
+        @required
+        @httpLabel
+        number: IncidentNumber
+
+        @required
+        reason: VoidReason
+    }
+    output := {}
+    errors: [
+        NotFound
+        Conflict
+    ]
+}
+
+/// 間違えて記したデプロイを取り消す（行は消さず、取り消しの行を足す。数・一覧・候補から除く）。同じデプロイの 2 度目は 409。
+@http(method: "POST", uri: "/api/deployments/{id}/void", code: 200)
+operation VoidDeployment {
+    input := {
+        @required
+        @httpLabel
+        id: DeploymentId
+
+        @required
+        reason: VoidReason
+    }
+    output := {}
+    errors: [
+        NotFound
+        Conflict
     ]
 }

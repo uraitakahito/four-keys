@@ -9,6 +9,7 @@ pub struct FourKeysBuilder<Body, L, HttpPl, ModelPl> {
     get_sync_state: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_changes: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_deployments: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    list_gaps: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_incidents: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_repos: Option<::aws_smithy_http_server::routing::Route<Body>>,
     open_incident: Option<::aws_smithy_http_server::routing::Route<Body>>,
@@ -18,6 +19,8 @@ pub struct FourKeysBuilder<Body, L, HttpPl, ModelPl> {
     put_releases: Option<::aws_smithy_http_server::routing::Route<Body>>,
     put_repo: Option<::aws_smithy_http_server::routing::Route<Body>>,
     put_sync_run: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    void_deployment: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    void_incident: Option<::aws_smithy_http_server::routing::Route<Body>>,
     layer: L,
     http_plugin: HttpPl,
     model_plugin: ModelPl,
@@ -1065,6 +1068,180 @@ impl<Body, L, HttpPl, ModelPl> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
         S::Future: Send + 'static,
     {
         self.list_deployments = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
+    /// Sets the [`ListGaps`](crate::operation_shape::ListGaps) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use four_keys_sdk::{FourKeys, FourKeysConfig};
+    ///
+    /// use four_keys_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::ListGapsInput) -> Result<output::ListGapsOutput, error::ListGapsError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = FourKeysConfig::builder().build();
+    /// let app = FourKeys::builder(config)
+    ///     .list_gaps(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: FourKeys<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn list_gaps<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::ListGaps, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::ListGaps,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::ListGaps, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::ListGaps,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::ListGaps,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    FourKeys<L>,
+                                    crate::operation_shape::ListGaps,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::ListGaps::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.fourkeys#ListGaps",
+                        "dev.fourkeys",
+                        "ListGaps",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.fourkeys#ListGaps",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.list_gaps_custom(svc)
+    }
+
+    /// Sets the [`ListGaps`](crate::operation_shape::ListGaps) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use four_keys_sdk::{FourKeys, FourKeysConfig};
+    ///
+    /// use four_keys_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::ListGapsInput) -> Result<output::ListGapsOutput, error::ListGapsError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = FourKeysConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = FourKeys::builder(config)
+    ///     .list_gaps_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: FourKeys<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn list_gaps_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::ListGaps, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::ListGaps,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::ListGaps, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::ListGaps,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::ListGaps,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    FourKeys<L>,
+                                    crate::operation_shape::ListGaps,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::ListGaps::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.fourkeys#ListGaps",
+                        "dev.fourkeys",
+                        "ListGaps",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.fourkeys#ListGaps",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.list_gaps_custom(svc)
+    }
+
+    /// Sets the [`ListGaps`](crate::operation_shape::ListGaps) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn list_gaps_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.list_gaps = Some(::aws_smithy_http_server::routing::Route::new(svc));
         self
     }
 
@@ -2633,6 +2810,354 @@ impl<Body, L, HttpPl, ModelPl> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
         self.put_sync_run = Some(::aws_smithy_http_server::routing::Route::new(svc));
         self
     }
+
+    /// Sets the [`VoidDeployment`](crate::operation_shape::VoidDeployment) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use four_keys_sdk::{FourKeys, FourKeysConfig};
+    ///
+    /// use four_keys_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::VoidDeploymentInput) -> Result<output::VoidDeploymentOutput, error::VoidDeploymentError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = FourKeysConfig::builder().build();
+    /// let app = FourKeys::builder(config)
+    ///     .void_deployment(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: FourKeys<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn void_deployment<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::VoidDeployment, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::VoidDeployment,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::VoidDeployment, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::VoidDeployment,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::VoidDeployment,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    FourKeys<L>,
+                                    crate::operation_shape::VoidDeployment,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::VoidDeployment::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.fourkeys#VoidDeployment",
+                        "dev.fourkeys",
+                        "VoidDeployment",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.fourkeys#VoidDeployment",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.void_deployment_custom(svc)
+    }
+
+    /// Sets the [`VoidDeployment`](crate::operation_shape::VoidDeployment) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use four_keys_sdk::{FourKeys, FourKeysConfig};
+    ///
+    /// use four_keys_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::VoidDeploymentInput) -> Result<output::VoidDeploymentOutput, error::VoidDeploymentError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = FourKeysConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = FourKeys::builder(config)
+    ///     .void_deployment_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: FourKeys<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn void_deployment_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::VoidDeployment, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::VoidDeployment,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::VoidDeployment, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::VoidDeployment,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::VoidDeployment,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    FourKeys<L>,
+                                    crate::operation_shape::VoidDeployment,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::VoidDeployment::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.fourkeys#VoidDeployment",
+                        "dev.fourkeys",
+                        "VoidDeployment",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.fourkeys#VoidDeployment",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.void_deployment_custom(svc)
+    }
+
+    /// Sets the [`VoidDeployment`](crate::operation_shape::VoidDeployment) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn void_deployment_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.void_deployment = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
+    /// Sets the [`VoidIncident`](crate::operation_shape::VoidIncident) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use four_keys_sdk::{FourKeys, FourKeysConfig};
+    ///
+    /// use four_keys_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::VoidIncidentInput) -> Result<output::VoidIncidentOutput, error::VoidIncidentError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = FourKeysConfig::builder().build();
+    /// let app = FourKeys::builder(config)
+    ///     .void_incident(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: FourKeys<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn void_incident<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::VoidIncident, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::VoidIncident,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::VoidIncident, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::VoidIncident,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::VoidIncident,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    FourKeys<L>,
+                                    crate::operation_shape::VoidIncident,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::VoidIncident::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.fourkeys#VoidIncident",
+                        "dev.fourkeys",
+                        "VoidIncident",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.fourkeys#VoidIncident",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.void_incident_custom(svc)
+    }
+
+    /// Sets the [`VoidIncident`](crate::operation_shape::VoidIncident) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use four_keys_sdk::{FourKeys, FourKeysConfig};
+    ///
+    /// use four_keys_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::VoidIncidentInput) -> Result<output::VoidIncidentOutput, error::VoidIncidentError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = FourKeysConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = FourKeys::builder(config)
+    ///     .void_incident_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: FourKeys<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn void_incident_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::VoidIncident, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::VoidIncident,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::VoidIncident, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::VoidIncident,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::VoidIncident,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    FourKeys<L>,
+                                    crate::operation_shape::VoidIncident,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::VoidIncident::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.fourkeys#VoidIncident",
+                        "dev.fourkeys",
+                        "VoidIncident",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.fourkeys#VoidIncident",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.void_incident_custom(svc)
+    }
+
+    /// Sets the [`VoidIncident`](crate::operation_shape::VoidIncident) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn void_incident_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.void_incident = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
 }
 
 impl<Body, L, HttpPl, ModelPl> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
@@ -2689,6 +3214,10 @@ impl<Body, L, HttpPl, ModelPl> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
                     ".list_deployments()",
                 );
             }
+            if self.list_gaps.is_none() {
+                missing_operation_names
+                    .insert(crate::operation_shape::ListGaps::ID, ".list_gaps()");
+            }
             if self.list_incidents.is_none() {
                 missing_operation_names.insert(
                     crate::operation_shape::ListIncidents::ID,
@@ -2730,6 +3259,16 @@ impl<Body, L, HttpPl, ModelPl> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
                 missing_operation_names
                     .insert(crate::operation_shape::PutSyncRun::ID, ".put_sync_run()");
             }
+            if self.void_deployment.is_none() {
+                missing_operation_names.insert(
+                    crate::operation_shape::VoidDeployment::ID,
+                    ".void_deployment()",
+                );
+            }
+            if self.void_incident.is_none() {
+                missing_operation_names
+                    .insert(crate::operation_shape::VoidIncident::ID, ".void_incident()");
+            }
             if !missing_operation_names.is_empty() {
                 return Err(MissingOperationsError {
                     operation_names2setter_methods: missing_operation_names,
@@ -2748,6 +3287,7 @@ impl<Body, L, HttpPl, ModelPl> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
             crate::model::DeploymentSource::compile_regex();
             crate::model::ClientToken::compile_regex();
             crate::model::SyncKind::compile_regex();
+            crate::model::GapKindName::compile_regex();
             crate::model::LevelName::compile_regex();
 
             ::aws_smithy_http_server::protocol::rest::router::RestRouter::from_iter([
@@ -2774,6 +3314,10 @@ impl<Body, L, HttpPl, ModelPl> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
                 (
                     request_specs::list_deployments(),
                     self.list_deployments.expect(unexpected_error_msg),
+                ),
+                (
+                    request_specs::list_gaps(),
+                    self.list_gaps.expect(unexpected_error_msg),
                 ),
                 (
                     request_specs::list_incidents(),
@@ -2810,6 +3354,14 @@ impl<Body, L, HttpPl, ModelPl> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
                 (
                     request_specs::put_sync_run(),
                     self.put_sync_run.expect(unexpected_error_msg),
+                ),
+                (
+                    request_specs::void_deployment(),
+                    self.void_deployment.expect(unexpected_error_msg),
+                ),
+                (
+                    request_specs::void_incident(),
+                    self.void_incident.expect(unexpected_error_msg),
                 ),
             ])
         };
@@ -2891,6 +3443,15 @@ impl<Body, L, HttpPl, ModelPl> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
                 }),
             ),
             (
+                request_specs::list_gaps(),
+                self.list_gaps.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
                 request_specs::list_incidents(),
                 self.list_incidents.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
@@ -2965,6 +3526,24 @@ impl<Body, L, HttpPl, ModelPl> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
             (
                 request_specs::put_sync_run(),
                 self.put_sync_run.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
+                request_specs::void_deployment(),
+                self.void_deployment.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
+                request_specs::void_incident(),
+                self.void_incident.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
                         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
                     >::default();
@@ -3102,6 +3681,21 @@ mod request_specs {
                             ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("deployments")),
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
+    pub(super) fn list_gaps() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::GET,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("gaps")),
 ]),
                             ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
 ])
@@ -3259,6 +3853,41 @@ mod request_specs {
                     ),
                 )
     }
+    pub(super) fn void_deployment() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec
+    {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::POST,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("deployments")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("void")),
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
+    pub(super) fn void_incident() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::POST,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("incidents")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("void")),
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
 }
 
 /// 開発の Four Keys（デプロイの頻度・変更のリードタイム・変更障害率・復元時間）を数えるサーバー。 受けるのは、この機械の中からの要求（`Host` が 127.0.0.1・localhost）だけ。
@@ -3296,6 +3925,7 @@ impl FourKeys<()> {
             get_sync_state: None,
             list_changes: None,
             list_deployments: None,
+            list_gaps: None,
             list_incidents: None,
             list_repos: None,
             open_incident: None,
@@ -3305,6 +3935,8 @@ impl FourKeys<()> {
             put_releases: None,
             put_repo: None,
             put_sync_run: None,
+            void_deployment: None,
+            void_incident: None,
             layer: config.layers,
             http_plugin: config.http_plugins,
             model_plugin: config.model_plugins,
@@ -3338,6 +3970,7 @@ impl FourKeys<()> {
             get_sync_state: None,
             list_changes: None,
             list_deployments: None,
+            list_gaps: None,
             list_incidents: None,
             list_repos: None,
             open_incident: None,
@@ -3347,6 +3980,8 @@ impl FourKeys<()> {
             put_releases: None,
             put_repo: None,
             put_sync_run: None,
+            void_deployment: None,
+            void_incident: None,
             layer: ::tower::layer::util::Identity::new(),
             http_plugin,
             model_plugin,
@@ -3475,6 +4110,7 @@ pub enum Operation {
     GetSyncState,
     ListChanges,
     ListDeployments,
+    ListGaps,
     ListIncidents,
     ListRepos,
     OpenIncident,
@@ -3484,6 +4120,8 @@ pub enum Operation {
     PutReleases,
     PutRepo,
     PutSyncRun,
+    VoidDeployment,
+    VoidIncident,
 }
 
 impl Operation {
@@ -3519,6 +4157,11 @@ impl Operation {
                 "dev.fourkeys#ListDeployments",
                 "dev.fourkeys",
                 "ListDeployments",
+            ),
+            Operation::ListGaps => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "dev.fourkeys#ListGaps",
+                "dev.fourkeys",
+                "ListGaps",
             ),
             Operation::ListIncidents => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "dev.fourkeys#ListIncidents",
@@ -3565,6 +4208,16 @@ impl Operation {
                 "dev.fourkeys",
                 "PutSyncRun",
             ),
+            Operation::VoidDeployment => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "dev.fourkeys#VoidDeployment",
+                "dev.fourkeys",
+                "VoidDeployment",
+            ),
+            Operation::VoidIncident => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "dev.fourkeys#VoidIncident",
+                "dev.fourkeys",
+                "VoidIncident",
+            ),
         }
     }
 }
@@ -3598,6 +4251,11 @@ impl<L>
     for FourKeys<L>
 {
     const VALUE: Operation = Operation::ListDeployments;
+}
+impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::ListGaps>
+    for FourKeys<L>
+{
+    const VALUE: Operation = Operation::ListGaps;
 }
 impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::ListIncidents>
     for FourKeys<L>
@@ -3645,6 +4303,16 @@ impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_sh
     for FourKeys<L>
 {
     const VALUE: Operation = Operation::PutSyncRun;
+}
+impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::VoidDeployment>
+    for FourKeys<L>
+{
+    const VALUE: Operation = Operation::VoidDeployment;
+}
+impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::VoidIncident>
+    for FourKeys<L>
+{
+    const VALUE: Operation = Operation::VoidIncident;
 }
 
 impl<S> ::aws_smithy_http_server::service::ServiceShape for FourKeys<S> {
@@ -3888,6 +4556,15 @@ macro_rules! scope {
                             scope! { @ $ name, $ contains (ListDeployments $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
+                        // ListGaps match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (ListGaps $($ member: ident)*) ($($ temp: ident)*) (ListGaps $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // ListGaps match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (ListGaps $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (ListGaps $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
                         // ListIncidents match found, pop from both `member` and `not_member`
                         (@ $ name: ident, $ contains: ident (ListIncidents $($ member: ident)*) ($($ temp: ident)*) (ListIncidents $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
@@ -3969,6 +4646,24 @@ macro_rules! scope {
                             scope! { @ $ name, $ contains (PutSyncRun $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
+                        // VoidDeployment match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (VoidDeployment $($ member: ident)*) ($($ temp: ident)*) (VoidDeployment $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // VoidDeployment match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (VoidDeployment $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (VoidDeployment $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
+                        // VoidIncident match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (VoidIncident $($ member: ident)*) ($($ temp: ident)*) (VoidIncident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // VoidIncident match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (VoidIncident $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (VoidIncident $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
                     (
                         $(#[$ attrs:meta])*
                         $ vis:vis struct $ name:ident {
@@ -3983,7 +4678,7 @@ macro_rules! scope {
                                 excludes: []
                             }
                         }
-                        scope! { @ $ name, False ($($ include)*) () (CloseIncident GetHealth GetMetrics GetSyncState ListChanges ListDeployments ListIncidents ListRepos OpenIncident PutChanges PutDeployment PutDeploymentCommits PutReleases PutRepo PutSyncRun) }
+                        scope! { @ $ name, False ($($ include)*) () (CloseIncident GetHealth GetMetrics GetSyncState ListChanges ListDeployments ListGaps ListIncidents ListRepos OpenIncident PutChanges PutDeployment PutDeploymentCommits PutReleases PutRepo PutSyncRun VoidDeployment VoidIncident) }
                     };
                     (
                         $(#[$ attrs:meta])*
@@ -4000,6 +4695,6 @@ macro_rules! scope {
                                 excludes: [$($ exclude),*]
                             }
                         }
-                        scope! { @ $ name, True ($($ exclude)*) () (CloseIncident GetHealth GetMetrics GetSyncState ListChanges ListDeployments ListIncidents ListRepos OpenIncident PutChanges PutDeployment PutDeploymentCommits PutReleases PutRepo PutSyncRun) }
+                        scope! { @ $ name, True ($($ exclude)*) () (CloseIncident GetHealth GetMetrics GetSyncState ListChanges ListDeployments ListGaps ListIncidents ListRepos OpenIncident PutChanges PutDeployment PutDeploymentCommits PutReleases PutRepo PutSyncRun VoidDeployment VoidIncident) }
                     };
                 }

@@ -1813,6 +1813,81 @@ mod test_sync_kind {
     }
 }
 
+/// 取り消しの訳。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`VoidReason::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct VoidReason(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl VoidReason {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl VoidReason {
+    fn check_length(
+        string: &str,
+    ) -> ::std::result::Result<(), crate::model::void_reason_internal::ConstraintViolation> {
+        let length = string.chars().count();
+
+        if (1..=500).contains(&length) {
+            Ok(())
+        } else {
+            Err(crate::model::void_reason_internal::ConstraintViolation::Length(length))
+        }
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for VoidReason {
+    type Error = crate::model::void_reason_internal::ConstraintViolation;
+
+    /// Constructs a `VoidReason` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        Self::check_length(&value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for VoidReason {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::VoidReason>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for VoidReason {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<VoidReason> for ::std::string::String {
+    fn from(value: VoidReason) -> Self {
+        value.into_inner()
+    }
+}
+
 /// Describes one specific validation failure for an input member.
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
@@ -2194,13 +2269,84 @@ impl ChangeLead {
     }
 }
 
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct Gap {
+    /// repo の名: `<owner>
+    /// /
+    /// <name>
+    /// `（GitHub の名と同じ字）。
+    /// </name>
+    /// </owner>
+    pub repo: ::std::string::String,
+    /// 候補の種類: `fix-without-incident`（直しの版のデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（版の読めないデプロイ）。
+    pub kind: ::std::string::String,
+    /// デプロイが動き始めた時か、障害の始まり。
+    pub at: ::aws_smithy_types::DateTime,
+    /// 送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。
+    pub deployment_id: ::std::option::Option<::std::string::String>,
+    /// 版（直しの版の候補）か digest（版の読めない候補）。
+    pub what: ::std::option::Option<::std::string::String>,
+    /// 障害の番号（閉じていない候補）。
+    pub incident: ::std::option::Option<i64>,
+    /// 前の版（直しの版の候補。障害を開く時に名指す版）。
+    pub previous_version: ::std::option::Option<::std::string::String>,
+}
+impl Gap {
+    /// repo の名: `<owner>
+    /// /
+    /// <name>
+    /// `（GitHub の名と同じ字）。
+    /// </name>
+    /// </owner>
+    pub fn repo(&self) -> &str {
+        use std::ops::Deref;
+        self.repo.deref()
+    }
+    /// 候補の種類: `fix-without-incident`（直しの版のデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（版の読めないデプロイ）。
+    pub fn kind(&self) -> &str {
+        use std::ops::Deref;
+        self.kind.deref()
+    }
+    /// デプロイが動き始めた時か、障害の始まり。
+    pub fn at(&self) -> &::aws_smithy_types::DateTime {
+        &self.at
+    }
+    /// 送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。
+    pub fn deployment_id(&self) -> ::std::option::Option<&str> {
+        self.deployment_id.as_deref()
+    }
+    /// 版（直しの版の候補）か digest（版の読めない候補）。
+    pub fn what(&self) -> ::std::option::Option<&str> {
+        self.what.as_deref()
+    }
+    /// 障害の番号（閉じていない候補）。
+    pub fn incident(&self) -> ::std::option::Option<i64> {
+        self.incident
+    }
+    /// 前の版（直しの版の候補。障害を開く時に名指す版）。
+    pub fn previous_version(&self) -> ::std::option::Option<&str> {
+        self.previous_version.as_deref()
+    }
+}
+impl Gap {
+    /// Creates a new builder-style object to manufacture [`Gap`](crate::model::Gap).
+    pub fn builder() -> crate::model::gap::Builder {
+        crate::model::gap::Builder::default()
+    }
+}
+
 /// 数（週 1 つ、か窓の全体）。中央値は時間。元が無ければ空。
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct Numbers {
     /// 数えたデプロイ（container の repo は、前と違う版が動き始めた時だけ）。
     pub deployments: i32,
-    /// 障害が結ばれた、数えたデプロイ。
+    /// 障害が結ばれた、数えたデプロイ（推し量りの障害も含む）。
     pub failed_deployments: i32,
+    /// failedDeployments のうち、推し量りの障害だけが結ばれた物。
+    pub inferred_failed_deployments: i32,
     /// リードタイムを数えた変更（bot を除く。数えたデプロイに入った物）。
     pub changes: i32,
     /// 変更のリードタイム（最初の commit → その変更を含むデプロイ）の中央値。
@@ -2225,9 +2371,13 @@ impl Numbers {
     pub fn deployments(&self) -> i32 {
         self.deployments
     }
-    /// 障害が結ばれた、数えたデプロイ。
+    /// 障害が結ばれた、数えたデプロイ（推し量りの障害も含む）。
     pub fn failed_deployments(&self) -> i32 {
         self.failed_deployments
+    }
+    /// failedDeployments のうち、推し量りの障害だけが結ばれた物。
+    pub fn inferred_failed_deployments(&self) -> i32 {
+        self.inferred_failed_deployments
     }
     /// リードタイムを数えた変更（bot を除く。数えたデプロイに入った物）。
     pub fn changes(&self) -> i32 {
@@ -2309,6 +2459,102 @@ impl Levels {
     /// Creates a new builder-style object to manufacture [`Levels`](crate::model::Levels).
     pub fn builder() -> crate::model::levels::Builder {
         crate::model::levels::Builder::default()
+    }
+}
+
+/// 候補の種類: `fix-without-incident`（直しの版のデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（版の読めないデプロイ）。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`GapKindName::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct GapKindName(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl GapKindName {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl GapKindName {
+    fn check_pattern(
+        string: ::std::string::String,
+    ) -> ::std::result::Result<
+        ::std::string::String,
+        crate::model::gap_kind_name_internal::ConstraintViolation,
+    > {
+        let regex = Self::compile_regex();
+
+        if regex.is_match(&string) {
+            Ok(string)
+        } else {
+            Err(crate::model::gap_kind_name_internal::ConstraintViolation::Pattern(string))
+        }
+    }
+
+    /// Attempts to compile the regex for this constrained type's `@pattern`.
+    /// This can fail if the specified regex is not supported by the `::regex` crate.
+    pub fn compile_regex() -> &'static ::regex::Regex {
+        static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
+            ::regex::Regex::new(r#"^(fix-without-incident|open-too-long|unknown-version)$"#).expect(r#"The regular expression ^(fix-without-incident|open-too-long|unknown-version)$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+        });
+
+        &REGEX
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for GapKindName {
+    type Error = crate::model::gap_kind_name_internal::ConstraintViolation;
+
+    /// Constructs a `GapKindName` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        let value = Self::check_pattern(value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for GapKindName {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::GapKindName>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for GapKindName {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<GapKindName> for ::std::string::String {
+    fn from(value: GapKindName) -> Self {
+        value.into_inner()
+    }
+}
+
+#[cfg(test)]
+mod test_gap_kind_name {
+    #[test]
+    fn regex_compiles() {
+        crate::model::GapKindName::compile_regex();
     }
 }
 
@@ -3605,6 +3851,40 @@ pub(crate) mod sync_kind_internal {
     Self::Pattern(_) => crate::model::ValidationExceptionField {
                             message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^(changes|releases|commits)$"#),
                             path
+                        },
+                        }
+        }
+    }
+}
+pub(crate) mod void_reason_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@length` requirements.
+        Length(usize),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Length(length) => {
+                    format!("Value with length {} provided for 'dev.fourkeys#VoidReason' failed to satisfy constraint: Member must have length between 1 and 500, inclusive", length)
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            Self::Length(length) => crate::model::ValidationExceptionField {
+                            message: format!("Value with length {} at '{}' failed to satisfy constraint: Member must have length between 1 and 500, inclusive", length, &path),
+                            path,
                         },
                         }
         }
@@ -5411,6 +5691,126 @@ pub mod change_lead {
         }
     }
 }
+/// See [`Gap`](crate::model::Gap).
+pub mod gap {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `repo` was not provided but it is required when building `Gap`.
+        MissingRepo,
+        /// `kind` was not provided but it is required when building `Gap`.
+        MissingKind,
+        /// `at` was not provided but it is required when building `Gap`.
+        MissingAt,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingRepo => write!(
+                    f,
+                    "`repo` was not provided but it is required when building `Gap`"
+                ),
+                ConstraintViolation::MissingKind => write!(
+                    f,
+                    "`kind` was not provided but it is required when building `Gap`"
+                ),
+                ConstraintViolation::MissingAt => write!(
+                    f,
+                    "`at` was not provided but it is required when building `Gap`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::Gap {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`Gap`](crate::model::Gap).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) repo: ::std::option::Option<::std::string::String>,
+        pub(crate) kind: ::std::option::Option<::std::string::String>,
+        pub(crate) at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) deployment_id: ::std::option::Option<::std::string::String>,
+        pub(crate) what: ::std::option::Option<::std::string::String>,
+        pub(crate) incident: ::std::option::Option<i64>,
+        pub(crate) previous_version: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// repo の名: `<owner>
+        /// /
+        /// <name>
+        /// `（GitHub の名と同じ字）。
+        /// </name>
+        /// </owner>
+        pub fn repo(mut self, input: ::std::string::String) -> Self {
+            self.repo = Some(input);
+            self
+        }
+        /// 候補の種類: `fix-without-incident`（直しの版のデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（版の読めないデプロイ）。
+        pub fn kind(mut self, input: ::std::string::String) -> Self {
+            self.kind = Some(input);
+            self
+        }
+        /// デプロイが動き始めた時か、障害の始まり。
+        pub fn at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.at = Some(input);
+            self
+        }
+        /// 送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。
+        pub fn deployment_id(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.deployment_id = input;
+            self
+        }
+        /// 版（直しの版の候補）か digest（版の読めない候補）。
+        pub fn what(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.what = input;
+            self
+        }
+        /// 障害の番号（閉じていない候補）。
+        pub fn incident(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.incident = input;
+            self
+        }
+        /// 前の版（直しの版の候補。障害を開く時に名指す版）。
+        pub fn previous_version(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.previous_version = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`Gap`](crate::model::Gap).
+        ///
+        /// The builder fails to construct a [`Gap`](crate::model::Gap) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::Gap, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::Gap, ConstraintViolation> {
+            Ok(crate::model::Gap {
+                repo: self.repo.ok_or(ConstraintViolation::MissingRepo)?,
+                kind: self.kind.ok_or(ConstraintViolation::MissingKind)?,
+                at: self.at.ok_or(ConstraintViolation::MissingAt)?,
+                deployment_id: self.deployment_id,
+                what: self.what,
+                incident: self.incident,
+                previous_version: self.previous_version,
+            })
+        }
+    }
+}
 /// See [`Numbers`](crate::model::Numbers).
 pub mod numbers {
 
@@ -5422,6 +5822,8 @@ pub mod numbers {
         MissingDeployments,
         /// `failed_deployments` was not provided but it is required when building `Numbers`.
         MissingFailedDeployments,
+        /// `inferred_failed_deployments` was not provided but it is required when building `Numbers`.
+        MissingInferredFailedDeployments,
         /// `changes` was not provided but it is required when building `Numbers`.
         MissingChanges,
         /// `recoveries` was not provided but it is required when building `Numbers`.
@@ -5432,6 +5834,7 @@ pub mod numbers {
             match self {
                 ConstraintViolation::MissingDeployments => write!(f, "`deployments` was not provided but it is required when building `Numbers`"),
                 ConstraintViolation::MissingFailedDeployments => write!(f, "`failed_deployments` was not provided but it is required when building `Numbers`"),
+                ConstraintViolation::MissingInferredFailedDeployments => write!(f, "`inferred_failed_deployments` was not provided but it is required when building `Numbers`"),
                 ConstraintViolation::MissingChanges => write!(f, "`changes` was not provided but it is required when building `Numbers`"),
                 ConstraintViolation::MissingRecoveries => write!(f, "`recoveries` was not provided but it is required when building `Numbers`"),
             }
@@ -5450,6 +5853,7 @@ pub mod numbers {
     pub struct Builder {
         pub(crate) deployments: ::std::option::Option<i32>,
         pub(crate) failed_deployments: ::std::option::Option<i32>,
+        pub(crate) inferred_failed_deployments: ::std::option::Option<i32>,
         pub(crate) changes: ::std::option::Option<i32>,
         pub(crate) lead_time_median_hours: ::std::option::Option<f64>,
         pub(crate) coding_median_hours: ::std::option::Option<f64>,
@@ -5466,9 +5870,14 @@ pub mod numbers {
             self.deployments = Some(input);
             self
         }
-        /// 障害が結ばれた、数えたデプロイ。
+        /// 障害が結ばれた、数えたデプロイ（推し量りの障害も含む）。
         pub fn failed_deployments(mut self, input: i32) -> Self {
             self.failed_deployments = Some(input);
+            self
+        }
+        /// failedDeployments のうち、推し量りの障害だけが結ばれた物。
+        pub fn inferred_failed_deployments(mut self, input: i32) -> Self {
+            self.inferred_failed_deployments = Some(input);
             self
         }
         /// リードタイムを数えた変更（bot を除く。数えたデプロイに入った物）。
@@ -5533,6 +5942,9 @@ pub mod numbers {
                 failed_deployments: self
                     .failed_deployments
                     .ok_or(ConstraintViolation::MissingFailedDeployments)?,
+                inferred_failed_deployments: self
+                    .inferred_failed_deployments
+                    .ok_or(ConstraintViolation::MissingInferredFailedDeployments)?,
                 changes: self.changes.ok_or(ConstraintViolation::MissingChanges)?,
                 lead_time_median_hours: self.lead_time_median_hours,
                 coding_median_hours: self.coding_median_hours,
@@ -5607,6 +6019,31 @@ pub mod levels {
             }
         }
     }
+}
+pub(crate) mod gap_kind_name_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@pattern`.
+        /// Contains the String that failed the pattern.
+        Pattern(String),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Pattern(_) => {
+                    format!(
+                        r#"Value provided for `dev.fourkeys#GapKindName` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"^(fix-without-incident|open-too-long|unknown-version)$"#
+                    )
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
 }
 /// See [`WeekNumbers`](crate::model::WeekNumbers).
 pub mod week_numbers {

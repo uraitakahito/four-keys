@@ -22,7 +22,7 @@ impl crate::operation::get_metrics::builders::GetMetricsInputBuilder {
 }
 /// Fluent builder constructing a request to `GetMetrics`.
 ///
-/// 4 つの数を、repo ごと・週ごと（ISO の週・UTC）と窓の全体で返す。 窓は `from` を含み `to` を含まない。書かなければ、`to` は今の週の終わり（次の月曜）、`from` はその 12 週前。
+/// 4 つの数を、repo ごと・週ごと（ISO の週・UTC）と窓の全体で返す。 窓は `from` を含み `to` を含まない。書かなければ、`to` は今の週の終わり（次の月曜）、`from` はその 12 週前。 推し量り（起こし直しの記録が無い release のデプロイ・記し始める前の直しの版の障害）は、既定で変更障害率とデプロイの頻度に入れ、 復元時間には入れない。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct GetMetricsFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -142,6 +142,34 @@ impl GetMetricsFluentBuilder {
     /// </owner>
     pub fn get_repo(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_repo()
+    }
+    /// true なら推し量りをみな使わない（記した物だけで数える）。
+    pub fn recorded_only(mut self, input: bool) -> Self {
+        self.inner = self.inner.recorded_only(input);
+        self
+    }
+    /// true なら推し量りをみな使わない（記した物だけで数える）。
+    pub fn set_recorded_only(mut self, input: ::std::option::Option<bool>) -> Self {
+        self.inner = self.inner.set_recorded_only(input);
+        self
+    }
+    /// true なら推し量りをみな使わない（記した物だけで数える）。
+    pub fn get_recorded_only(&self) -> &::std::option::Option<bool> {
+        self.inner.get_recorded_only()
+    }
+    /// true なら推し量りの障害を復元時間にも混ぜる。
+    pub fn with_inferred(mut self, input: bool) -> Self {
+        self.inner = self.inner.with_inferred(input);
+        self
+    }
+    /// true なら推し量りの障害を復元時間にも混ぜる。
+    pub fn set_with_inferred(mut self, input: ::std::option::Option<bool>) -> Self {
+        self.inner = self.inner.set_with_inferred(input);
+        self
+    }
+    /// true なら推し量りの障害を復元時間にも混ぜる。
+    pub fn get_with_inferred(&self) -> &::std::option::Option<bool> {
+        self.inner.get_with_inferred()
     }
     /// 時刻（RFC 3339）。
     pub fn from(mut self, input: ::aws_smithy_types::DateTime) -> Self {

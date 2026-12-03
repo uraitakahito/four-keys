@@ -12,6 +12,16 @@ pub fn de_from(
     Ok(Some(value))
 }
 
+pub fn de_recorded_only(
+    value: &str,
+) -> std::result::Result<
+    ::std::option::Option<bool>,
+    ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection,
+> {
+    let value = <_ as ::aws_smithy_types::primitive::Parse>::parse_smithy_primitive(value)?;
+    Ok(Some(value))
+}
+
 pub fn de_repo(
     value: &str,
 ) -> std::result::Result<
@@ -32,5 +42,15 @@ pub fn de_to(
         value,
         ::aws_smithy_types::date_time::Format::DateTime,
     )?;
+    Ok(Some(value))
+}
+
+pub fn de_with_inferred(
+    value: &str,
+) -> std::result::Result<
+    ::std::option::Option<bool>,
+    ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection,
+> {
+    let value = <_ as ::aws_smithy_types::primitive::Parse>::parse_smithy_primitive(value)?;
     Ok(Some(value))
 }

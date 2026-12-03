@@ -145,6 +145,8 @@ mod list_changes;
 
 mod list_deployments;
 
+mod list_gaps;
+
 mod list_incidents;
 
 mod list_repos;
@@ -162,3 +164,7 @@ mod put_releases;
 mod put_repo;
 
 mod put_sync_run;
+
+mod void_deployment;
+
+mod void_incident;

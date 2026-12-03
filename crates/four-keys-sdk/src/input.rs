@@ -574,6 +574,10 @@ pub struct GetMetricsInput {
     /// </name>
     /// </owner>
     pub repo: ::std::option::Option<::std::string::String>,
+    /// true なら推し量りをみな使わない（記した物だけで数える）。
+    pub recorded_only: ::std::option::Option<bool>,
+    /// true なら推し量りの障害を復元時間にも混ぜる。
+    pub with_inferred: ::std::option::Option<bool>,
     /// 時刻（RFC 3339）。
     pub from: ::std::option::Option<::aws_smithy_types::DateTime>,
     /// 時刻（RFC 3339）。
@@ -588,6 +592,14 @@ impl GetMetricsInput {
     /// </owner>
     pub fn repo(&self) -> ::std::option::Option<&str> {
         self.repo.as_deref()
+    }
+    /// true なら推し量りをみな使わない（記した物だけで数える）。
+    pub fn recorded_only(&self) -> ::std::option::Option<bool> {
+        self.recorded_only
+    }
+    /// true なら推し量りの障害を復元時間にも混ぜる。
+    pub fn with_inferred(&self) -> ::std::option::Option<bool> {
+        self.with_inferred
     }
     /// 時刻（RFC 3339）。
     pub fn from(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
@@ -651,6 +663,103 @@ impl ListChangesInput {
     /// Creates a new builder-style object to manufacture [`ListChangesInput`](crate::input::ListChangesInput).
     pub fn builder() -> crate::input::list_changes_input::Builder {
         crate::input::list_changes_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ListGapsInput {
+    /// repo の名: `<owner>
+    /// /
+    /// <name>
+    /// `（GitHub の名と同じ字）。
+    /// </name>
+    /// </owner>
+    pub repo: ::std::option::Option<::std::string::String>,
+}
+impl ListGapsInput {
+    /// repo の名: `<owner>
+    /// /
+    /// <name>
+    /// `（GitHub の名と同じ字）。
+    /// </name>
+    /// </owner>
+    pub fn repo(&self) -> ::std::option::Option<&str> {
+        self.repo.as_deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::ListGapsInput {
+    type Unconstrained = crate::input::list_gaps_input_internal::Builder;
+}
+impl ListGapsInput {
+    /// Creates a new builder-style object to manufacture [`ListGapsInput`](crate::input::ListGapsInput).
+    pub fn builder() -> crate::input::list_gaps_input::Builder {
+        crate::input::list_gaps_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct VoidIncidentInput {
+    /// 障害の番号（1 から。server が出す）。
+    pub number: i64,
+    /// 取り消しの訳。
+    pub reason: ::std::string::String,
+}
+impl VoidIncidentInput {
+    /// 障害の番号（1 から。server が出す）。
+    pub fn number(&self) -> i64 {
+        self.number
+    }
+    /// 取り消しの訳。
+    pub fn reason(&self) -> &str {
+        use std::ops::Deref;
+        self.reason.deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::VoidIncidentInput {
+    type Unconstrained = crate::input::void_incident_input_internal::Builder;
+}
+impl VoidIncidentInput {
+    /// Creates a new builder-style object to manufacture [`VoidIncidentInput`](crate::input::VoidIncidentInput).
+    pub fn builder() -> crate::input::void_incident_input::Builder {
+        crate::input::void_incident_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct VoidDeploymentInput {
+    /// 送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。
+    pub id: ::std::string::String,
+    /// 取り消しの訳。
+    pub reason: ::std::string::String,
+}
+impl VoidDeploymentInput {
+    /// 送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。
+    pub fn id(&self) -> &str {
+        use std::ops::Deref;
+        self.id.deref()
+    }
+    /// 取り消しの訳。
+    pub fn reason(&self) -> &str {
+        use std::ops::Deref;
+        self.reason.deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::VoidDeploymentInput {
+    type Unconstrained = crate::input::void_deployment_input_internal::Builder;
+}
+impl VoidDeploymentInput {
+    /// Creates a new builder-style object to manufacture [`VoidDeploymentInput`](crate::input::VoidDeploymentInput).
+    pub fn builder() -> crate::input::void_deployment_input::Builder {
+        crate::input::void_deployment_input::Builder::default()
     }
 }
 
@@ -4091,6 +4200,8 @@ pub(crate) mod get_metrics_input_internal {
     pub(crate) struct Builder {
         pub(crate) repo:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::RepoName>>,
+        pub(crate) recorded_only: ::std::option::Option<bool>,
+        pub(crate) with_inferred: ::std::option::Option<bool>,
         pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
     }
@@ -4108,6 +4219,22 @@ pub(crate) mod get_metrics_input_internal {
             >,
         ) -> Self {
             self.repo = input.map(|v| v.into());
+            self
+        }
+        /// true なら推し量りをみな使わない（記した物だけで数える）。
+        pub(crate) fn set_recorded_only(
+            mut self,
+            input: Option<impl ::std::convert::Into<bool>>,
+        ) -> Self {
+            self.recorded_only = input.map(|v| v.into());
+            self
+        }
+        /// true なら推し量りの障害を復元時間にも混ぜる。
+        pub(crate) fn set_with_inferred(
+            mut self,
+            input: Option<impl ::std::convert::Into<bool>>,
+        ) -> Self {
+            self.with_inferred = input.map(|v| v.into());
             self
         }
         /// 時刻（RFC 3339）。
@@ -4146,6 +4273,8 @@ pub(crate) mod get_metrics_input_internal {
                     .map(|res| res.map_err(ConstraintViolation::Repo))
                     .transpose()?
                     .map(|v: crate::model::RepoName| v.into()),
+                recorded_only: self.recorded_only,
+                with_inferred: self.with_inferred,
                 from: self.from,
                 to: self.to,
             })
@@ -4164,6 +4293,8 @@ pub mod get_metrics_input {
     #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
     pub struct Builder {
         pub(crate) repo: ::std::option::Option<::std::string::String>,
+        pub(crate) recorded_only: ::std::option::Option<bool>,
+        pub(crate) with_inferred: ::std::option::Option<bool>,
         pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
     }
@@ -4176,6 +4307,16 @@ pub mod get_metrics_input {
         /// </owner>
         pub fn repo(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.repo = input;
+            self
+        }
+        /// true なら推し量りをみな使わない（記した物だけで数える）。
+        pub fn recorded_only(mut self, input: ::std::option::Option<bool>) -> Self {
+            self.recorded_only = input;
+            self
+        }
+        /// true なら推し量りの障害を復元時間にも混ぜる。
+        pub fn with_inferred(mut self, input: ::std::option::Option<bool>) -> Self {
+            self.with_inferred = input;
             self
         }
         /// 時刻（RFC 3339）。
@@ -4195,6 +4336,8 @@ pub mod get_metrics_input {
         fn build_enforcing_required_and_enum_traits(self) -> crate::input::GetMetricsInput {
             crate::input::GetMetricsInput {
                 repo: self.repo,
+                recorded_only: self.recorded_only,
+                with_inferred: self.with_inferred,
                 from: self.from,
                 to: self.to,
             }
@@ -4378,6 +4521,569 @@ pub mod list_changes_input {
                 from: self.from,
                 to: self.to,
             }
+        }
+    }
+}
+/// See [`ListGapsInput`](crate::input::ListGapsInput).
+pub(crate) mod list_gaps_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// Constraint violation occurred building member `repo` when building `ListGapsInput`.
+        #[doc(hidden)]
+        Repo(crate::model::repo_name_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::Repo(_) => write!(f, "constraint violation occurred building member `repo` when building `ListGapsInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                ConstraintViolation::Repo(inner) => {
+                    inner.as_validation_exception_field(path + "/repo")
+                }
+            }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::ListGapsInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::ListGapsInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListGapsInput`](crate::input::ListGapsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) repo:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::RepoName>>,
+    }
+    impl Builder {
+        /// repo の名: `<owner>
+        /// /
+        /// <name>
+        /// `（GitHub の名と同じ字）。
+        /// </name>
+        /// </owner>
+        pub(crate) fn set_repo(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::RepoName>>,
+            >,
+        ) -> Self {
+            self.repo = input.map(|v| v.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`ListGapsInput`](crate::input::ListGapsInput).
+        ///
+        /// The builder fails to construct a [`ListGapsInput`](crate::input::ListGapsInput) if a [`ConstraintViolation`] occurs.
+        ///
+        pub fn build(self) -> Result<crate::input::ListGapsInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::ListGapsInput, ConstraintViolation> {
+            Ok(crate::input::ListGapsInput {
+                repo: self
+                    .repo
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Repo))
+                    .transpose()?
+                    .map(|v: crate::model::RepoName| v.into()),
+            })
+        }
+    }
+}
+/// See [`ListGapsInput`](crate::input::ListGapsInput).
+pub mod list_gaps_input {
+
+    impl ::std::convert::From<Builder> for crate::input::ListGapsInput {
+        fn from(builder: Builder) -> Self {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListGapsInput`](crate::input::ListGapsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) repo: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// repo の名: `<owner>
+        /// /
+        /// <name>
+        /// `（GitHub の名と同じ字）。
+        /// </name>
+        /// </owner>
+        pub fn repo(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.repo = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`ListGapsInput`](crate::input::ListGapsInput).
+        pub fn build(self) -> crate::input::ListGapsInput {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(self) -> crate::input::ListGapsInput {
+            crate::input::ListGapsInput { repo: self.repo }
+        }
+    }
+}
+/// See [`VoidIncidentInput`](crate::input::VoidIncidentInput).
+pub(crate) mod void_incident_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `number` was not provided but it is required when building `VoidIncidentInput`.
+        MissingNumber,
+        /// Constraint violation occurred building member `number` when building `VoidIncidentInput`.
+        #[doc(hidden)]
+        Number(crate::model::incident_number_internal::ConstraintViolation),
+        /// `reason` was not provided but it is required when building `VoidIncidentInput`.
+        MissingReason,
+        /// Constraint violation occurred building member `reason` when building `VoidIncidentInput`.
+        #[doc(hidden)]
+        Reason(crate::model::void_reason_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingNumber => write!(f, "`number` was not provided but it is required when building `VoidIncidentInput`"),
+                ConstraintViolation::Number(_) => write!(f, "constraint violation occurred building member `number` when building `VoidIncidentInput`"),
+                ConstraintViolation::MissingReason => write!(f, "`reason` was not provided but it is required when building `VoidIncidentInput`"),
+                ConstraintViolation::Reason(_) => write!(f, "constraint violation occurred building member `reason` when building `VoidIncidentInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingNumber => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/number' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/number",
+                                            },
+            ConstraintViolation::Number(inner) => inner.as_validation_exception_field(path + "/number"),
+            ConstraintViolation::MissingReason => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/reason' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/reason",
+                                            },
+            ConstraintViolation::Reason(inner) => inner.as_validation_exception_field(path + "/reason"),
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::VoidIncidentInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::VoidIncidentInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`VoidIncidentInput`](crate::input::VoidIncidentInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) number: ::std::option::Option<
+            crate::constrained::MaybeConstrained<crate::model::IncidentNumber>,
+        >,
+        pub(crate) reason:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::VoidReason>>,
+    }
+    impl Builder {
+        /// 障害の番号（1 から。server が出す）。
+        pub(crate) fn set_number(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::IncidentNumber>,
+            >,
+        ) -> Self {
+            self.number = Some(input.into());
+            self
+        }
+        /// 取り消しの訳。
+        pub(crate) fn set_reason(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::VoidReason>,
+            >,
+        ) -> Self {
+            self.reason = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`VoidIncidentInput`](crate::input::VoidIncidentInput).
+        ///
+        /// The builder fails to construct a [`VoidIncidentInput`](crate::input::VoidIncidentInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::VoidIncidentInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::VoidIncidentInput, ConstraintViolation> {
+            Ok(crate::input::VoidIncidentInput {
+                number: self
+                    .number
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Number))
+                    .transpose()?
+                    .map(|v: crate::model::IncidentNumber| v.into())
+                    .ok_or(ConstraintViolation::MissingNumber)?,
+                reason: self
+                    .reason
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Reason))
+                    .transpose()?
+                    .map(|v: crate::model::VoidReason| v.into())
+                    .ok_or(ConstraintViolation::MissingReason)?,
+            })
+        }
+    }
+}
+/// See [`VoidIncidentInput`](crate::input::VoidIncidentInput).
+pub mod void_incident_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `number` was not provided but it is required when building `VoidIncidentInput`.
+        MissingNumber,
+        /// `reason` was not provided but it is required when building `VoidIncidentInput`.
+        MissingReason,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingNumber => write!(f, "`number` was not provided but it is required when building `VoidIncidentInput`"),
+                ConstraintViolation::MissingReason => write!(f, "`reason` was not provided but it is required when building `VoidIncidentInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::VoidIncidentInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`VoidIncidentInput`](crate::input::VoidIncidentInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) number: ::std::option::Option<i64>,
+        pub(crate) reason: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// 障害の番号（1 から。server が出す）。
+        pub fn number(mut self, input: i64) -> Self {
+            self.number = Some(input);
+            self
+        }
+        /// 取り消しの訳。
+        pub fn reason(mut self, input: ::std::string::String) -> Self {
+            self.reason = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`VoidIncidentInput`](crate::input::VoidIncidentInput).
+        ///
+        /// The builder fails to construct a [`VoidIncidentInput`](crate::input::VoidIncidentInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::VoidIncidentInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::VoidIncidentInput, ConstraintViolation> {
+            Ok(crate::input::VoidIncidentInput {
+                number: self.number.ok_or(ConstraintViolation::MissingNumber)?,
+                reason: self.reason.ok_or(ConstraintViolation::MissingReason)?,
+            })
+        }
+    }
+}
+/// See [`VoidDeploymentInput`](crate::input::VoidDeploymentInput).
+pub(crate) mod void_deployment_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `id` was not provided but it is required when building `VoidDeploymentInput`.
+        MissingId,
+        /// Constraint violation occurred building member `id` when building `VoidDeploymentInput`.
+        #[doc(hidden)]
+        Id(crate::model::deployment_id_internal::ConstraintViolation),
+        /// `reason` was not provided but it is required when building `VoidDeploymentInput`.
+        MissingReason,
+        /// Constraint violation occurred building member `reason` when building `VoidDeploymentInput`.
+        #[doc(hidden)]
+        Reason(crate::model::void_reason_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingId => write!(f, "`id` was not provided but it is required when building `VoidDeploymentInput`"),
+                ConstraintViolation::Id(_) => write!(f, "constraint violation occurred building member `id` when building `VoidDeploymentInput`"),
+                ConstraintViolation::MissingReason => write!(f, "`reason` was not provided but it is required when building `VoidDeploymentInput`"),
+                ConstraintViolation::Reason(_) => write!(f, "constraint violation occurred building member `reason` when building `VoidDeploymentInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingId => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/id' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/id",
+                                            },
+            ConstraintViolation::Id(inner) => inner.as_validation_exception_field(path + "/id"),
+            ConstraintViolation::MissingReason => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/reason' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/reason",
+                                            },
+            ConstraintViolation::Reason(inner) => inner.as_validation_exception_field(path + "/reason"),
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::VoidDeploymentInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::VoidDeploymentInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`VoidDeploymentInput`](crate::input::VoidDeploymentInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) id:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::DeploymentId>>,
+        pub(crate) reason:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::VoidReason>>,
+    }
+    impl Builder {
+        /// 送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。
+        pub(crate) fn set_id(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::DeploymentId>,
+            >,
+        ) -> Self {
+            self.id = Some(input.into());
+            self
+        }
+        /// 取り消しの訳。
+        pub(crate) fn set_reason(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::VoidReason>,
+            >,
+        ) -> Self {
+            self.reason = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`VoidDeploymentInput`](crate::input::VoidDeploymentInput).
+        ///
+        /// The builder fails to construct a [`VoidDeploymentInput`](crate::input::VoidDeploymentInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::VoidDeploymentInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::VoidDeploymentInput, ConstraintViolation> {
+            Ok(crate::input::VoidDeploymentInput {
+                id: self
+                    .id
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Id))
+                    .transpose()?
+                    .map(|v: crate::model::DeploymentId| v.into())
+                    .ok_or(ConstraintViolation::MissingId)?,
+                reason: self
+                    .reason
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Reason))
+                    .transpose()?
+                    .map(|v: crate::model::VoidReason| v.into())
+                    .ok_or(ConstraintViolation::MissingReason)?,
+            })
+        }
+    }
+}
+/// See [`VoidDeploymentInput`](crate::input::VoidDeploymentInput).
+pub mod void_deployment_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `id` was not provided but it is required when building `VoidDeploymentInput`.
+        MissingId,
+        /// `reason` was not provided but it is required when building `VoidDeploymentInput`.
+        MissingReason,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingId => write!(f, "`id` was not provided but it is required when building `VoidDeploymentInput`"),
+                ConstraintViolation::MissingReason => write!(f, "`reason` was not provided but it is required when building `VoidDeploymentInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::VoidDeploymentInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`VoidDeploymentInput`](crate::input::VoidDeploymentInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) id: ::std::option::Option<::std::string::String>,
+        pub(crate) reason: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// 送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。
+        pub fn id(mut self, input: ::std::string::String) -> Self {
+            self.id = Some(input);
+            self
+        }
+        /// 取り消しの訳。
+        pub fn reason(mut self, input: ::std::string::String) -> Self {
+            self.reason = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`VoidDeploymentInput`](crate::input::VoidDeploymentInput).
+        ///
+        /// The builder fails to construct a [`VoidDeploymentInput`](crate::input::VoidDeploymentInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::VoidDeploymentInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::VoidDeploymentInput, ConstraintViolation> {
+            Ok(crate::input::VoidDeploymentInput {
+                id: self.id.ok_or(ConstraintViolation::MissingId)?,
+                reason: self.reason.ok_or(ConstraintViolation::MissingReason)?,
+            })
         }
     }
 }

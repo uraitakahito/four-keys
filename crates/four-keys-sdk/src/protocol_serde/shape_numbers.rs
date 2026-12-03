@@ -16,6 +16,12 @@ pub fn ser_numbers(
         );
     }
     {
+        object.key("inferredFailedDeployments").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((input.inferred_failed_deployments).into()),
+        );
+    }
+    {
         object.key("changes").number(
             #[allow(clippy::useless_conversion)]
             ::aws_smithy_types::Number::NegInt((input.changes).into()),

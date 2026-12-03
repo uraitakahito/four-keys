@@ -260,23 +260,39 @@ impl ::aws_smithy_runtime_api::client::ser_de::SerializeRequest for GetMetricsRe
                         query.push_kv("repo", &::aws_smithy_http::query::fmt_string(inner_1));
                     }
                 }
-                if let ::std::option::Option::Some(inner_2) = &_input.from {
+                if let ::std::option::Option::Some(inner_2) = &_input.recorded_only {
+                    {
+                        query.push_kv(
+                            "recordedOnly",
+                            ::aws_smithy_types::primitive::Encoder::from(*inner_2).encode(),
+                        );
+                    }
+                }
+                if let ::std::option::Option::Some(inner_3) = &_input.with_inferred {
+                    {
+                        query.push_kv(
+                            "withInferred",
+                            ::aws_smithy_types::primitive::Encoder::from(*inner_3).encode(),
+                        );
+                    }
+                }
+                if let ::std::option::Option::Some(inner_4) = &_input.from {
                     {
                         query.push_kv(
                             "from",
                             &::aws_smithy_http::query::fmt_timestamp(
-                                inner_2,
+                                inner_4,
                                 ::aws_smithy_types::date_time::Format::DateTime,
                             )?,
                         );
                     }
                 }
-                if let ::std::option::Option::Some(inner_3) = &_input.to {
+                if let ::std::option::Option::Some(inner_5) = &_input.to {
                     {
                         query.push_kv(
                             "to",
                             &::aws_smithy_http::query::fmt_timestamp(
-                                inner_3,
+                                inner_5,
                                 ::aws_smithy_types::date_time::Format::DateTime,
                             )?,
                         );

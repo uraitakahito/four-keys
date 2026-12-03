@@ -22,13 +22,21 @@ where
         let query_string = uri.query().unwrap_or("");
         let pairs = ::form_urlencoded::parse(query_string.as_bytes());
         let mut from_seen = false;
+        let mut recorded_only_seen = false;
         let mut repo_seen = false;
         let mut to_seen = false;
+        let mut with_inferred_seen = false;
         for (k, v) in pairs {
             if !from_seen && k == "from" {
                 input =
                     input.set_from(crate::protocol_serde::shape_get_metrics_input::de_from(&v)?);
                 from_seen = true;
+            }
+            if !recorded_only_seen && k == "recordedOnly" {
+                input = input.set_recorded_only(
+                    crate::protocol_serde::shape_get_metrics_input::de_recorded_only(&v)?,
+                );
+                recorded_only_seen = true;
             }
             if !repo_seen && k == "repo" {
                 input =
@@ -38,6 +46,12 @@ where
             if !to_seen && k == "to" {
                 input = input.set_to(crate::protocol_serde::shape_get_metrics_input::de_to(&v)?);
                 to_seen = true;
+            }
+            if !with_inferred_seen && k == "withInferred" {
+                input = input.set_with_inferred(
+                    crate::protocol_serde::shape_get_metrics_input::de_with_inferred(&v)?,
+                );
+                with_inferred_seen = true;
             }
         }
         input.build()?

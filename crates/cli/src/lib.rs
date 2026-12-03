@@ -78,7 +78,22 @@ pub enum Command {
         /// JSON で出す（段も含む）。
         #[arg(long)]
         json: bool,
+        /// 推し量り（起こし直しの記録が無い release・記し始める前の直しの版）を使わず、記した物だけで数える。
+        #[arg(long, conflicts_with = "with_inferred")]
+        recorded_only: bool,
+        /// 推し量りの障害を、復元時間にも混ぜる。
+        #[arg(long)]
+        with_inferred: bool,
     },
+    /// 記し忘れの候補（直しの版で障害に結ばれていない・7 日を過ぎて閉じていない・版の読めないデプロイ）。
+    Gaps {
+        /// この repo だけ（owner/name か名の最後の部分）。
+        #[arg(long)]
+        repo: Option<String>,
+    },
+    /// 間違えて記した物を取り消す（行は消さず、数・一覧・候補から除く）。
+    #[command(subcommand)]
+    Void(VoidCommand),
     /// GitHub（gh の token）と手元の git から、merge した変更・release・デプロイの間の commit を取り込む（前の回の続きから）。
     Sync {
         /// この repo だけ（owner/name か名の最後の部分）。
@@ -126,6 +141,24 @@ pub enum RepoCommand {
         /// JSON で出す。
         #[arg(long)]
         json: bool,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum VoidCommand {
+    /// 障害を取り消す。
+    Incident {
+        /// 障害の番号。
+        number: i64,
+        /// 取り消す訳。
+        reason: String,
+    },
+    /// デプロイを取り消す（id は four-keys の答えや一覧の物）。
+    Deployment {
+        /// デプロイの id。
+        id: String,
+        /// 取り消す訳。
+        reason: String,
     },
 }
 
@@ -455,7 +488,13 @@ pub async fn run_with(
                 i.number()
             ))
         }
-        Command::Report { weeks, repo, json } => {
+        Command::Report {
+            weeks,
+            repo,
+            json,
+            recorded_only,
+            with_inferred,
+        } => {
             if !(1..=520).contains(&weeks) {
                 return Err(Failure("--weeks は 1 から 520 まで".to_owned()));
             }
@@ -474,6 +513,8 @@ pub async fn run_with(
                 .set_repo(repo)
                 .from(to_datetime(from)?)
                 .to(to_datetime(to)?)
+                .set_recorded_only(recorded_only.then_some(true))
+                .set_with_inferred(with_inferred.then_some(true))
                 .send()
                 .await
                 .map_err(|e| sdk("report", e))?;
@@ -481,6 +522,98 @@ pub async fn run_with(
                 return Ok(format!("{}\n", report_json(&out)));
             }
             Ok(report_table(&out))
+        }
+        Command::Gaps { repo } => {
+            let repo = match repo {
+                Some(r) => Some(resolve(&client, &r).await?),
+                None => None,
+            };
+            let out = client
+                .list_gaps()
+                .set_repo(repo)
+                .send()
+                .await
+                .map_err(|e| sdk("gaps", e))?;
+            let mut s = String::new();
+            for g in out.gaps() {
+                let short = g.repo().rsplit('/').next().unwrap_or(g.repo());
+                let at = show(g.at(), offset);
+                match g.kind() {
+                    "fix-without-incident" => {
+                        let fix = g.what().unwrap_or("-");
+                        let _ = writeln!(
+                            s,
+                            "{}  {fix}  直しの版だが、記した障害に結ばれていない（{at} に動き始めた）",
+                            g.repo()
+                        );
+                        match g.previous_version() {
+                            Some(prev) => {
+                                let _ = writeln!(
+                                    s,
+                                    "    → four-keys incident open {short} '<何が起きたか>' --version {prev} --at '<始まり>' のあと close --version {fix}"
+                                );
+                            }
+                            None => {
+                                let _ = writeln!(s, "    → 障害でなければ、そのままでよい");
+                            }
+                        }
+                    }
+                    "open-too-long" => {
+                        let n = g.incident().unwrap_or_default();
+                        let _ = writeln!(
+                            s,
+                            "{}  障害 {n}  7 日を過ぎても閉じていない（始まり {at}）",
+                            g.repo()
+                        );
+                        let _ =
+                            writeln!(s, "    → four-keys incident close {n} --version <直した版>");
+                    }
+                    "unknown-version" => {
+                        let what: String = g.what().unwrap_or("-").chars().take(19).collect();
+                        let _ = writeln!(
+                            s,
+                            "{}  {what}…  版の読めないデプロイ（digest だけ。{at} に動き始めた）",
+                            g.repo()
+                        );
+                        let _ = writeln!(
+                            s,
+                            "    → 版が分かれば four-keys deploy {short} <版> --at '<同じ時刻>' で記し、このデプロイは four-keys void deployment {} '<訳>' で取り消す",
+                            g.deployment_id().unwrap_or("-")
+                        );
+                    }
+                    other => {
+                        let _ = writeln!(s, "{}  {other}  {at}", g.repo());
+                    }
+                }
+            }
+            if s.is_empty() {
+                s.push_str("記し忘れの候補は無い\n");
+            }
+            Ok(s)
+        }
+        Command::Void(VoidCommand::Incident { number, reason }) => {
+            client
+                .void_incident()
+                .number(number)
+                .reason(reason)
+                .send()
+                .await
+                .map_err(|e| sdk("void incident", e))?;
+            Ok(format!(
+                "取り消した: 障害 {number}（数・一覧・候補から除く）\n"
+            ))
+        }
+        Command::Void(VoidCommand::Deployment { id, reason }) => {
+            client
+                .void_deployment()
+                .id(&id)
+                .reason(reason)
+                .send()
+                .await
+                .map_err(|e| sdk("void deployment", e))?;
+            Ok(format!(
+                "取り消した: デプロイ {id}（数・一覧・候補から除く）\n"
+            ))
         }
         Command::Sync { repo, git_dir } => {
             let repo = match repo {
@@ -753,6 +886,13 @@ fn duration(hours: Option<f64>) -> String {
 fn rate(n: &four_keys_client::types::Numbers) -> String {
     match n.change_failure_rate() {
         None => "-".to_owned(),
+        Some(r) if n.inferred_failed_deployments() > 0 => format!(
+            "{:.0}%（{}/{}・推し量り {}）",
+            r * 100.0,
+            n.failed_deployments(),
+            n.deployments(),
+            n.inferred_failed_deployments()
+        ),
         Some(r) => format!(
             "{:.0}%（{}/{}）",
             r * 100.0,
@@ -815,6 +955,7 @@ fn numbers_json(n: &four_keys_client::types::Numbers) -> serde_json::Value {
     serde_json::json!({
         "deployments": n.deployments(),
         "failedDeployments": n.failed_deployments(),
+        "inferredFailedDeployments": n.inferred_failed_deployments(),
         "changes": n.changes(),
         "leadTimeMedianHours": n.lead_time_median_hours(),
         "codingMedianHours": n.coding_median_hours(),

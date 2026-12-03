@@ -50,6 +50,15 @@ where
                                     .transpose()?,
                                 );
                             }
+                            "inferredFailedDeployments" => {
+                                builder = builder.set_inferred_failed_deployments(
+                                    ::aws_smithy_json::deserialize::token::expect_number_or_null(
+                                        tokens.next(),
+                                    )?
+                                    .map(i32::try_from)
+                                    .transpose()?,
+                                );
+                            }
                             "changes" => {
                                 builder = builder.set_changes(
                                     ::aws_smithy_json::deserialize::token::expect_number_or_null(

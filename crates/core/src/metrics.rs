@@ -27,6 +27,8 @@ pub struct Deploy<'a> {
     pub digest: Option<&'a str>,
     pub sha: Option<&'a str>,
     pub started_at: &'a str,
+    /// 推し量りのデプロイ（core の infer が足した、起こし直しの記録が無い release）。
+    pub inferred: bool,
 }
 
 /// merge した変更。
@@ -48,6 +50,8 @@ pub struct IncidentIn<'a> {
     pub ended_at: Option<&'a str>,
     /// 壊したデプロイの id（core の incident が見立てた物）。
     pub caused_by: Option<&'a str>,
+    /// 推し量りの障害（core の infer が足した、記し始める前の直しの版）。
+    pub inferred: bool,
 }
 
 /// 1 つの repo の数の元。
@@ -79,6 +83,8 @@ pub struct Lead<'a> {
 pub struct Numbers {
     pub deployments: u32,
     pub failed_deployments: u32,
+    /// failed_deployments のうち、推し量りの障害だけが結ばれた物。
+    pub inferred_failed_deployments: u32,
     pub changes: u32,
     pub lead_time_median_hours: Option<f64>,
     pub coding_median_hours: Option<f64>,
@@ -199,7 +205,7 @@ pub fn leads<'a>(repo: &RepoIn<'a>) -> Vec<Lead<'a>> {
 pub fn weekly(repo: &RepoIn<'_>, from: &str, to: &str) -> (Vec<Week>, Numbers) {
     let deployed = counted(repo.deploy_from, &repo.deployments);
     let in_window = |t: &str| t >= from && t < to;
-    let failed = failed_deployments(repo, &deployed);
+    let (failed, inferred_only) = failed_deployments(repo, &deployed);
     let leads = leads(repo);
     let recoveries: Vec<(&str, f64)> = repo
         .incidents
@@ -247,19 +253,29 @@ pub fn weekly(repo: &RepoIn<'_>, from: &str, to: &str) -> (Vec<Week>, Numbers) {
     for (i, w) in weeks.iter_mut().enumerate() {
         w.numbers = numbers(
             per_week_deploys.get(&i).map_or(&[][..], Vec::as_slice),
-            &failed,
+            (&failed, &inferred_only),
             per_week_leads.get(&i).map_or(&[][..], Vec::as_slice),
             per_week_rec.get(&i).map_or(&[][..], Vec::as_slice),
         );
     }
-    let total = numbers(&all_deploys, &failed, &all_leads, &all_rec);
+    let total = numbers(
+        &all_deploys,
+        (&failed, &inferred_only),
+        &all_leads,
+        &all_rec,
+    );
     (weeks, total)
 }
 
-/// 障害が結ばれた、数えたデプロイの id（数えないデプロイに結ばれた障害は、その前の数えたデプロイへ）。
-fn failed_deployments<'a>(repo: &RepoIn<'a>, deployed: &[Deploy<'a>]) -> HashSet<&'a str> {
+/// 障害が結ばれた、数えたデプロイの id（数えないデプロイに結ばれた障害は、その前の数えたデプロイへ）と、
+/// そのうち推し量りの障害だけが結ばれた物。
+fn failed_deployments<'a>(
+    repo: &RepoIn<'a>,
+    deployed: &[Deploy<'a>],
+) -> (HashSet<&'a str>, HashSet<&'a str>) {
     let all: HashMap<&str, &Deploy<'a>> = repo.deployments.iter().map(|d| (d.id, d)).collect();
     let mut out = HashSet::new();
+    let mut recorded = HashSet::new();
     for i in &repo.incidents {
         let Some(cause) = i.caused_by.and_then(|id| all.get(id)) else {
             continue;
@@ -269,14 +285,18 @@ fn failed_deployments<'a>(repo: &RepoIn<'a>, deployed: &[Deploy<'a>]) -> HashSet
             .rfind(|d| (d.started_at, d.id) <= (cause.started_at, cause.id))
         {
             out.insert(d.id);
+            if !i.inferred {
+                recorded.insert(d.id);
+            }
         }
     }
-    out
+    let inferred_only = out.difference(&recorded).copied().collect();
+    (out, inferred_only)
 }
 
 fn numbers(
     deploys: &[&Deploy<'_>],
-    failed: &HashSet<&str>,
+    (failed, inferred_only): (&HashSet<&str>, &HashSet<&str>),
     leads: &[&Lead<'_>],
     recoveries: &[f64],
 ) -> Numbers {
@@ -285,6 +305,12 @@ fn numbers(
     Numbers {
         deployments: count(n),
         failed_deployments: count(failed_here),
+        inferred_failed_deployments: count(
+            deploys
+                .iter()
+                .filter(|d| inferred_only.contains(d.id))
+                .count(),
+        ),
         changes: count(leads.len()),
         lead_time_median_hours: median(leads.iter().map(|l| l.total).collect()),
         coding_median_hours: median(leads.iter().filter_map(|l| l.coding).collect()),
@@ -428,6 +454,7 @@ mod tests {
             digest: None,
             sha: None,
             started_at: at,
+            inferred: false,
         }
     }
 
@@ -526,6 +553,7 @@ mod tests {
                 digest: None,
                 sha: Some("m1"),
                 started_at: "2026-12-01T02:00:00Z",
+                inferred: false,
             }],
             changes: vec![change(
                 1,
@@ -557,11 +585,13 @@ mod tests {
                     started_at: "2026-11-30T12:00:00Z",
                     ended_at: Some("2026-11-30T14:00:00Z"),
                     caused_by: Some("d1b"),
+                    inferred: false,
                 },
                 IncidentIn {
                     started_at: "2026-12-08T11:00:00Z",
                     ended_at: None,
                     caused_by: Some("d3"),
+                    inferred: false,
                 },
             ],
             ..RepoIn::default()
@@ -637,6 +667,7 @@ mod tests {
                 digest: None,
                 sha: Some("s"),
                 started_at: "2026-12-01T01:00:00Z",
+                inferred: false,
             }],
             changes: vec![ChangeIn {
                 first_review_at: Some("2026-12-01T10:00:00Z"),

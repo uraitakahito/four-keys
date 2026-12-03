@@ -217,7 +217,8 @@ macro_rules! incidents_sql {
         "select o.incident as number, o.repo, o.title, o.at as started_at, o.version,
     c.at as closed_at, c.version as fixed_version
   from incident_events o left join incident_events c on c.incident = o.incident and c.kind = 'close'
-  where o.kind = 'open'"
+  where o.kind = 'open'
+    and cast(o.incident as text) not in (select target from voids where kind = 'incident')"
     };
 }
 
@@ -364,7 +365,8 @@ impl Db {
         let (after_at, after_id) = f.after.clone().unzip();
         sqlx::query_as(
             "select id, repo, version, image_ref, digest, sha, started_at, source, received_at from deployments
-             where (?1 is null or repo = ?1)
+             where id not in (select target from voids where kind = 'deployment')
+               and (?1 is null or repo = ?1)
                and (?2 is null or started_at >= ?2)
                and (?3 is null or started_at < ?3)
                and (?4 is null or (started_at, id) > (?4, ?5))
@@ -384,7 +386,8 @@ impl Db {
     pub async fn deployments_of(&self, repo: &str) -> Result<Vec<DeploymentRow>, sqlx::Error> {
         sqlx::query_as(
             "select id, repo, version, image_ref, digest, sha, started_at, source, received_at from deployments
-             where repo = ?1 order by started_at, id",
+             where repo = ?1 and id not in (select target from voids where kind = 'deployment')
+             order by started_at, id",
         )
         .bind(repo)
         .fetch_all(&self.read)
@@ -412,6 +415,17 @@ impl Db {
             .fetch_optional(&mut *tx)
             .await?;
             if let Some((number, before_repo, before_title)) = before {
+                let voided: Option<(i64,)> = sqlx::query_as(
+                    "select 1 from voids where kind = 'incident' and target = cast(?1 as text)",
+                )
+                .bind(number)
+                .fetch_optional(&mut *tx)
+                .await?;
+                if voided.is_some() {
+                    return Err(WriteError::Conflict(format!(
+                        "送り直しの印 {token} の障害 {number} は取り消してある"
+                    )));
+                }
                 return if before_repo == repo && before_title.as_deref() == Some(title) {
                     Ok(number)
                 } else {
@@ -653,5 +667,82 @@ impl Db {
         .bind(repo)
         .fetch_all(&self.read)
         .await
+    }
+
+    // ---- 推し量りの元と取り消し ----
+
+    /// 1 つの repo の release をみな（公開の順）。
+    pub async fn releases_of(&self, repo: &str) -> Result<Vec<(String, String)>, sqlx::Error> {
+        sqlx::query_as(
+            "select tag, published_at from releases where repo = ?1 order by published_at, tag",
+        )
+        .bind(repo)
+        .fetch_all(&self.read)
+        .await
+    }
+
+    /// 取り消す。取り消していない物が無ければ 404、もう取り消していれば 409。
+    pub async fn put_void(&self, kind: &str, target: &str, reason: &str) -> Result<(), WriteError> {
+        let mut tx = self.write.begin().await?;
+        let exists: Option<(i64,)> = match kind {
+            "incident" => sqlx::query_as(
+                "select 1 from incident_events where kind = 'open' and cast(incident as text) = ?1",
+            )
+            .bind(target)
+            .fetch_optional(&mut *tx)
+            .await?,
+            _ => {
+                sqlx::query_as("select 1 from deployments where id = ?1")
+                    .bind(target)
+                    .fetch_optional(&mut *tx)
+                    .await?
+            }
+        };
+        if exists.is_none() {
+            let what = if kind == "incident" {
+                "障害"
+            } else {
+                "デプロイ"
+            };
+            return Err(WriteError::NotFound(format!("{what} {target} は無い")));
+        }
+        let done = sqlx::query(
+            "insert into voids(kind, target, reason, received_at) values (?1, ?2, ?3, ?4)
+             on conflict(kind, target) do nothing",
+        )
+        .bind(kind)
+        .bind(target)
+        .bind(reason)
+        .bind(now())
+        .execute(&mut *tx)
+        .await?;
+        if done.rows_affected() == 0 {
+            return Err(WriteError::Conflict(format!(
+                "{target} はもう取り消してある"
+            )));
+        }
+        tx.commit().await?;
+        Ok(())
+    }
+
+    /// 1 つの repo の、記録のあるデプロイの版をみな（取り消した物も含む）。
+    pub async fn recorded_versions_of(&self, repo: &str) -> Result<Vec<String>, sqlx::Error> {
+        let rows: Vec<(String,)> = sqlx::query_as(
+            "select distinct version from deployments where repo = ?1 and version is not null",
+        )
+        .bind(repo)
+        .fetch_all(&self.read)
+        .await?;
+        Ok(rows.into_iter().map(|(v,)| v).collect())
+    }
+
+    /// repo を初めて足した時（記し始めた時の既定）。
+    pub async fn repo_added_at(&self, repo: &str) -> Result<Option<String>, sqlx::Error> {
+        let row: (Option<String>,) =
+            sqlx::query_as("select min(received_at) from repos where name = ?1")
+                .bind(repo)
+                .fetch_one(&self.read)
+                .await?;
+        Ok(row.0)
     }
 }
