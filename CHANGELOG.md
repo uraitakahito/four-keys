@@ -4,7 +4,7 @@
 
 ## 0.1.2
 
-API と DB の移行は 0.1.1 と同じ。server の log に色の制御字（ANSI）を付けない（container の log を grep で読むため）。CLI の `four-keys sync` が、digest だけで起こしたデプロイの版を ghcr の packages の tag から読み、commit を結ぶ（`gh` の token に `read:packages` が要る。#10）。image の smoke の「出した版の volume を読む」段を v0.1.1 にした。image は `ghcr.io/uraitakahito/four-keys:v0.1.2`。
+API に `PutImageVersions`（digest の版を足す）を足し、DB の移行 `0004_image_versions.sql`（足すだけの表 image_versions）を足した（前の版へは戻せない）。CLI の `four-keys sync` が、digest だけで起こしたデプロイの版を ghcr の packages の tag から読んで server に送り、server は数・推し量り・候補・一覧でその版を引く（`gh` の token に `read:packages` が要る。#10）。server の log に色の制御字（ANSI）を付けない（container の log を grep で読むため）。image の smoke の「出した版の volume を読む」段を v0.1.1 にした。image は `ghcr.io/uraitakahito/four-keys:v0.1.2`。
 
 ## 0.1.1
 
