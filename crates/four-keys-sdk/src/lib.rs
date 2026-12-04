@@ -178,6 +178,7 @@
 //!    let config = FourKeysConfig::builder().build();
 //!    let app = FourKeys::builder(config)
 //!        .close_incident(close_incident)
+//!        .dismiss_gap(dismiss_gap)
 //!        .get_health(get_health)
 //!        .get_metrics(get_metrics)
 //!        .get_sync_state(get_sync_state)
@@ -214,6 +215,10 @@
 //! use four_keys_sdk::{input, output, error};
 //!
 //! async fn close_incident(input: input::CloseIncidentInput) -> Result<output::CloseIncidentOutput, error::CloseIncidentError> {
+//!     todo!()
+//! }
+//!
+//! async fn dismiss_gap(input: input::DismissGapInput) -> Result<output::DismissGapOutput, error::DismissGapError> {
 //!     todo!()
 //! }
 //!

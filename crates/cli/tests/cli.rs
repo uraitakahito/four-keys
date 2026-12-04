@@ -543,6 +543,21 @@ async fn gaps_と_void_と_report_の推し量り() {
         out.contains("four-keys incident open castlist '<何が起きたか>' --version v2.1.0"),
         "{out}"
     );
+    assert!(
+        out.contains("→ 障害でなければ four-keys dismiss castlist v2.1.1 '<訳>'"),
+        "{out}"
+    );
+    let out = four_keys(&s, &["dismiss", "castlist", "v2.1.1", "見た目の直し"])
+        .await
+        .unwrap();
+    assert_eq!(
+        out,
+        "障害でないと記した: uraitakahito/castlist v2.1.1（記し忘れの候補から外す。デプロイと数は変えない）\n"
+    );
+    assert_eq!(
+        four_keys(&s, &["gaps"]).await.unwrap(),
+        "記し忘れの候補は無い\n"
+    );
 
     let ids = four_keys_client(&s).await;
     let id = ids

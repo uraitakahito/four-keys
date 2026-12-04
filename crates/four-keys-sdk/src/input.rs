@@ -802,6 +802,52 @@ impl VoidDeploymentInput {
     }
 }
 
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct DismissGapInput {
+    /// GitHub の owner。
+    pub owner: ::std::string::String,
+    /// GitHub の repo の名（owner を除く）。
+    pub name: ::std::string::String,
+    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    pub version: ::std::string::String,
+    /// 取り消しの訳。
+    pub reason: ::std::string::String,
+}
+impl DismissGapInput {
+    /// GitHub の owner。
+    pub fn owner(&self) -> &str {
+        use std::ops::Deref;
+        self.owner.deref()
+    }
+    /// GitHub の repo の名（owner を除く）。
+    pub fn name(&self) -> &str {
+        use std::ops::Deref;
+        self.name.deref()
+    }
+    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    pub fn version(&self) -> &str {
+        use std::ops::Deref;
+        self.version.deref()
+    }
+    /// 取り消しの訳。
+    pub fn reason(&self) -> &str {
+        use std::ops::Deref;
+        self.reason.deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::DismissGapInput {
+    type Unconstrained = crate::input::dismiss_gap_input_internal::Builder;
+}
+impl DismissGapInput {
+    /// Creates a new builder-style object to manufacture [`DismissGapInput`](crate::input::DismissGapInput).
+    pub fn builder() -> crate::input::dismiss_gap_input::Builder {
+        crate::input::dismiss_gap_input::Builder::default()
+    }
+}
+
 /// See [`GetHealthInput`](crate::input::GetHealthInput).
 pub(crate) mod get_health_input_internal {
 
@@ -5371,6 +5417,311 @@ pub mod void_deployment_input {
         ) -> Result<crate::input::VoidDeploymentInput, ConstraintViolation> {
             Ok(crate::input::VoidDeploymentInput {
                 id: self.id.ok_or(ConstraintViolation::MissingId)?,
+                reason: self.reason.ok_or(ConstraintViolation::MissingReason)?,
+            })
+        }
+    }
+}
+/// See [`DismissGapInput`](crate::input::DismissGapInput).
+pub(crate) mod dismiss_gap_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `owner` was not provided but it is required when building `DismissGapInput`.
+        MissingOwner,
+        /// Constraint violation occurred building member `owner` when building `DismissGapInput`.
+        #[doc(hidden)]
+        Owner(crate::model::owner_internal::ConstraintViolation),
+        /// `name` was not provided but it is required when building `DismissGapInput`.
+        MissingName,
+        /// Constraint violation occurred building member `name` when building `DismissGapInput`.
+        #[doc(hidden)]
+        Name(crate::model::name_internal::ConstraintViolation),
+        /// `version` was not provided but it is required when building `DismissGapInput`.
+        MissingVersion,
+        /// Constraint violation occurred building member `version` when building `DismissGapInput`.
+        #[doc(hidden)]
+        Version(crate::model::version_internal::ConstraintViolation),
+        /// `reason` was not provided but it is required when building `DismissGapInput`.
+        MissingReason,
+        /// Constraint violation occurred building member `reason` when building `DismissGapInput`.
+        #[doc(hidden)]
+        Reason(crate::model::void_reason_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingOwner => write!(f, "`owner` was not provided but it is required when building `DismissGapInput`"),
+                ConstraintViolation::Owner(_) => write!(f, "constraint violation occurred building member `owner` when building `DismissGapInput`"),
+                ConstraintViolation::MissingName => write!(f, "`name` was not provided but it is required when building `DismissGapInput`"),
+                ConstraintViolation::Name(_) => write!(f, "constraint violation occurred building member `name` when building `DismissGapInput`"),
+                ConstraintViolation::MissingVersion => write!(f, "`version` was not provided but it is required when building `DismissGapInput`"),
+                ConstraintViolation::Version(_) => write!(f, "constraint violation occurred building member `version` when building `DismissGapInput`"),
+                ConstraintViolation::MissingReason => write!(f, "`reason` was not provided but it is required when building `DismissGapInput`"),
+                ConstraintViolation::Reason(_) => write!(f, "constraint violation occurred building member `reason` when building `DismissGapInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingOwner => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/owner' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/owner",
+                                            },
+            ConstraintViolation::Owner(inner) => inner.as_validation_exception_field(path + "/owner"),
+            ConstraintViolation::MissingName => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/name' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/name",
+                                            },
+            ConstraintViolation::Name(inner) => inner.as_validation_exception_field(path + "/name"),
+            ConstraintViolation::MissingVersion => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/version' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/version",
+                                            },
+            ConstraintViolation::Version(inner) => inner.as_validation_exception_field(path + "/version"),
+            ConstraintViolation::MissingReason => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/reason' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/reason",
+                                            },
+            ConstraintViolation::Reason(inner) => inner.as_validation_exception_field(path + "/reason"),
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::DismissGapInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::DismissGapInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`DismissGapInput`](crate::input::DismissGapInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) owner:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Owner>>,
+        pub(crate) name:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        pub(crate) version:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Version>>,
+        pub(crate) reason:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::VoidReason>>,
+    }
+    impl Builder {
+        /// GitHub の owner。
+        pub(crate) fn set_owner(
+            mut self,
+            input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Owner>>,
+        ) -> Self {
+            self.owner = Some(input.into());
+            self
+        }
+        /// GitHub の repo の名（owner を除く）。
+        pub(crate) fn set_name(
+            mut self,
+            input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        ) -> Self {
+            self.name = Some(input.into());
+            self
+        }
+        /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+        pub(crate) fn set_version(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::Version>,
+            >,
+        ) -> Self {
+            self.version = Some(input.into());
+            self
+        }
+        /// 取り消しの訳。
+        pub(crate) fn set_reason(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::VoidReason>,
+            >,
+        ) -> Self {
+            self.reason = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`DismissGapInput`](crate::input::DismissGapInput).
+        ///
+        /// The builder fails to construct a [`DismissGapInput`](crate::input::DismissGapInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::DismissGapInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::DismissGapInput, ConstraintViolation> {
+            Ok(crate::input::DismissGapInput {
+                owner: self
+                    .owner
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Owner))
+                    .transpose()?
+                    .map(|v: crate::model::Owner| v.into())
+                    .ok_or(ConstraintViolation::MissingOwner)?,
+                name: self
+                    .name
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Name))
+                    .transpose()?
+                    .map(|v: crate::model::Name| v.into())
+                    .ok_or(ConstraintViolation::MissingName)?,
+                version: self
+                    .version
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Version))
+                    .transpose()?
+                    .map(|v: crate::model::Version| v.into())
+                    .ok_or(ConstraintViolation::MissingVersion)?,
+                reason: self
+                    .reason
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Reason))
+                    .transpose()?
+                    .map(|v: crate::model::VoidReason| v.into())
+                    .ok_or(ConstraintViolation::MissingReason)?,
+            })
+        }
+    }
+}
+/// See [`DismissGapInput`](crate::input::DismissGapInput).
+pub mod dismiss_gap_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `owner` was not provided but it is required when building `DismissGapInput`.
+        MissingOwner,
+        /// `name` was not provided but it is required when building `DismissGapInput`.
+        MissingName,
+        /// `version` was not provided but it is required when building `DismissGapInput`.
+        MissingVersion,
+        /// `reason` was not provided but it is required when building `DismissGapInput`.
+        MissingReason,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingOwner => write!(
+                    f,
+                    "`owner` was not provided but it is required when building `DismissGapInput`"
+                ),
+                ConstraintViolation::MissingName => write!(
+                    f,
+                    "`name` was not provided but it is required when building `DismissGapInput`"
+                ),
+                ConstraintViolation::MissingVersion => write!(
+                    f,
+                    "`version` was not provided but it is required when building `DismissGapInput`"
+                ),
+                ConstraintViolation::MissingReason => write!(
+                    f,
+                    "`reason` was not provided but it is required when building `DismissGapInput`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::DismissGapInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`DismissGapInput`](crate::input::DismissGapInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) owner: ::std::option::Option<::std::string::String>,
+        pub(crate) name: ::std::option::Option<::std::string::String>,
+        pub(crate) version: ::std::option::Option<::std::string::String>,
+        pub(crate) reason: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// GitHub の owner。
+        pub fn owner(mut self, input: ::std::string::String) -> Self {
+            self.owner = Some(input);
+            self
+        }
+        /// GitHub の repo の名（owner を除く）。
+        pub fn name(mut self, input: ::std::string::String) -> Self {
+            self.name = Some(input);
+            self
+        }
+        /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+        pub fn version(mut self, input: ::std::string::String) -> Self {
+            self.version = Some(input);
+            self
+        }
+        /// 取り消しの訳。
+        pub fn reason(mut self, input: ::std::string::String) -> Self {
+            self.reason = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`DismissGapInput`](crate::input::DismissGapInput).
+        ///
+        /// The builder fails to construct a [`DismissGapInput`](crate::input::DismissGapInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::DismissGapInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::DismissGapInput, ConstraintViolation> {
+            Ok(crate::input::DismissGapInput {
+                owner: self.owner.ok_or(ConstraintViolation::MissingOwner)?,
+                name: self.name.ok_or(ConstraintViolation::MissingName)?,
+                version: self.version.ok_or(ConstraintViolation::MissingVersion)?,
                 reason: self.reason.ok_or(ConstraintViolation::MissingReason)?,
             })
         }

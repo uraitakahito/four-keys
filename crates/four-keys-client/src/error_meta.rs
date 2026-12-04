@@ -125,6 +125,60 @@ impl From<crate::operation::close_incident::CloseIncidentError> for Error {
 impl<R>
     From<
         ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::dismiss_gap::DismissGapError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::dismiss_gap::DismissGapError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::dismiss_gap::DismissGapError> for Error {
+    fn from(err: crate::operation::dismiss_gap::DismissGapError) -> Self {
+        match err {
+            crate::operation::dismiss_gap::DismissGapError::NotFound(inner) => {
+                Error::NotFound(inner)
+            }
+            crate::operation::dismiss_gap::DismissGapError::Conflict(inner) => {
+                Error::Conflict(inner)
+            }
+            crate::operation::dismiss_gap::DismissGapError::Forbidden(inner) => {
+                Error::Forbidden(inner)
+            }
+            crate::operation::dismiss_gap::DismissGapError::PayloadTooLarge(inner) => {
+                Error::PayloadTooLarge(inner)
+            }
+            crate::operation::dismiss_gap::DismissGapError::InternalError(inner) => {
+                Error::InternalError(inner)
+            }
+            crate::operation::dismiss_gap::DismissGapError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::dismiss_gap::DismissGapError::Unhandled(inner) => {
+                Error::Unhandled(inner)
+            }
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
             crate::operation::get_health::GetHealthError,
             R,
         >,

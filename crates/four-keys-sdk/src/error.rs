@@ -2078,6 +2078,129 @@ impl ::std::convert::From<crate::error::ValidationException> for crate::error::V
     }
 }
 
+/// Error type for the `DismissGap` operation.
+/// Each variant represents an error that can occur for the `DismissGap` operation.
+#[derive(::std::fmt::Debug)]
+pub enum DismissGapError {
+    /// 名指した物が無い。
+    NotFound(crate::error::NotFound),
+    /// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
+    Conflict(crate::error::Conflict),
+    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+}
+impl ::std::fmt::Display for DismissGapError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            DismissGapError::NotFound(_inner) => _inner.fmt(f),
+            DismissGapError::Conflict(_inner) => _inner.fmt(f),
+            DismissGapError::Forbidden(_inner) => _inner.fmt(f),
+            DismissGapError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            DismissGapError::InternalError(_inner) => _inner.fmt(f),
+            DismissGapError::Unavailable(_inner) => _inner.fmt(f),
+            DismissGapError::ValidationException(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl DismissGapError {
+    /// Returns `true` if the error kind is `DismissGapError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, DismissGapError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `DismissGapError::Conflict`.
+    pub fn is_conflict(&self) -> bool {
+        matches!(&self, DismissGapError::Conflict(_))
+    }
+    /// Returns `true` if the error kind is `DismissGapError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, DismissGapError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `DismissGapError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, DismissGapError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `DismissGapError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, DismissGapError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `DismissGapError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, DismissGapError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `DismissGapError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, DismissGapError::ValidationException(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            DismissGapError::NotFound(_inner) => _inner.name(),
+            DismissGapError::Conflict(_inner) => _inner.name(),
+            DismissGapError::Forbidden(_inner) => _inner.name(),
+            DismissGapError::PayloadTooLarge(_inner) => _inner.name(),
+            DismissGapError::InternalError(_inner) => _inner.name(),
+            DismissGapError::Unavailable(_inner) => _inner.name(),
+            DismissGapError::ValidationException(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for DismissGapError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            DismissGapError::NotFound(_inner) => Some(_inner),
+            DismissGapError::Conflict(_inner) => Some(_inner),
+            DismissGapError::Forbidden(_inner) => Some(_inner),
+            DismissGapError::PayloadTooLarge(_inner) => Some(_inner),
+            DismissGapError::InternalError(_inner) => Some(_inner),
+            DismissGapError::Unavailable(_inner) => Some(_inner),
+            DismissGapError::ValidationException(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::DismissGapError {
+    fn from(variant: crate::error::NotFound) -> crate::error::DismissGapError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Conflict> for crate::error::DismissGapError {
+    fn from(variant: crate::error::Conflict) -> crate::error::DismissGapError {
+        Self::Conflict(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::DismissGapError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::DismissGapError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::DismissGapError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::DismissGapError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::DismissGapError {
+    fn from(variant: crate::error::InternalError) -> crate::error::DismissGapError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::DismissGapError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::DismissGapError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::DismissGapError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::DismissGapError {
+        Self::ValidationException(variant)
+    }
+}
+
 /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,

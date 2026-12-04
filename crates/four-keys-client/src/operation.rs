@@ -3,6 +3,9 @@
 /// Types for the `CloseIncident` operation.
 pub mod close_incident;
 
+/// Types for the `DismissGap` operation.
+pub mod dismiss_gap;
+
 /// Types for the `GetHealth` operation.
 pub mod get_health;
 

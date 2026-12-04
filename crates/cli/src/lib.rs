@@ -94,6 +94,15 @@ pub enum Command {
     /// 間違えて記した物を取り消す（行は消さず、数・一覧・候補から除く）。
     #[command(subcommand)]
     Void(VoidCommand),
+    /// 記し忘れの候補の直しの版を、障害でないと記して候補から外す（デプロイと数は変えない。戻す手は無い）。
+    Dismiss {
+        /// repo（`owner/name` か名の最後の部分）。
+        repo: String,
+        /// 直しの版（`four-keys gaps` に出た版）。
+        version: String,
+        /// 障害でない訳。
+        reason: String,
+    },
     /// GitHub（gh の token）と手元の git から、merge した変更・release・デプロイの間の commit を取り込む（前の回の続きから）。
     Sync {
         /// この repo だけ（owner/name か名の最後の部分）。
@@ -550,13 +559,20 @@ pub async fn run_with(
                             Some(prev) => {
                                 let _ = writeln!(
                                     s,
-                                    "    → four-keys incident open {short} '<何が起きたか>' --version {prev} --at '<始まり>' のあと close --version {fix}"
+                                    "    → 障害だったら four-keys incident open {short} '<何が起きたか>' --version {prev} --at '<始まり>' のあと close --version {fix}"
                                 );
                             }
                             None => {
-                                let _ = writeln!(s, "    → 障害でなければ、そのままでよい");
+                                let _ = writeln!(
+                                    s,
+                                    "    → 障害だったら four-keys incident open {short} '<何が起きたか>' --at '<始まり>' のあと close --version {fix}"
+                                );
                             }
                         }
+                        let _ = writeln!(
+                            s,
+                            "    → 障害でなければ four-keys dismiss {short} {fix} '<訳>'"
+                        );
                     }
                     "open-too-long" => {
                         let n = g.incident().unwrap_or_default();
@@ -613,6 +629,26 @@ pub async fn run_with(
                 .map_err(|e| sdk("void deployment", e))?;
             Ok(format!(
                 "取り消した: デプロイ {id}（数・一覧・候補から除く）\n"
+            ))
+        }
+        Command::Dismiss {
+            repo,
+            version,
+            reason,
+        } => {
+            let repo = resolve(&client, &repo).await?;
+            let (owner, name) = repo.split_once('/').unwrap_or((&repo, ""));
+            client
+                .dismiss_gap()
+                .owner(owner)
+                .name(name)
+                .version(&version)
+                .reason(reason)
+                .send()
+                .await
+                .map_err(|e| sdk("dismiss", e))?;
+            Ok(format!(
+                "障害でないと記した: {repo} {version}（記し忘れの候補から外す。デプロイと数は変えない）\n"
             ))
         }
         Command::Sync { repo, git_dir } => {
