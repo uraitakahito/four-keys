@@ -14,7 +14,7 @@
 | 試験 | `cargo test --locked` | push の前と CI |
 | 骨の protocol の試験 | `cargo test --locked -p four_keys_sdk` | CI |
 | 定義と生成物が合うか | `ci/gen.sh --check` | CI（Smithy の CLI と生成器の jar を取るので、push の前には流さない） |
-| 定義が壊す形に変わっていないか | `ci/gen.sh --diff`（tag の `model/` を取り出して比べる）・`ci/test-gen-diff.sh`（必須の項目を足す・型を替える・操作を外すを止めるか） | CI（release の tag が出てから効く） |
+| 定義が壊す形に変わっていないか | `ci/gen.sh --diff`（tag の `model/` を取り出して比べる）・`ci/test-gen-diff.sh`（必須の項目を足す・型を替える・操作を外すを止めるか）。わざと壊す時は、同じ PR で `Cargo.toml` の版の大きい数（0.x の間は 2 つ目の数）を上げる（上げていれば比べずに通す） | CI（release の tag が出てから効く） |
 | 表は足すだけ | `ci/check-sql.sh`（server の source と移行の SQL に、行を書き替える・消す SQL と trigger を外す SQL が無いか）・`ci/test-check-sql.sh`（見張りが当てるか） | push の前と CI |
 | 出した移行を替えていない | `ci/check-migrations.sh`（最新の release の tag の `crates/server/migrations/` の file が今も同じ中身か。足すのはよい）・`ci/test-check-migrations.sh`（見張りが当てるか） | push の前と CI（tag を比べるので、CI は履歴をみな取る） |
 | tag と版の突き合わせ | `ci/test-check-release-version.sh`（release の workflow が使う `ci/check-release-version.sh` の試験） | push の前と CI |
