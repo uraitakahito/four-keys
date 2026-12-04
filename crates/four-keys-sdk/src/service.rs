@@ -16,6 +16,7 @@ pub struct FourKeysBuilder<Body, L, HttpPl, ModelPl> {
     put_changes: Option<::aws_smithy_http_server::routing::Route<Body>>,
     put_deployment: Option<::aws_smithy_http_server::routing::Route<Body>>,
     put_deployment_commits: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    put_image_versions: Option<::aws_smithy_http_server::routing::Route<Body>>,
     put_releases: Option<::aws_smithy_http_server::routing::Route<Body>>,
     put_repo: Option<::aws_smithy_http_server::routing::Route<Body>>,
     put_sync_run: Option<::aws_smithy_http_server::routing::Route<Body>>,
@@ -2289,6 +2290,180 @@ impl<Body, L, HttpPl, ModelPl> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
         self
     }
 
+    /// Sets the [`PutImageVersions`](crate::operation_shape::PutImageVersions) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use four_keys_sdk::{FourKeys, FourKeysConfig};
+    ///
+    /// use four_keys_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::PutImageVersionsInput) -> Result<output::PutImageVersionsOutput, error::PutImageVersionsError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = FourKeysConfig::builder().build();
+    /// let app = FourKeys::builder(config)
+    ///     .put_image_versions(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: FourKeys<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn put_image_versions<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::PutImageVersions, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::PutImageVersions,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::PutImageVersions, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::PutImageVersions,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::PutImageVersions,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    FourKeys<L>,
+                                    crate::operation_shape::PutImageVersions,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::PutImageVersions::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.fourkeys#PutImageVersions",
+                        "dev.fourkeys",
+                        "PutImageVersions",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.fourkeys#PutImageVersions",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.put_image_versions_custom(svc)
+    }
+
+    /// Sets the [`PutImageVersions`](crate::operation_shape::PutImageVersions) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use four_keys_sdk::{FourKeys, FourKeysConfig};
+    ///
+    /// use four_keys_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::PutImageVersionsInput) -> Result<output::PutImageVersionsOutput, error::PutImageVersionsError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = FourKeysConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = FourKeys::builder(config)
+    ///     .put_image_versions_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: FourKeys<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn put_image_versions_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::PutImageVersions, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::PutImageVersions,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::PutImageVersions, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::PutImageVersions,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::PutImageVersions,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    FourKeys<L>,
+                                    crate::operation_shape::PutImageVersions,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::PutImageVersions::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.fourkeys#PutImageVersions",
+                        "dev.fourkeys",
+                        "PutImageVersions",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.fourkeys#PutImageVersions",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.put_image_versions_custom(svc)
+    }
+
+    /// Sets the [`PutImageVersions`](crate::operation_shape::PutImageVersions) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn put_image_versions_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.put_image_versions = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
     /// Sets the [`PutReleases`](crate::operation_shape::PutReleases) operation.
     ///
     /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
@@ -3248,6 +3423,12 @@ impl<Body, L, HttpPl, ModelPl> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
                     ".put_deployment_commits()",
                 );
             }
+            if self.put_image_versions.is_none() {
+                missing_operation_names.insert(
+                    crate::operation_shape::PutImageVersions::ID,
+                    ".put_image_versions()",
+                );
+            }
             if self.put_releases.is_none() {
                 missing_operation_names
                     .insert(crate::operation_shape::PutReleases::ID, ".put_releases()");
@@ -3342,6 +3523,10 @@ impl<Body, L, HttpPl, ModelPl> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
                 (
                     request_specs::put_deployment_commits(),
                     self.put_deployment_commits.expect(unexpected_error_msg),
+                ),
+                (
+                    request_specs::put_image_versions(),
+                    self.put_image_versions.expect(unexpected_error_msg),
                 ),
                 (
                     request_specs::put_releases(),
@@ -3499,6 +3684,15 @@ impl<Body, L, HttpPl, ModelPl> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
             (
                 request_specs::put_deployment_commits(),
                 self.put_deployment_commits.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
+                request_specs::put_image_versions(),
+                self.put_image_versions.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
                         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
                     >::default();
@@ -3800,6 +3994,25 @@ mod request_specs {
                     ),
                 )
     }
+    pub(super) fn put_image_versions(
+    ) -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::POST,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("repos")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("image-versions")),
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
     pub(super) fn put_releases() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
         ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
                     ::http_1x::Method::POST,
@@ -3932,6 +4145,7 @@ impl FourKeys<()> {
             put_changes: None,
             put_deployment: None,
             put_deployment_commits: None,
+            put_image_versions: None,
             put_releases: None,
             put_repo: None,
             put_sync_run: None,
@@ -3977,6 +4191,7 @@ impl FourKeys<()> {
             put_changes: None,
             put_deployment: None,
             put_deployment_commits: None,
+            put_image_versions: None,
             put_releases: None,
             put_repo: None,
             put_sync_run: None,
@@ -4117,6 +4332,7 @@ pub enum Operation {
     PutChanges,
     PutDeployment,
     PutDeploymentCommits,
+    PutImageVersions,
     PutReleases,
     PutRepo,
     PutSyncRun,
@@ -4192,6 +4408,11 @@ impl Operation {
                 "dev.fourkeys#PutDeploymentCommits",
                 "dev.fourkeys",
                 "PutDeploymentCommits",
+            ),
+            Operation::PutImageVersions => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "dev.fourkeys#PutImageVersions",
+                "dev.fourkeys",
+                "PutImageVersions",
             ),
             Operation::PutReleases => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "dev.fourkeys#PutReleases",
@@ -4288,6 +4509,12 @@ impl<L>
     > for FourKeys<L>
 {
     const VALUE: Operation = Operation::PutDeploymentCommits;
+}
+impl<L>
+    ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::PutImageVersions>
+    for FourKeys<L>
+{
+    const VALUE: Operation = Operation::PutImageVersions;
 }
 impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::PutReleases>
     for FourKeys<L>
@@ -4619,6 +4846,15 @@ macro_rules! scope {
                             scope! { @ $ name, $ contains (PutDeploymentCommits $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
+                        // PutImageVersions match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (PutImageVersions $($ member: ident)*) ($($ temp: ident)*) (PutImageVersions $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // PutImageVersions match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (PutImageVersions $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (PutImageVersions $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
                         // PutReleases match found, pop from both `member` and `not_member`
                         (@ $ name: ident, $ contains: ident (PutReleases $($ member: ident)*) ($($ temp: ident)*) (PutReleases $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
@@ -4678,7 +4914,7 @@ macro_rules! scope {
                                 excludes: []
                             }
                         }
-                        scope! { @ $ name, False ($($ include)*) () (CloseIncident GetHealth GetMetrics GetSyncState ListChanges ListDeployments ListGaps ListIncidents ListRepos OpenIncident PutChanges PutDeployment PutDeploymentCommits PutReleases PutRepo PutSyncRun VoidDeployment VoidIncident) }
+                        scope! { @ $ name, False ($($ include)*) () (CloseIncident GetHealth GetMetrics GetSyncState ListChanges ListDeployments ListGaps ListIncidents ListRepos OpenIncident PutChanges PutDeployment PutDeploymentCommits PutImageVersions PutReleases PutRepo PutSyncRun VoidDeployment VoidIncident) }
                     };
                     (
                         $(#[$ attrs:meta])*
@@ -4695,6 +4931,6 @@ macro_rules! scope {
                                 excludes: [$($ exclude),*]
                             }
                         }
-                        scope! { @ $ name, True ($($ exclude)*) () (CloseIncident GetHealth GetMetrics GetSyncState ListChanges ListDeployments ListGaps ListIncidents ListRepos OpenIncident PutChanges PutDeployment PutDeploymentCommits PutReleases PutRepo PutSyncRun VoidDeployment VoidIncident) }
+                        scope! { @ $ name, True ($($ exclude)*) () (CloseIncident GetHealth GetMetrics GetSyncState ListChanges ListDeployments ListGaps ListIncidents ListRepos OpenIncident PutChanges PutDeployment PutDeploymentCommits PutImageVersions PutReleases PutRepo PutSyncRun VoidDeployment VoidIncident) }
                     };
                 }

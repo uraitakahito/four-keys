@@ -206,6 +206,21 @@ pub(crate) fn put_deployment_commits_output_output_correct_errors(
     builder
 }
 
+pub(crate) fn put_image_versions_output_output_correct_errors(
+    mut builder: crate::operation::put_image_versions::builders::PutImageVersionsOutputBuilder,
+) -> crate::operation::put_image_versions::builders::PutImageVersionsOutputBuilder {
+    if builder.added.is_none() {
+        builder.added = Some(Default::default())
+    }
+    if builder.known.is_none() {
+        builder.known = Some(Default::default())
+    }
+    if builder.conflicts.is_none() {
+        builder.conflicts = Some(Default::default())
+    }
+    builder
+}
+
 pub(crate) fn put_releases_output_output_correct_errors(
     mut builder: crate::operation::put_releases::builders::PutReleasesOutputBuilder,
 ) -> crate::operation::put_releases::builders::PutReleasesOutputBuilder {

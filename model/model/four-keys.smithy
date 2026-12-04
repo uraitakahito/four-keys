@@ -25,6 +25,7 @@ service FourKeys {
         ListIncidents
         PutChanges
         PutReleases
+        PutImageVersions
         PutDeploymentCommits
         PutSyncRun
         GetSyncState
@@ -610,6 +611,53 @@ operation PutReleases {
 
         @required
         known: Integer
+    }
+    errors: [
+        NotFound
+    ]
+}
+
+@length(min: 0, max: 500)
+list ImageVersionList {
+    member: ImageVersion
+}
+
+/// image の digest の版（ghcr の packages の記録の、版と読める tag）。repo と digest で 1 件。
+structure ImageVersion {
+    @required
+    digest: Digest
+
+    @required
+    version: Version
+}
+
+/// digest だけで起こしたデプロイの版を足す（CLI の sync が ghcr の packages から読んで送る。AI-55・review-24）。
+/// デプロイの行は書き換えず、読む時（数・推し量り・候補・一覧）に、版の無いデプロイの版をこの記録から引く。
+/// 同じ digest にもう違う版があれば、前の物を残して conflicts に数える。
+@http(method: "POST", uri: "/api/repos/{owner}/{name}/image-versions", code: 200)
+operation PutImageVersions {
+    input := {
+        @required
+        @httpLabel
+        owner: Owner
+
+        @required
+        @httpLabel
+        name: Name
+
+        @required
+        versions: ImageVersionList
+    }
+    output := {
+        @required
+        added: Integer
+
+        @required
+        known: Integer
+
+        /// 同じ digest に、もう違う版があった数。
+        @required
+        conflicts: Integer
     }
     errors: [
         NotFound

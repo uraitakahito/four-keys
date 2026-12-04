@@ -19,6 +19,9 @@ const B: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 const C: &str = "cccccccccccccccccccccccccccccccccccccccc";
 const M1: &str = "1111111111111111111111111111111111111111";
 const M2: &str = "2222222222222222222222222222222222222222";
+const D0: &str = "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0";
+const D1: &str = "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1";
+const D9: &str = "d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9";
 
 /// 作り物の gh と git。打たれた命令を覚える。
 struct Fake {
@@ -67,6 +70,18 @@ impl Tools for Fake {
             }
             if joined.contains("/releases") && self.fail_releases.load(Ordering::SeqCst) {
                 return Err("gh api が落ちた（作り物）".to_owned());
+            }
+            if joined.contains("authzdesk/releases") {
+                return Ok(json!([
+                    {"tag_name": "v1.0.1", "draft": false, "prerelease": false, "published_at": "2026-12-02T12:00:00Z"},
+                    {"tag_name": "v1.0.0", "draft": false, "prerelease": false, "published_at": "2026-12-01T12:00:00Z"}
+                ]).to_string());
+            }
+            // packages の版の一覧（gh の --jq の後の形: digest と tag を , で並べた物）。
+            if joined.contains("/users/uraitakahito/packages/container/authzdesk/versions") {
+                return Ok(format!(
+                    "sha256:{D1} latest,v1.0.1\nsha256:{D0} v1.0.0\nsha256:{D9} \n"
+                ));
             }
             if joined.contains("callboard/releases") {
                 return Ok(json!([
@@ -328,5 +343,84 @@ async fn release_が落ちた回の_merge_のデプロイは次の回に送る()
             .len(),
         2,
         "次の回で merge のデプロイが届く"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn digest_だけのデプロイは_packages_の_tag_を版として_commit_を結ぶ() {
+    let s = server().await;
+    let fake = Fake {
+        calls: Mutex::new(Vec::new()),
+        fail_releases: false.into(),
+    };
+    let git_dir = s.dir.join("git").to_string_lossy().into_owned();
+    four_keys(
+        &s,
+        &fake,
+        &[
+            "repo",
+            "add",
+            "uraitakahito/authzdesk",
+            "--deploy",
+            "container",
+            "--image",
+            "ghcr.io/uraitakahito/authzdesk",
+        ],
+    )
+    .await
+    .unwrap();
+    let c = client(&s.url);
+    for (id, digest, at) in [
+        ("roster:a", D0, "2026-12-01T13:00:00Z"),
+        ("roster:b", D1, "2026-12-02T13:00:00Z"),
+        // packages に tag の無い digest は、版の無いまま。
+        ("roster:c", D9, "2026-12-02T14:00:00Z"),
+    ] {
+        c.put_deployment()
+            .id(id)
+            .image_ref(format!("ghcr.io/uraitakahito/authzdesk@sha256:{digest}"))
+            .started_at(
+                aws_smithy_types::DateTime::from_str(
+                    at,
+                    aws_smithy_types::date_time::Format::DateTime,
+                )
+                .unwrap(),
+            )
+            .source("roster")
+            .send()
+            .await
+            .unwrap();
+    }
+    let out = four_keys(
+        &s,
+        &fake,
+        &["init", "--since", "2026-11-21", "--git-dir", &git_dir],
+    )
+    .await
+    .unwrap();
+    // a は最初の版（前の版の release が無い）で結べない。b は v1.0.0..v1.0.1 を結ぶ。c は版が読めない。
+    assert!(
+        out.contains(
+            "commit を結んだデプロイ 1・commit を結べなかったデプロイ 1・sha の読めないデプロイ 1"
+        ),
+        "{out}"
+    );
+    // 読んだ版は server に残り、一覧（と数・推し量り・候補）がその版で見る。
+    let listed = c
+        .list_deployments()
+        .repo("uraitakahito/authzdesk")
+        .send()
+        .await
+        .unwrap();
+    let versions: Vec<Option<&str>> = listed.deployments().iter().map(|d| d.version()).collect();
+    assert_eq!(versions, [Some("v1.0.0"), Some("v1.0.1"), None]);
+    let calls = fake.calls.lock().unwrap().clone();
+    assert_eq!(
+        calls
+            .iter()
+            .filter(|c| c.contains("packages/container/authzdesk/versions"))
+            .count(),
+        1,
+        "package ごとに 1 度だけ引く（人の道で引けたので組織の道は引かない）: {calls:?}"
     );
 }

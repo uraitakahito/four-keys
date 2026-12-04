@@ -5,8 +5,8 @@ use four_keys_sdk::error::{
     CloseIncidentError, Conflict, GetMetricsError, GetSyncStateError, InternalError,
     ListChangesError, ListDeploymentsError, ListGapsError, ListIncidentsError, ListReposError,
     NotFound, OpenIncidentError, PutChangesError, PutDeploymentCommitsError, PutDeploymentError,
-    PutReleasesError, PutRepoError, PutSyncRunError, Unavailable, ValidationException,
-    VoidDeploymentError, VoidIncidentError,
+    PutImageVersionsError, PutReleasesError, PutRepoError, PutSyncRunError, Unavailable,
+    ValidationException, VoidDeploymentError, VoidIncidentError,
 };
 
 use crate::db::WriteError;
@@ -129,6 +129,7 @@ from_failure!(CloseIncidentError: Invalid, NotFound, Conflict);
 from_failure!(ListIncidentsError: Invalid, NotFound);
 from_failure!(PutChangesError: Invalid, NotFound);
 from_failure!(PutReleasesError: Invalid, NotFound);
+from_failure!(PutImageVersionsError: Invalid, NotFound);
 from_failure!(PutDeploymentCommitsError: Invalid, NotFound);
 from_failure!(PutSyncRunError: Invalid, NotFound);
 from_failure!(GetSyncStateError: Invalid, NotFound);

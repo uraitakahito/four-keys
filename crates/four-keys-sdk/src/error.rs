@@ -1063,6 +1063,117 @@ impl ::std::convert::From<crate::error::ValidationException> for crate::error::P
     }
 }
 
+/// Error type for the `PutImageVersions` operation.
+/// Each variant represents an error that can occur for the `PutImageVersions` operation.
+#[derive(::std::fmt::Debug)]
+pub enum PutImageVersionsError {
+    /// 名指した物が無い。
+    NotFound(crate::error::NotFound),
+    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+    /// server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。
+    InternalError(crate::error::InternalError),
+    /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
+    Unavailable(crate::error::Unavailable),
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+}
+impl ::std::fmt::Display for PutImageVersionsError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            PutImageVersionsError::NotFound(_inner) => _inner.fmt(f),
+            PutImageVersionsError::Forbidden(_inner) => _inner.fmt(f),
+            PutImageVersionsError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            PutImageVersionsError::InternalError(_inner) => _inner.fmt(f),
+            PutImageVersionsError::Unavailable(_inner) => _inner.fmt(f),
+            PutImageVersionsError::ValidationException(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl PutImageVersionsError {
+    /// Returns `true` if the error kind is `PutImageVersionsError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, PutImageVersionsError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `PutImageVersionsError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, PutImageVersionsError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `PutImageVersionsError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, PutImageVersionsError::PayloadTooLarge(_))
+    }
+    /// Returns `true` if the error kind is `PutImageVersionsError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, PutImageVersionsError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `PutImageVersionsError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, PutImageVersionsError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `PutImageVersionsError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, PutImageVersionsError::ValidationException(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            PutImageVersionsError::NotFound(_inner) => _inner.name(),
+            PutImageVersionsError::Forbidden(_inner) => _inner.name(),
+            PutImageVersionsError::PayloadTooLarge(_inner) => _inner.name(),
+            PutImageVersionsError::InternalError(_inner) => _inner.name(),
+            PutImageVersionsError::Unavailable(_inner) => _inner.name(),
+            PutImageVersionsError::ValidationException(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for PutImageVersionsError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            PutImageVersionsError::NotFound(_inner) => Some(_inner),
+            PutImageVersionsError::Forbidden(_inner) => Some(_inner),
+            PutImageVersionsError::PayloadTooLarge(_inner) => Some(_inner),
+            PutImageVersionsError::InternalError(_inner) => Some(_inner),
+            PutImageVersionsError::Unavailable(_inner) => Some(_inner),
+            PutImageVersionsError::ValidationException(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::PutImageVersionsError {
+    fn from(variant: crate::error::NotFound) -> crate::error::PutImageVersionsError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::PutImageVersionsError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::PutImageVersionsError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::PutImageVersionsError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::PutImageVersionsError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::PutImageVersionsError {
+    fn from(variant: crate::error::InternalError) -> crate::error::PutImageVersionsError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::PutImageVersionsError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::PutImageVersionsError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException>
+    for crate::error::PutImageVersionsError
+{
+    fn from(variant: crate::error::ValidationException) -> crate::error::PutImageVersionsError {
+        Self::ValidationException(variant)
+    }
+}
+
 /// Error type for the `PutDeploymentCommits` operation.
 /// Each variant represents an error that can occur for the `PutDeploymentCommits` operation.
 #[derive(::std::fmt::Debug)]

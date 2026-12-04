@@ -719,6 +719,57 @@ impl From<crate::operation::put_deployment_commits::PutDeploymentCommitsError> f
 impl<R>
     From<
         ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::put_image_versions::PutImageVersionsError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::put_image_versions::PutImageVersionsError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::put_image_versions::PutImageVersionsError> for Error {
+    fn from(err: crate::operation::put_image_versions::PutImageVersionsError) -> Self {
+        match err {
+            crate::operation::put_image_versions::PutImageVersionsError::NotFound(inner) => {
+                Error::NotFound(inner)
+            }
+            crate::operation::put_image_versions::PutImageVersionsError::Forbidden(inner) => {
+                Error::Forbidden(inner)
+            }
+            crate::operation::put_image_versions::PutImageVersionsError::PayloadTooLarge(inner) => {
+                Error::PayloadTooLarge(inner)
+            }
+            crate::operation::put_image_versions::PutImageVersionsError::InternalError(inner) => {
+                Error::InternalError(inner)
+            }
+            crate::operation::put_image_versions::PutImageVersionsError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::put_image_versions::PutImageVersionsError::Unhandled(inner) => {
+                Error::Unhandled(inner)
+            }
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
             crate::operation::put_releases::PutReleasesError,
             R,
         >,

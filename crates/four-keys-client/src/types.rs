@@ -9,6 +9,8 @@ pub use crate::types::_change::Change;
 
 pub use crate::types::_release::Release;
 
+pub use crate::types::_image_version::ImageVersion;
+
 pub use crate::types::_sync_run::SyncRun;
 
 pub use crate::types::_repo_numbers::RepoNumbers;
@@ -30,6 +32,8 @@ mod _change_lead;
 mod _deployment;
 
 mod _gap;
+
+mod _image_version;
 
 mod _incident;
 

@@ -39,6 +39,9 @@ pub mod put_deployment;
 /// Types for the `PutDeploymentCommits` operation.
 pub mod put_deployment_commits;
 
+/// Types for the `PutImageVersions` operation.
+pub mod put_image_versions;
+
 /// Types for the `PutReleases` operation.
 pub mod put_releases;
 

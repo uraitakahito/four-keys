@@ -110,6 +110,47 @@ pub(crate) mod release_list_unconstrained {
         }
     }
 }
+pub(crate) mod image_version_list_unconstrained {
+
+    #[derive(Debug, Clone)]
+    pub(crate) struct ImageVersionListUnconstrained(
+        pub(crate) std::vec::Vec<crate::model::image_version_internal::Builder>,
+    );
+
+    impl From<ImageVersionListUnconstrained>
+        for crate::constrained::MaybeConstrained<crate::model::ImageVersionList>
+    {
+        fn from(value: ImageVersionListUnconstrained) -> Self {
+            Self::Unconstrained(value)
+        }
+    }
+    impl std::convert::TryFrom<ImageVersionListUnconstrained> for crate::model::ImageVersionList {
+        type Error = crate::model::image_version_list_internal::ConstraintViolation;
+        fn try_from(
+            value: ImageVersionListUnconstrained,
+        ) -> std::result::Result<Self, Self::Error> {
+            let res: ::std::result::Result<
+                ::std::vec::Vec<crate::model::ImageVersion>,
+                (
+                    usize,
+                    crate::model::image_version_internal::ConstraintViolation,
+                ),
+            > = value
+                .0
+                .into_iter()
+                .enumerate()
+                .map(|(idx, inner)| {
+                    inner
+                        .try_into()
+                        .map_err(|inner_violation| (idx, inner_violation))
+                })
+                .collect();
+            let inner =
+                res.map_err(|(idx, inner_violation)| Self::Error::Member(idx, inner_violation))?;
+            Self::try_from(inner)
+        }
+    }
+}
 pub(crate) mod sha_list_unconstrained {
 
     #[derive(Debug, Clone)]

@@ -25,6 +25,8 @@ pub(crate) mod shape_put_deployment;
 
 pub(crate) mod shape_put_deployment_commits;
 
+pub(crate) mod shape_put_image_versions;
+
 pub(crate) mod shape_put_releases;
 
 pub(crate) mod shape_put_repo;
@@ -99,6 +101,10 @@ pub(crate) mod shape_put_deployment_input;
 
 pub(crate) mod shape_put_deployment_output;
 
+pub(crate) mod shape_put_image_versions_input;
+
+pub(crate) mod shape_put_image_versions_output;
+
 pub(crate) mod shape_put_releases_input;
 
 pub(crate) mod shape_put_releases_output;
@@ -127,6 +133,8 @@ pub(crate) mod shape_change_list;
 
 pub(crate) mod shape_image_aliases;
 
+pub(crate) mod shape_image_version_list;
+
 pub(crate) mod shape_release_list;
 
 pub(crate) mod shape_sha_list;
@@ -138,6 +146,8 @@ pub(crate) mod shape_change_lead;
 pub(crate) mod shape_deployment;
 
 pub(crate) mod shape_gap;
+
+pub(crate) mod shape_image_version;
 
 pub(crate) mod shape_incident;
 

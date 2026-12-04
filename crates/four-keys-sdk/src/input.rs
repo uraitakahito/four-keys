@@ -438,6 +438,45 @@ impl PutReleasesInput {
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
+pub struct PutImageVersionsInput {
+    /// GitHub の owner。
+    pub owner: ::std::string::String,
+    /// GitHub の repo の名（owner を除く）。
+    pub name: ::std::string::String,
+    #[allow(missing_docs)] // documentation missing in model
+    pub versions: ::std::vec::Vec<crate::model::ImageVersion>,
+}
+impl PutImageVersionsInput {
+    /// GitHub の owner。
+    pub fn owner(&self) -> &str {
+        use std::ops::Deref;
+        self.owner.deref()
+    }
+    /// GitHub の repo の名（owner を除く）。
+    pub fn name(&self) -> &str {
+        use std::ops::Deref;
+        self.name.deref()
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn versions(&self) -> &[crate::model::ImageVersion] {
+        use std::ops::Deref;
+        self.versions.deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::PutImageVersionsInput {
+    type Unconstrained = crate::input::put_image_versions_input_internal::Builder;
+}
+impl PutImageVersionsInput {
+    /// Creates a new builder-style object to manufacture [`PutImageVersionsInput`](crate::input::PutImageVersionsInput).
+    pub fn builder() -> crate::input::put_image_versions_input::Builder {
+        crate::input::put_image_versions_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
 pub struct PutDeploymentCommitsInput {
     /// 送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。
     pub id: ::std::string::String,
@@ -3057,6 +3096,256 @@ pub mod put_releases_input {
                 owner: self.owner.ok_or(ConstraintViolation::MissingOwner)?,
                 name: self.name.ok_or(ConstraintViolation::MissingName)?,
                 releases: self.releases.ok_or(ConstraintViolation::MissingReleases)?,
+            })
+        }
+    }
+}
+/// See [`PutImageVersionsInput`](crate::input::PutImageVersionsInput).
+pub(crate) mod put_image_versions_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `owner` was not provided but it is required when building `PutImageVersionsInput`.
+        MissingOwner,
+        /// Constraint violation occurred building member `owner` when building `PutImageVersionsInput`.
+        #[doc(hidden)]
+        Owner(crate::model::owner_internal::ConstraintViolation),
+        /// `name` was not provided but it is required when building `PutImageVersionsInput`.
+        MissingName,
+        /// Constraint violation occurred building member `name` when building `PutImageVersionsInput`.
+        #[doc(hidden)]
+        Name(crate::model::name_internal::ConstraintViolation),
+        /// `versions` was not provided but it is required when building `PutImageVersionsInput`.
+        MissingVersions,
+        /// Constraint violation occurred building member `versions` when building `PutImageVersionsInput`.
+        #[doc(hidden)]
+        Versions(crate::model::image_version_list_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingOwner => write!(f, "`owner` was not provided but it is required when building `PutImageVersionsInput`"),
+                ConstraintViolation::Owner(_) => write!(f, "constraint violation occurred building member `owner` when building `PutImageVersionsInput`"),
+                ConstraintViolation::MissingName => write!(f, "`name` was not provided but it is required when building `PutImageVersionsInput`"),
+                ConstraintViolation::Name(_) => write!(f, "constraint violation occurred building member `name` when building `PutImageVersionsInput`"),
+                ConstraintViolation::MissingVersions => write!(f, "`versions` was not provided but it is required when building `PutImageVersionsInput`"),
+                ConstraintViolation::Versions(_) => write!(f, "constraint violation occurred building member `versions` when building `PutImageVersionsInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingOwner => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/owner' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/owner",
+                                            },
+            ConstraintViolation::Owner(inner) => inner.as_validation_exception_field(path + "/owner"),
+            ConstraintViolation::MissingName => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/name' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/name",
+                                            },
+            ConstraintViolation::Name(inner) => inner.as_validation_exception_field(path + "/name"),
+            ConstraintViolation::MissingVersions => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/versions' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/versions",
+                                            },
+            ConstraintViolation::Versions(inner) => inner.as_validation_exception_field(path + "/versions"),
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::PutImageVersionsInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::PutImageVersionsInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutImageVersionsInput`](crate::input::PutImageVersionsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) owner:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Owner>>,
+        pub(crate) name:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        pub(crate) versions: ::std::option::Option<
+            crate::constrained::MaybeConstrained<crate::model::ImageVersionList>,
+        >,
+    }
+    impl Builder {
+        /// GitHub の owner。
+        pub(crate) fn set_owner(
+            mut self,
+            input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Owner>>,
+        ) -> Self {
+            self.owner = Some(input.into());
+            self
+        }
+        /// GitHub の repo の名（owner を除く）。
+        pub(crate) fn set_name(
+            mut self,
+            input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        ) -> Self {
+            self.name = Some(input.into());
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub(crate) fn set_versions(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::ImageVersionList>,
+            >,
+        ) -> Self {
+            self.versions = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`PutImageVersionsInput`](crate::input::PutImageVersionsInput).
+        ///
+        /// The builder fails to construct a [`PutImageVersionsInput`](crate::input::PutImageVersionsInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::PutImageVersionsInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::PutImageVersionsInput, ConstraintViolation> {
+            Ok(crate::input::PutImageVersionsInput {
+                owner: self
+                    .owner
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Owner))
+                    .transpose()?
+                    .map(|v: crate::model::Owner| v.into())
+                    .ok_or(ConstraintViolation::MissingOwner)?,
+                name: self
+                    .name
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Name))
+                    .transpose()?
+                    .map(|v: crate::model::Name| v.into())
+                    .ok_or(ConstraintViolation::MissingName)?,
+                versions: self
+                    .versions
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Versions))
+                    .transpose()?
+                    .map(|v: crate::model::ImageVersionList| v.into())
+                    .ok_or(ConstraintViolation::MissingVersions)?,
+            })
+        }
+    }
+}
+/// See [`PutImageVersionsInput`](crate::input::PutImageVersionsInput).
+pub mod put_image_versions_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `owner` was not provided but it is required when building `PutImageVersionsInput`.
+        MissingOwner,
+        /// `name` was not provided but it is required when building `PutImageVersionsInput`.
+        MissingName,
+        /// `versions` was not provided but it is required when building `PutImageVersionsInput`.
+        MissingVersions,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingOwner => write!(f, "`owner` was not provided but it is required when building `PutImageVersionsInput`"),
+                ConstraintViolation::MissingName => write!(f, "`name` was not provided but it is required when building `PutImageVersionsInput`"),
+                ConstraintViolation::MissingVersions => write!(f, "`versions` was not provided but it is required when building `PutImageVersionsInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::PutImageVersionsInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutImageVersionsInput`](crate::input::PutImageVersionsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) owner: ::std::option::Option<::std::string::String>,
+        pub(crate) name: ::std::option::Option<::std::string::String>,
+        pub(crate) versions: ::std::option::Option<::std::vec::Vec<crate::model::ImageVersion>>,
+    }
+    impl Builder {
+        /// GitHub の owner。
+        pub fn owner(mut self, input: ::std::string::String) -> Self {
+            self.owner = Some(input);
+            self
+        }
+        /// GitHub の repo の名（owner を除く）。
+        pub fn name(mut self, input: ::std::string::String) -> Self {
+            self.name = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn versions(mut self, input: ::std::vec::Vec<crate::model::ImageVersion>) -> Self {
+            self.versions = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`PutImageVersionsInput`](crate::input::PutImageVersionsInput).
+        ///
+        /// The builder fails to construct a [`PutImageVersionsInput`](crate::input::PutImageVersionsInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::PutImageVersionsInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::PutImageVersionsInput, ConstraintViolation> {
+            Ok(crate::input::PutImageVersionsInput {
+                owner: self.owner.ok_or(ConstraintViolation::MissingOwner)?,
+                name: self.name.ok_or(ConstraintViolation::MissingName)?,
+                versions: self.versions.ok_or(ConstraintViolation::MissingVersions)?,
             })
         }
     }

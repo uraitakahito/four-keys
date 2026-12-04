@@ -190,6 +190,7 @@
 //!        .put_changes(put_changes)
 //!        .put_deployment(put_deployment)
 //!        .put_deployment_commits(put_deployment_commits)
+//!        .put_image_versions(put_image_versions)
 //!        .put_releases(put_releases)
 //!        .put_repo(put_repo)
 //!        .put_sync_run(put_sync_run)
@@ -261,6 +262,10 @@
 //! }
 //!
 //! async fn put_deployment_commits(input: input::PutDeploymentCommitsInput) -> Result<output::PutDeploymentCommitsOutput, error::PutDeploymentCommitsError> {
+//!     todo!()
+//! }
+//!
+//! async fn put_image_versions(input: input::PutImageVersionsInput) -> Result<output::PutImageVersionsOutput, error::PutImageVersionsError> {
 //!     todo!()
 //! }
 //!
