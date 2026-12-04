@@ -25,6 +25,18 @@
 
 push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書く。
 
+## main を守る決まり
+
+GitHub の ruleset「main: CI が通らないと merge できない」（Settings → Rules → Rulesets）が、`main` への変更に、CI の `test`・`model`・`image`・`advisories`・`docs` の 5 つが通っていることを求める。PR は、5 つが通るまで merge できない（`roster pr merge` も、通るまで断られる）。この ruleset には bypass できる人がいない（repo の admin も）ので、`main` への直の push も、5 つが通った commit でなければ止まる。workflow の job の名を変えた・PR で流れる job を足したら、ruleset の check の名も合わせて直す（合わないと、PR がいつまでも merge できない）。
+
+急ぎで通したい時（CI の外の障害で必須の check が通らない など）は、Product Manager が自分の terminal で ruleset を一時に止め、通したい 1 本を merge したら、すぐ戻す（止めている間は、どの PR も check 無しで merge できる）。戻したら、3 行目で `active` が出るのを見る。担当の席からは打たない。
+
+```sh
+gh api -X PUT repos/uraitakahito/four-keys/rulesets/28760199 -f enforcement=disabled   # 止める
+gh api -X PUT repos/uraitakahito/four-keys/rulesets/28760199 -f enforcement=active     # 戻す
+gh api repos/uraitakahito/four-keys/rulesets/28760199 --jq .enforcement               # 戻ったか（active）
+```
+
 ## crate
 
 | crate | 中身 |
