@@ -559,7 +559,7 @@ pub async fn run_with(
                             Some(prev) => {
                                 let _ = writeln!(
                                     s,
-                                    "    → four-keys incident open {short} '<何が起きたか>' --version {prev} --at '<始まり>' のあと close --version {fix}"
+                                    "    → 障害だったら four-keys incident open {short} '<何が起きたか>' --version {prev} --at '<始まり>' のあと close --version {fix}"
                                 );
                             }
                             None => {

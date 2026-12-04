@@ -30,10 +30,10 @@ four-keys が受けるのは、`Host` が `127.0.0.1`・`localhost` の要求だ
 
 ```sh
 container system dns list                    # domain box が出るか（出なければ、上の「container の名と、届く所」）
-container image pull ghcr.io/uraitakahito/four-keys:v0.1.3
-container image inspect ghcr.io/uraitakahito/four-keys:v0.1.3 | grep -o '"digest" *: *"sha256:[0-9a-f]*"'   # release の digest がこの中にあるか
+container image pull ghcr.io/uraitakahito/four-keys:v0.2.0
+container image inspect ghcr.io/uraitakahito/four-keys:v0.2.0 | grep -o '"digest" *: *"sha256:[0-9a-f]*"'   # release の digest がこの中にあるか
 container volume create four-keys-data-v1
-container run -d --name four-keys.box -p 127.0.0.1:8807:8080 -v four-keys-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/four-keys:v0.1.3
+container run -d --name four-keys.box -p 127.0.0.1:8807:8080 -v four-keys-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/four-keys:v0.2.0
 ```
 
 - digest の見方: `container image list` に出る digest は、Apple Container が付ける別の値。release の digest は、`container image inspect` の `variants` の中の `digest` に出る。
