@@ -4,6 +4,7 @@
 /// Constructed via [`FourKeys::builder`].
 pub struct FourKeysBuilder<Body, L, HttpPl, ModelPl> {
     close_incident: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    dismiss_gap: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_health: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_metrics: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_sync_state: Option<::aws_smithy_http_server::routing::Route<Body>>,
@@ -199,6 +200,180 @@ impl<Body, L, HttpPl, ModelPl> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
         S::Future: Send + 'static,
     {
         self.close_incident = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
+    /// Sets the [`DismissGap`](crate::operation_shape::DismissGap) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use four_keys_sdk::{FourKeys, FourKeysConfig};
+    ///
+    /// use four_keys_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::DismissGapInput) -> Result<output::DismissGapOutput, error::DismissGapError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = FourKeysConfig::builder().build();
+    /// let app = FourKeys::builder(config)
+    ///     .dismiss_gap(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: FourKeys<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn dismiss_gap<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::DismissGap, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::DismissGap,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::DismissGap, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::DismissGap,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::DismissGap,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    FourKeys<L>,
+                                    crate::operation_shape::DismissGap,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::DismissGap::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.fourkeys#DismissGap",
+                        "dev.fourkeys",
+                        "DismissGap",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.fourkeys#DismissGap",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.dismiss_gap_custom(svc)
+    }
+
+    /// Sets the [`DismissGap`](crate::operation_shape::DismissGap) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use four_keys_sdk::{FourKeys, FourKeysConfig};
+    ///
+    /// use four_keys_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::DismissGapInput) -> Result<output::DismissGapOutput, error::DismissGapError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = FourKeysConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = FourKeys::builder(config)
+    ///     .dismiss_gap_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: FourKeys<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn dismiss_gap_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::DismissGap, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::DismissGap,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::DismissGap, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::DismissGap,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            FourKeys<L>,
+                            crate::operation_shape::DismissGap,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    FourKeys<L>,
+                                    crate::operation_shape::DismissGap,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::DismissGap::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "dev.fourkeys#DismissGap",
+                        "dev.fourkeys",
+                        "DismissGap",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "dev.fourkeys#DismissGap",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.dismiss_gap_custom(svc)
+    }
+
+    /// Sets the [`DismissGap`](crate::operation_shape::DismissGap) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn dismiss_gap_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.dismiss_gap = Some(::aws_smithy_http_server::routing::Route::new(svc));
         self
     }
 
@@ -3365,6 +3540,10 @@ impl<Body, L, HttpPl, ModelPl> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
                     ".close_incident()",
                 );
             }
+            if self.dismiss_gap.is_none() {
+                missing_operation_names
+                    .insert(crate::operation_shape::DismissGap::ID, ".dismiss_gap()");
+            }
             if self.get_health.is_none() {
                 missing_operation_names
                     .insert(crate::operation_shape::GetHealth::ID, ".get_health()");
@@ -3477,6 +3656,10 @@ impl<Body, L, HttpPl, ModelPl> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
                     self.close_incident.expect(unexpected_error_msg),
                 ),
                 (
+                    request_specs::dismiss_gap(),
+                    self.dismiss_gap.expect(unexpected_error_msg),
+                ),
+                (
                     request_specs::get_health(),
                     self.get_health.expect(unexpected_error_msg),
                 ),
@@ -3576,6 +3759,15 @@ impl<Body, L, HttpPl, ModelPl> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
             (
                 request_specs::close_incident(),
                 self.close_incident.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
+                request_specs::dismiss_gap(),
+                self.dismiss_gap.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
                         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
                     >::default();
@@ -3797,6 +3989,24 @@ mod request_specs {
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("incidents")),
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("close")),
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
+    pub(super) fn dismiss_gap() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::POST,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("repos")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("dismissed-versions")),
 ]),
                             ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
 ])
@@ -4133,6 +4343,7 @@ impl FourKeys<()> {
     ) -> FourKeysBuilder<Body, L, HttpPl, ModelPl> {
         FourKeysBuilder {
             close_incident: None,
+            dismiss_gap: None,
             get_health: None,
             get_metrics: None,
             get_sync_state: None,
@@ -4179,6 +4390,7 @@ impl FourKeys<()> {
     ) -> FourKeysBuilder<Body, ::tower::layer::util::Identity, HttpPl, ModelPl> {
         FourKeysBuilder {
             close_incident: None,
+            dismiss_gap: None,
             get_health: None,
             get_metrics: None,
             get_sync_state: None,
@@ -4320,6 +4532,7 @@ where
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum Operation {
     CloseIncident,
+    DismissGap,
     GetHealth,
     GetMetrics,
     GetSyncState,
@@ -4348,6 +4561,11 @@ impl Operation {
                 "dev.fourkeys#CloseIncident",
                 "dev.fourkeys",
                 "CloseIncident",
+            ),
+            Operation::DismissGap => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "dev.fourkeys#DismissGap",
+                "dev.fourkeys",
+                "DismissGap",
             ),
             Operation::GetHealth => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "dev.fourkeys#GetHealth",
@@ -4446,6 +4664,11 @@ impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_sh
     for FourKeys<L>
 {
     const VALUE: Operation = Operation::CloseIncident;
+}
+impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::DismissGap>
+    for FourKeys<L>
+{
+    const VALUE: Operation = Operation::DismissGap;
 }
 impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::GetHealth>
     for FourKeys<L>
@@ -4738,6 +4961,15 @@ macro_rules! scope {
                             scope! { @ $ name, $ contains (CloseIncident $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
+                        // DismissGap match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (DismissGap $($ member: ident)*) ($($ temp: ident)*) (DismissGap $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // DismissGap match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (DismissGap $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (DismissGap $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
                         // GetHealth match found, pop from both `member` and `not_member`
                         (@ $ name: ident, $ contains: ident (GetHealth $($ member: ident)*) ($($ temp: ident)*) (GetHealth $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
@@ -4914,7 +5146,7 @@ macro_rules! scope {
                                 excludes: []
                             }
                         }
-                        scope! { @ $ name, False ($($ include)*) () (CloseIncident GetHealth GetMetrics GetSyncState ListChanges ListDeployments ListGaps ListIncidents ListRepos OpenIncident PutChanges PutDeployment PutDeploymentCommits PutImageVersions PutReleases PutRepo PutSyncRun VoidDeployment VoidIncident) }
+                        scope! { @ $ name, False ($($ include)*) () (CloseIncident DismissGap GetHealth GetMetrics GetSyncState ListChanges ListDeployments ListGaps ListIncidents ListRepos OpenIncident PutChanges PutDeployment PutDeploymentCommits PutImageVersions PutReleases PutRepo PutSyncRun VoidDeployment VoidIncident) }
                     };
                     (
                         $(#[$ attrs:meta])*
@@ -4931,6 +5163,6 @@ macro_rules! scope {
                                 excludes: [$($ exclude),*]
                             }
                         }
-                        scope! { @ $ name, True ($($ exclude)*) () (CloseIncident GetHealth GetMetrics GetSyncState ListChanges ListDeployments ListGaps ListIncidents ListRepos OpenIncident PutChanges PutDeployment PutDeploymentCommits PutImageVersions PutReleases PutRepo PutSyncRun VoidDeployment VoidIncident) }
+                        scope! { @ $ name, True ($($ exclude)*) () (CloseIncident DismissGap GetHealth GetMetrics GetSyncState ListChanges ListDeployments ListGaps ListIncidents ListRepos OpenIncident PutChanges PutDeployment PutDeploymentCommits PutImageVersions PutReleases PutRepo PutSyncRun VoidDeployment VoidIncident) }
                     };
                 }

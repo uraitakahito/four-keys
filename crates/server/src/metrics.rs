@@ -5,15 +5,18 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use four_keys_core::incident::{DeploymentAt, IncidentAt, caused_by, ended_at};
-use four_keys_core::infer::{self, RecordedIncident, ReleaseIn};
+use four_keys_core::infer::{self, GapKind, RecordedIncident, ReleaseIn};
 use four_keys_core::metrics::{
     self, ChangeIn, Deploy, IncidentIn, Lead, Level, Levels as CoreLevels, Numbers as CoreNumbers,
     RepoIn,
 };
-use four_keys_sdk::error::{GetMetricsError, ListChangesError, ListGapsError};
-use four_keys_sdk::input::{GetMetricsInput, ListChangesInput, ListGapsInput};
+use four_keys_core::version::Version;
+use four_keys_sdk::error::{DismissGapError, GetMetricsError, ListChangesError, ListGapsError};
+use four_keys_sdk::input::{DismissGapInput, GetMetricsInput, ListChangesInput, ListGapsInput};
 use four_keys_sdk::model::{ChangeLead, Gap, Levels, Numbers, RepoNumbers, WeekNumbers};
-use four_keys_sdk::output::{GetMetricsOutput, ListChangesOutput, ListGapsOutput};
+use four_keys_sdk::output::{
+    DismissGapOutput, GetMetricsOutput, ListChangesOutput, ListGapsOutput,
+};
 use time::OffsetDateTime;
 
 use crate::db::{ChangeRow, Db, DeploymentRow, IncidentRow, RepoRow};
@@ -314,6 +317,13 @@ pub async fn list_gaps(
     let now = crate::db::now();
     let mut out = Vec::new();
     for repo in repos(&db, "ListGaps", input_.repo.as_deref()).await? {
+        let dismissed: Vec<Version> = db
+            .dismissed_versions_of(&repo.name)
+            .await
+            .map_err(|e| Failure::db("ListGaps", e))?
+            .iter()
+            .filter_map(|v| Version::parse(v))
+            .collect();
         let rows = rows(&db, "ListGaps", repo).await?;
         let base = input(&rows);
         let releases = release_ins(&rows);
@@ -336,6 +346,14 @@ pub async fn list_gaps(
             rows.recording_since.as_deref(),
             &now,
         ) {
+            // 障害でないと記した直しの版は、候補から外す（DismissGap）。
+            if g.kind == GapKind::FixWithoutIncident
+                && g.what
+                    .and_then(Version::parse)
+                    .is_some_and(|v| dismissed.contains(&v))
+            {
+                continue;
+            }
             out.push(Gap {
                 repo: rows.repo.name.clone(),
                 kind: g.kind.as_str().to_owned(),
@@ -348,6 +366,31 @@ pub async fn list_gaps(
         }
     }
     Ok(ListGapsOutput { gaps: out })
+}
+
+pub async fn dismiss_gap(
+    db: Arc<Db>,
+    input: DismissGapInput,
+) -> Result<DismissGapOutput, DismissGapError> {
+    let repo = format!("{}/{}", input.owner, input.name);
+    if db
+        .repo(&repo)
+        .await
+        .map_err(|e| Failure::db("DismissGap", e))?
+        .is_none()
+    {
+        return Err(
+            Failure::NotFound(format!("repo {repo} は無い（four-keys repo add で足す）")).into(),
+        );
+    }
+    // 版は、ほかの書く操作と同じく core で読み、頭に v を付けて比べる（読めない版は断る）。
+    let version = crate::normalized(Some(&input.version))
+        .map_err(Failure::Invalid)?
+        .unwrap_or(input.version);
+    db.put_dismissed_version(&repo, &version, &input.reason)
+        .await
+        .map_err(|e| Failure::write("DismissGap", e))?;
+    Ok(DismissGapOutput {})
 }
 
 fn change(c: &ChangeRow, lead: Option<&Lead<'_>>) -> Result<ChangeLead, String> {

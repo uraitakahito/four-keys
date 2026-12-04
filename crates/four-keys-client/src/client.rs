@@ -135,6 +135,8 @@ mod close_incident;
 /// ```
 pub mod customize;
 
+mod dismiss_gap;
+
 mod get_health;
 
 mod get_metrics;

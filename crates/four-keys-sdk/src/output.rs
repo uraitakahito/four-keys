@@ -441,6 +441,18 @@ impl VoidDeploymentOutput {
         crate::output::void_deployment_output::Builder::default()
     }
 }
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct DismissGapOutput {}
+impl DismissGapOutput {
+    /// Creates a new builder-style object to manufacture [`DismissGapOutput`](crate::output::DismissGapOutput).
+    pub fn builder() -> crate::output::dismiss_gap_output::Builder {
+        crate::output::dismiss_gap_output::Builder::default()
+    }
+}
 /// See [`GetHealthOutput`](crate::output::GetHealthOutput).
 pub mod get_health_output {
 
@@ -1492,6 +1504,27 @@ pub mod void_deployment_output {
         }
         fn build_enforcing_required_and_enum_traits(self) -> crate::output::VoidDeploymentOutput {
             crate::output::VoidDeploymentOutput {}
+        }
+    }
+}
+/// See [`DismissGapOutput`](crate::output::DismissGapOutput).
+pub mod dismiss_gap_output {
+
+    impl ::std::convert::From<Builder> for crate::output::DismissGapOutput {
+        fn from(builder: Builder) -> Self {
+            builder.build()
+        }
+    }
+    /// A builder for [`DismissGapOutput`](crate::output::DismissGapOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {}
+    impl Builder {
+        /// Consumes the builder and constructs a [`DismissGapOutput`](crate::output::DismissGapOutput).
+        pub fn build(self) -> crate::output::DismissGapOutput {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(self) -> crate::output::DismissGapOutput {
+            crate::output::DismissGapOutput {}
         }
     }
 }

@@ -2,6 +2,10 @@
 
 版ごとに、API（定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。出した移行の file は替えない（`ci/check-migrations.sh`）。
 
+## 0.1.3
+
+API に `DismissGap`（`POST /api/repos/{owner}/{name}/dismissed-versions`。直しの版を障害でないと記す）を足し、DB の移行 `0005_dismissed_versions.sql`（足すだけの表 dismissed_versions）を足した（前の版へは戻せない）。CLI に `four-keys dismiss <repo> <版> '<訳>'` を足し、`four-keys gaps` の直しの版の候補に、その 1 行を出す。障害でないと記した版は、記し忘れの候補（`ListGaps`）から外れる。デプロイの数・リードタイム・変更障害率・復元時間は変えない（AI-55）。image の smoke の「出した版の volume を読む」段を v0.1.2 にした。image は `ghcr.io/uraitakahito/four-keys:v0.1.3`。
+
 ## 0.1.2
 
 API に `PutImageVersions`（digest の版を足す）を足し、DB の移行 `0004_image_versions.sql`（足すだけの表 image_versions）を足した（前の版へは戻せない）。CLI の `four-keys sync` が、digest だけで起こしたデプロイの版を ghcr の packages の tag から読んで server に送り、server は数・推し量り・候補・一覧でその版を引く（`gh` の token に `read:packages` が要る。#10）。server の log に色の制御字（ANSI）を付けない（container の log を grep で読むため）。image の smoke の「出した版の volume を読む」段を v0.1.1 にした。image は `ghcr.io/uraitakahito/four-keys:v0.1.2`。

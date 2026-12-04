@@ -1115,3 +1115,73 @@ async fn digest_だけのデプロイは送られた版で数え_同じ版の_re
         .await;
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
+
+#[tokio::test]
+async fn 障害でないと記した直しの版は候補から外れ_デプロイと数は変わらない() {
+    let app = App::new().await;
+    app.add_repo(
+        "uraitakahito/castlist",
+        json!({"deployFrom": "container", "image": "ghcr.io/uraitakahito/castlist", "recordingSince": "2026-12-01T00:00:00Z"}),
+    )
+    .await;
+    app.deploy("c-1", json!({"repo": "uraitakahito/castlist", "version": "v2.1.0", "startedAt": "2026-12-02T00:00:00Z", "source": "cli"})).await;
+    app.deploy("c-2", json!({"repo": "uraitakahito/castlist", "version": "v2.1.1", "startedAt": "2026-12-03T00:00:00Z", "source": "cli"})).await;
+    let metrics = "/api/metrics?from=2026-11-30T00%3A00%3A00Z&to=2026-12-07T00%3A00%3A00Z";
+    let (_, before) = app.send(Method::GET, metrics, None).await;
+    let (_, gaps) = app.send(Method::GET, "/api/gaps", None).await;
+    assert_eq!(gaps["gaps"][0]["what"], "v2.1.1", "{gaps}");
+
+    // 版は頭の v が無くても同じ版。
+    let (status, _) = app
+        .send(
+            Method::POST,
+            "/api/repos/uraitakahito/castlist/dismissed-versions",
+            Some(json!({"version": "2.1.1", "reason": "見た目の直しで、障害でない"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, gaps) = app.send(Method::GET, "/api/gaps", None).await;
+    assert_eq!(gaps["gaps"].as_array().unwrap().len(), 0, "{gaps}");
+    let (_, after) = app.send(Method::GET, metrics, None).await;
+    assert_eq!(before, after, "数は変えない");
+    let (_, list) = app
+        .send(
+            Method::GET,
+            "/api/deployments?repo=uraitakahito/castlist",
+            None,
+        )
+        .await;
+    assert_eq!(list["deployments"].as_array().unwrap().len(), 2, "{list}");
+
+    // 2 度目は 409。デプロイの無い版・無い repo は 404。読めない版は 400。
+    for (repo, version, want) in [
+        ("castlist", "v2.1.1", StatusCode::CONFLICT),
+        ("castlist", "v2.1.9", StatusCode::NOT_FOUND),
+        ("pagetray", "v2.1.1", StatusCode::NOT_FOUND),
+        ("castlist", "02.1.1", StatusCode::BAD_REQUEST),
+    ] {
+        let (status, body) = app
+            .send(
+                Method::POST,
+                &format!("/api/repos/uraitakahito/{repo}/dismissed-versions"),
+                Some(json!({"version": version, "reason": "訳"})),
+            )
+            .await;
+        assert_eq!(status, want, "{repo} {version}: {body}");
+    }
+
+    // 後から障害と分かれば、障害を記せば数に入る（外したのは候補だけ）。
+    let (status, _) = app
+        .send(
+            Method::POST,
+            "/api/incidents",
+            Some(json!({"repo": "uraitakahito/castlist", "title": "後から分かった", "version": "v2.1.0", "startedAt": "2026-12-02T12:00:00Z"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED);
+    let (_, later) = app.send(Method::GET, metrics, None).await;
+    assert_eq!(
+        later["repos"][0]["total"]["failedDeployments"], 1,
+        "{later}"
+    );
+}

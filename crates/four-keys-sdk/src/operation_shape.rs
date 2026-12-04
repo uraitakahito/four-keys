@@ -721,3 +721,41 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Voi
         ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
     }
 }
+
+/// 記し忘れの候補「直しの版で、記した障害に結ばれていない」（`fix-without-incident`）を、障害でないと記して外す （行を足す。外すのは候補だけで、デプロイの数・リードタイム・変更障害率・復元時間は変えない）。版は、その repo に 記したデプロイのある物だけ（無ければ 404）。同じ版の 2 度目は 409。戻す手は無い（後で障害と分かれば、障害を記せば数に入る）。
+pub struct DismissGap;
+
+impl ::aws_smithy_http_server::operation::OperationShape for DismissGap {
+    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
+        ::aws_smithy_http_server::shape_id::ShapeId::new(
+            "dev.fourkeys#DismissGap",
+            "dev.fourkeys",
+            "DismissGap",
+        );
+
+    type Input = crate::input::DismissGapInput;
+    type Output = crate::output::DismissGapOutput;
+    type Error = crate::error::DismissGapError;
+}
+
+impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for DismissGap {
+    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        >,
+    >;
+    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+    >;
+
+    fn request_fmt() -> Self::RequestFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
+    }
+
+    fn response_fmt() -> Self::ResponseFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
+    }
+}

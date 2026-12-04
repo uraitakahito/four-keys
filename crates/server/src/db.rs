@@ -782,6 +782,57 @@ impl Db {
         Ok(rows.into_iter().map(|(v,)| v).collect())
     }
 
+    /// 直しの版を障害でないと記す（repo と版で 1 件）。その repo に、その版の記したデプロイが無ければ断る。2 度目は 409。
+    pub async fn put_dismissed_version(
+        &self,
+        repo: &str,
+        version: &str,
+        reason: &str,
+    ) -> Result<(), WriteError> {
+        let mut tx = self.write.begin().await?;
+        let exists: Option<(i64,)> = sqlx::query_as(
+            "select 1 from deployments d
+             left join image_versions iv on iv.repo = d.repo and iv.digest = d.digest and d.version is null
+             where d.repo = ?1 and coalesce(d.version, iv.version) = ?2",
+        )
+        .bind(repo)
+        .bind(version)
+        .fetch_optional(&mut *tx)
+        .await?;
+        if exists.is_none() {
+            return Err(WriteError::NotFound(format!(
+                "{repo} に {version} のデプロイは無い"
+            )));
+        }
+        let done = sqlx::query(
+            "insert into dismissed_versions(repo, version, reason, received_at) values (?1, ?2, ?3, ?4)
+             on conflict(repo, version) do nothing",
+        )
+        .bind(repo)
+        .bind(version)
+        .bind(reason)
+        .bind(now())
+        .execute(&mut *tx)
+        .await?;
+        if done.rows_affected() == 0 {
+            return Err(WriteError::Conflict(format!(
+                "{repo} の {version} は、もう障害でないと記してある"
+            )));
+        }
+        tx.commit().await?;
+        Ok(())
+    }
+
+    /// 1 つの repo の、障害でないと記した版。
+    pub async fn dismissed_versions_of(&self, repo: &str) -> Result<Vec<String>, sqlx::Error> {
+        let rows: Vec<(String,)> =
+            sqlx::query_as("select version from dismissed_versions where repo = ?1")
+                .bind(repo)
+                .fetch_all(&self.read)
+                .await?;
+        Ok(rows.into_iter().map(|(v,)| v).collect())
+    }
+
     /// repo を初めて足した時（記し始めた時の既定）。
     pub async fn repo_added_at(&self, repo: &str) -> Result<Option<String>, sqlx::Error> {
         let row: (Option<String>,) =

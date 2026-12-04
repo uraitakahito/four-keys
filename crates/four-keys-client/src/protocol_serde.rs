@@ -34,6 +34,8 @@ pub fn parse_http_error_metadata(
 
 pub(crate) mod shape_close_incident;
 
+pub(crate) mod shape_dismiss_gap;
+
 pub(crate) mod shape_get_health;
 
 pub(crate) mod shape_get_metrics;
@@ -81,6 +83,8 @@ pub(crate) fn or_empty_doc(data: &[u8]) -> &[u8] {
 pub(crate) mod shape_close_incident_input;
 
 pub(crate) mod shape_conflict;
+
+pub(crate) mod shape_dismiss_gap_input;
 
 pub(crate) mod shape_forbidden;
 

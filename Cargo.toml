@@ -12,7 +12,7 @@ default-members = ["crates/core", "crates/server", "crates/cli"]
 [workspace.package]
 # 版はここだけに書く（release の workflow が、この file の初めの `version = "…"` の行を tag と突き合わせる。
 # ci/check-release-version.sh）。上げる時は docs/src/release.md の 1。
-version = "0.1.2"
+version = "0.1.3"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT"

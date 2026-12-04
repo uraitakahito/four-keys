@@ -34,6 +34,7 @@ service FourKeys {
         ListGaps
         VoidIncident
         VoidDeployment
+        DismissGap
     ]
     errors: [
         Forbidden
@@ -1063,6 +1064,33 @@ operation VoidDeployment {
         @required
         @httpLabel
         id: DeploymentId
+
+        @required
+        reason: VoidReason
+    }
+    output := {}
+    errors: [
+        NotFound
+        Conflict
+    ]
+}
+
+/// 記し忘れの候補「直しの版で、記した障害に結ばれていない」（`fix-without-incident`）を、障害でないと記して外す
+/// （行を足す。外すのは候補だけで、デプロイの数・リードタイム・変更障害率・復元時間は変えない）。版は、その repo に
+/// 記したデプロイのある物だけ（無ければ 404）。同じ版の 2 度目は 409。戻す手は無い（後で障害と分かれば、障害を記せば数に入る）。
+@http(method: "POST", uri: "/api/repos/{owner}/{name}/dismissed-versions", code: 200)
+operation DismissGap {
+    input := {
+        @required
+        @httpLabel
+        owner: Owner
+
+        @required
+        @httpLabel
+        name: Name
+
+        @required
+        version: Version
 
         @required
         reason: VoidReason
