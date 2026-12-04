@@ -2,6 +2,10 @@
 
 版ごとに、API（定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。出した移行の file は替えない（`ci/check-migrations.sh`）。
 
+## 0.1.2
+
+API に `PutImageVersions`（digest の版を足す）を足し、DB の移行 `0004_image_versions.sql`（足すだけの表 image_versions）を足した（前の版へは戻せない）。CLI の `four-keys sync` が、digest だけで起こしたデプロイの版を ghcr の packages の tag から読んで server に送り、server は数・推し量り・候補・一覧でその版を引く（`gh` の token に `read:packages` が要る。#10）。server の log に色の制御字（ANSI）を付けない（container の log を grep で読むため）。image の smoke の「出した版の volume を読む」段を v0.1.1 にした。image は `ghcr.io/uraitakahito/four-keys:v0.1.2`。
+
 ## 0.1.1
 
 API と DB の移行は 0.1.0 と同じ。定義（`model/model/four-keys.smithy`）の GetHealth の試験の例の id を `FourKeysGetHealthRequest`・`FourKeysGetHealthResponse` にした（roster の `cli/gen` は、ほかの repo の定義と 1 度に build するので、castlist の `GetHealthResponse` と重なって落ちた。AI-55 の段 9）。image の smoke に、v0.1.0 が書いた volume をこの版で開いて読む段を足した。image は `ghcr.io/uraitakahito/four-keys:v0.1.1`。
