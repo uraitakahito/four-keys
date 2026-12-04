@@ -7,7 +7,11 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+# repo ごとに違う所: 書き替える定義の file と、壊す変わり 3 つの書き替え（perl の s///。1 つ目に当たった所だけ替える）。
 model=model/model/four-keys.smithy
+add_required='s/(\noperation GetHealth \{\n    input := \{)\}/$1\n        \@required\n        addedForTest: String\n    }/'
+change_type='s/(\n        status): String\n/$1: Integer\n/'
+remove_operation='s/(\n    operations: \[\n        GetHealth\n)        \w+\n/$1/'
 
 ng() {
   echo "NG: $*" >&2
@@ -46,7 +50,7 @@ run_case() {
 }
 
 run_case "定義を変えない" "" 0 ""
-run_case "必須の項目を足す" 's/(\n        \@required\n        deployFrom: DeployFrom\n)/$1\n        \@required\n        addedForTest: String\n/' 1 AddedRequiredMember
-run_case "項目の型を替える" 's/(\n        image): String\n/$1: Integer\n/' 1 ChangedMemberTarget
-run_case "操作を外す" 's/\n        ListRepos\n/\n/' 1 RemovedOperationBinding
+run_case "必須の項目を足す" "$add_required" 1 AddedRequiredMember
+run_case "項目の型を替える" "$change_type" 1 ChangedMemberTarget
+run_case "操作を外す" "$remove_operation" 1 RemovedOperationBinding
 echo "ci/gen.sh --diff は、壊す変わり 3 つを止め、変えない定義を通した"
