@@ -61,7 +61,8 @@ curl -s http://127.0.0.1:8807/healthz
 
 1. `model/model/four-keys.smithy` を直す。
 2. `ci/gen.sh` で 2 つの crate を作り直す（要る物: curl・unzip・jq・rustfmt。Smithy の CLI は版と digest を固めて取る。生成器は公開から 2 日たった物だけ。生成器とその依存の jar は `model/smithy-lock.json` の一覧と sha1 のとおりに取り、Smithy の CLI に Maven で依存を解かせない）。
-   生成器の版（`model/smithy-build.json` の `maven.dependencies`）を替えたら、先に `ci/gen.sh --lock` で `model/smithy-lock.json` を作り直し、一緒に commit する。
+   生成器の版（`model/smithy-build.json` の `maven.dependencies`）か取り先（`maven.repositories`）を替えたら、先に `ci/gen.sh --lock` で `model/smithy-lock.json` を作り直し、一緒に commit する。
+   Maven の物（pom の見出しと jar）の取り先は、`model/smithy-build.json` の `maven.repositories` の並び（1 番目が Google の Maven Central のミラー、2 番目が Maven Central）。`ci/gen.sh` はこの順に聞く。ミラーは Maven Central のような 429 を返さないが、写しが数時間遅れるので、まだ無い物（404）は Maven Central から取る。404 のほかで落ちた取り先は、その run の間はもう聞かない。jar の sha1 が一覧と違えば、次の取り先へは進まずに止まる。`ci/gen.sh` は終わりに、取り先ごとに取った jar の数を出す（t-24ys）。
 3. 作り直した crate を、定義と同じ commit に入れる（CI の `ci/gen.sh --check` が合うかを見る）。
 
 ## 作る段
