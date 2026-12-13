@@ -74,7 +74,7 @@ jobs:
           key: smithy-${{ runner.os }}-${{ runner.arch }}-${{ steps.smithy.outputs.version }}-${{ hashFiles('ci/gen.sh', 'model/smithy-build.json', 'model/smithy-lock.json') }}
           # key が当たらない時（ci/gen.sh を変えた時）は、同じ Smithy の版の前の cache から戻す。無いと、公開の時刻を Maven Central に
           # 聞き直し、runner の IP ごとの上限で 429 を返されて落ちる（t-24ys・台帳 #1327。#128 の merge の後の main）。
-          # 前の cache の物を使ってよい: 置き場は Smithy の版と機械ごとで、その下も依存の座標ごとに分かれ（maven-aged-<決まりの秒>/<依存>・
+          # 前の cache の物を使ってよい: 置き場は Smithy の版と OS・CPU ごとで、その下も依存の座標ごとに分かれ（maven-aged-<決まりの秒>/<依存>・
           # jars/<Maven の path>）、gen.sh が毎回 zip の digest と jar の sha1 を見る。公開から 2 日の印は古くならない。
           # Smithy の版を上げた時は戻さない（置き場が替わり、前の物は使えないのに、zip を運ぶことになる）。
           restore-keys: |
@@ -91,7 +91,7 @@ jobs:
       - run: ci/test-gen-diff.sh
   image:
     if: github.event_name != 'schedule'
-    # 動かす機械（Apple Container の動く Apple silicon）と同じ CPU の種類（arm64）で作る。
+    # 動かす環境（Apple Container の動く Apple silicon）と同じ CPU の種類（arm64）で作る。
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

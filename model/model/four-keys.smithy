@@ -9,7 +9,7 @@ use smithy.test#httpRequestTests
 use smithy.test#httpResponseTests
 
 /// 開発の Four Keys（デプロイの頻度・変更のリードタイム・変更障害率・復元時間）を数えるサーバー。
-/// 受けるのは、この機械の中からの要求（`Host` が 127.0.0.1・localhost）だけ。
+/// 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。
 @restJson1
 @title("four-keys")
 service FourKeys {
@@ -117,7 +117,7 @@ list ImageAliases {
 
 // ---- 誤り ----
 
-/// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+/// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
 @error("client")
 @httpError(403)
 structure Forbidden {

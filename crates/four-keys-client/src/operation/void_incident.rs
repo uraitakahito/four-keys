@@ -358,7 +358,7 @@ pub enum VoidIncidentError {
     NotFound(crate::types::error::NotFound),
     /// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
     Conflict(crate::types::error::Conflict),
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::types::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::types::error::PayloadTooLarge),

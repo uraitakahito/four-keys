@@ -1,6 +1,6 @@
 # release を出す
 
-image は public で、だれでも取って中を見られる。**出すのは release の workflow（`.github/workflows/release.yml`）だけ**で、手元から `push` しない（手元の build には、commit していない file と、自分の home の path が入りうる）。CLI（`four-keys`）は image に入れず、release に file も付けない（使う機械で `cargo install` する。[動かす](run.md) の「CLI を入れる」）。
+image は public で、だれでも取って中を見られる。**出すのは release の workflow（`.github/workflows/release.yml`）だけ**で、手元から `push` しない（手元の build には、commit していない file と、自分の home の path が入りうる）。CLI（`four-keys`）は image に入れず、release に file も付けない（使う環境で `cargo install` する。[動かす](run.md) の「CLI を入れる」）。
 
 1. `Cargo.toml` の `[workspace.package]` の `version` を上げ、`CHANGELOG.md` に `## <version>` の節を足す PR を merge する。同じ PR で、出す版を書き写した所も新しい版にする（rc の時は替えない。下の「rc」）:
    - `README.md` と [概要](index.md) の「`v<version> を出した`（image は `ghcr.io/uraitakahito/four-keys:v<version>`。…）」の 1 文（版と、どういう版かの一言）

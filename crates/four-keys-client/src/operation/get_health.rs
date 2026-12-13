@@ -373,7 +373,7 @@ mod get_health_test {
 #[non_exhaustive]
 #[derive(::std::fmt::Debug)]
 pub enum GetHealthError {
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::types::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::types::error::PayloadTooLarge),

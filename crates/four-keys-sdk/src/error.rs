@@ -3,7 +3,7 @@
 /// Each variant represents an error that can occur for the `GetHealth` operation.
 #[derive(::std::fmt::Debug)]
 pub enum GetHealthError {
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -84,7 +84,7 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetHealth
 /// Each variant represents an error that can occur for the `PutRepo` operation.
 #[derive(::std::fmt::Debug)]
 pub enum PutRepoError {
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -179,7 +179,7 @@ impl ::std::convert::From<crate::error::ValidationException> for crate::error::P
 /// Each variant represents an error that can occur for the `ListRepos` operation.
 #[derive(::std::fmt::Debug)]
 pub enum ListReposError {
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -264,7 +264,7 @@ pub enum PutDeploymentError {
     NotFound(crate::error::NotFound),
     /// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
     Conflict(crate::error::Conflict),
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -385,7 +385,7 @@ impl ::std::convert::From<crate::error::ValidationException> for crate::error::P
 pub enum ListDeploymentsError {
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -498,7 +498,7 @@ pub enum OpenIncidentError {
     NotFound(crate::error::NotFound),
     /// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
     Conflict(crate::error::Conflict),
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -621,7 +621,7 @@ pub enum CloseIncidentError {
     NotFound(crate::error::NotFound),
     /// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
     Conflict(crate::error::Conflict),
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -742,7 +742,7 @@ impl ::std::convert::From<crate::error::ValidationException> for crate::error::C
 pub enum ListIncidentsError {
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -851,7 +851,7 @@ impl ::std::convert::From<crate::error::ValidationException> for crate::error::L
 pub enum PutChangesError {
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -960,7 +960,7 @@ impl ::std::convert::From<crate::error::ValidationException> for crate::error::P
 pub enum PutReleasesError {
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -1069,7 +1069,7 @@ impl ::std::convert::From<crate::error::ValidationException> for crate::error::P
 pub enum PutImageVersionsError {
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -1180,7 +1180,7 @@ impl ::std::convert::From<crate::error::ValidationException>
 pub enum PutDeploymentCommitsError {
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -1293,7 +1293,7 @@ impl ::std::convert::From<crate::error::ValidationException>
 pub enum PutSyncRunError {
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -1402,7 +1402,7 @@ impl ::std::convert::From<crate::error::ValidationException> for crate::error::P
 pub enum GetSyncStateError {
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -1511,7 +1511,7 @@ impl ::std::convert::From<crate::error::ValidationException> for crate::error::G
 pub enum GetMetricsError {
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -1620,7 +1620,7 @@ impl ::std::convert::From<crate::error::ValidationException> for crate::error::G
 pub enum ListChangesError {
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -1729,7 +1729,7 @@ impl ::std::convert::From<crate::error::ValidationException> for crate::error::L
 pub enum ListGapsError {
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -1840,7 +1840,7 @@ pub enum VoidIncidentError {
     NotFound(crate::error::NotFound),
     /// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
     Conflict(crate::error::Conflict),
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -1963,7 +1963,7 @@ pub enum VoidDeploymentError {
     NotFound(crate::error::NotFound),
     /// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
     Conflict(crate::error::Conflict),
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -2086,7 +2086,7 @@ pub enum DismissGapError {
     NotFound(crate::error::NotFound),
     /// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
     Conflict(crate::error::Conflict),
-    /// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+    /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
     PayloadTooLarge(crate::error::PayloadTooLarge),
@@ -2201,7 +2201,7 @@ impl ::std::convert::From<crate::error::ValidationException> for crate::error::D
     }
 }
 
-/// 受けない要求（この機械の外からの名 `Host`・browser の中のページからの書く要求）。どの操作の前でも効く。
+/// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]

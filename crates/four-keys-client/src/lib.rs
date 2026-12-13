@@ -23,7 +23,7 @@
 #![warn(missing_docs)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 //! 開発の Four Keys（デプロイの頻度・変更のリードタイム・変更障害率・復元時間）を数えるサーバー。
-//! 受けるのは、この機械の中からの要求（`Host` が 127.0.0.1・localhost）だけ。
+//! 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。
 //!
 //! # Crate Organization
 //!
