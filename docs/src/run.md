@@ -1,9 +1,9 @@
 # 動かす
 
-Apple Container（`container` CLI）で、release の image を動かす。host（four-keys を動かす機械）の `127.0.0.1` だけに出し、LAN にもインターネットにも開かない。CLI（`four-keys`）は image に入れず、使う機械に入れる（下の「CLI を入れる」）。
+Apple Container（`container` CLI）で、release の image を動かす。host（four-keys を動かす環境）の `127.0.0.1` だけに出し、LAN にもインターネットにも開かない。CLI（`four-keys`）は image に入れず、使う環境に入れる（下の「CLI を入れる」）。
 
 > [!WARNING]
-> four-keys の container を起こす・止める・版を上げる・消すのと、data の volume（`four-keys-data-v1`）に触るのは、**DevOps Engineer 担当**がする。repo の `.claude/roles/config.jsonc` の環境 `four-keys` は `guard: tpm` で、`--name four-keys.box`・`container start four-keys.box`・`container stop four-keys.box`・`-v four-keys-data…` などに当たる命令は、ほかの担当には断られる。打つ前に、環境 `four-keys` の手続きを TPM に相談する（callboard・hexascope と同じ）。機械を起こし直した後は、Product Manager の `roster setup` も、止まっている four-keys を起こす（環境 `four-keys` の `start`・`healthz` の宣言。roster の docs の運用の「[設定が宣言した container（段 8）](https://uraitakahito.github.io/roster/operations/#設定が宣言した-container段-8)」）。
+> four-keys の container を起こす・止める・版を上げる・消すのと、data の volume（`four-keys-data-v1`）に触るのは、**DevOps Engineer 担当**がする。repo の `.claude/roles/config.jsonc` の環境 `four-keys` は `guard: tpm` で、`--name four-keys.box`・`container start four-keys.box`・`container stop four-keys.box`・`-v four-keys-data…` などに当たる命令は、ほかの担当には断られる。打つ前に、環境 `four-keys` の手続きを TPM に相談する（callboard・hexascope と同じ）。host を起こし直した後は、Product Manager の `roster setup` も、止まっている four-keys を起こす（環境 `four-keys` の `start`・`healthz` の宣言。roster の docs の運用の「[設定が宣言した container（段 8）](https://uraitakahito.github.io/roster/operations/#設定が宣言した-container段-8)」）。
 >
 > 止めると、roster が送る起こし直しの記録が溜めに回り、callboard・hexascope の画面の数が出なくなる。volume を消すと、記した障害が戻らない。
 
@@ -18,7 +18,7 @@ Apple Container（`container` CLI）で、release の image を動かす。host�
 ## container の名と、届く所
 
 - 名は `four-keys.box`。Apple Container は、名の `.` の後ろ（`box`）を DNS の domain として、同じ network（`default`）の container に名で答える。callboard・hexascope と同じ network に置き、名で引かせる。番地は起こし直すと替わりうるので、番地では書かない。
-- domain `box` は、host に前からある物を使う（`container system dns list` に出る）。無い機械では、`sudo container system dns create box` で作る（管理者のパスワードが要る。TPM に相談する）。
+- domain `box` は、host に前からある物を使う（`container system dns list` に出る）。無い host では、`sudo container system dns create box` で作る（管理者のパスワードが要る。TPM に相談する）。
 
 ### 同じ network の container からは、Host を付け替えて読む
 
@@ -52,7 +52,7 @@ container start four-keys.box
 ```
 
 - 止める合図（SIGTERM）で、走っている問い合わせを終えてから閉じる。
-- host の機械を起こし直すと止まったままになる。`container system start` の後に `container start four-keys.box` を打ち、「確かめる」をする（roster を使う機械では、Product Manager が roster の project の folder で `roster setup` を打てば、ほかの container と一緒に起こし、`/healthz` も確かめる）。
+- host を起こし直すと止まったままになる。`container system start` の後に `container start four-keys.box` を打ち、「確かめる」をする（roster を使う環境では、Product Manager が roster の project の folder で `roster setup` を打てば、ほかの container と一緒に起こし、`/healthz` も確かめる）。
 
 ## 確かめる
 
@@ -64,7 +64,7 @@ container start four-keys.box
 
 ## CLI を入れる
 
-CLI（`four-keys`）は、使う機械で source から入れる（release に file は付けない）。four-keys の repo の clone の一番上で、出した版の tag にして打つ:
+CLI（`four-keys`）は、使う環境で source から入れる（release に file は付けない）。four-keys の repo の clone の一番上で、出した版の tag にして打つ:
 
 ```sh
 git switch --detach v<version>

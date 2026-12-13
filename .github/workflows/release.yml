@@ -22,7 +22,7 @@ env:
 # action は commit の SHA で固定する（tag は後から中身が替わりうる）。
 jobs:
   check:
-    # 動かす機械（Apple Container の動く Apple silicon）と同じ CPU の種類（arm64）で作る。
+    # 動かす環境（Apple Container の動く Apple silicon）と同じ CPU の種類（arm64）で作る。
     runs-on: ubuntu-24.04-arm
     outputs:
       sha256: ${{ steps.save.outputs.sha256 }}

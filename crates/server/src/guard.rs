@@ -20,7 +20,7 @@ use http_body_util::{BodyExt, LengthLimitError, Limited};
 use crate::BODY_LIMIT;
 use crate::errors::reply;
 
-/// 動かす機械の中からの要求だけを受ける。
+/// host（four-keys を動かす環境）の中からの要求だけを受ける。
 /// - `Host` が 127.0.0.1・localhost でなければ断る（外の site が名前を付け替えて届ける要求を防ぐ）。
 ///   container の中から読む側（callboard・hexascope）は、`four-keys.box:8080` に `Host: 127.0.0.1` を付け替えて送る。
 /// - `GET`・`HEAD` のほかの要求に `Origin` が付いていれば断る（browser の中のページからは書かせない。roster と CLI は付けない）。

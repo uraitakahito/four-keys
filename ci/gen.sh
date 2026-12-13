@@ -146,7 +146,7 @@ os=$(uname -s | tr '[:upper:]' '[:lower:]')
 arch=$(uname -m)
 [ "$arch" = arm64 ] && arch=aarch64
 platform="$os-$arch"
-want=$(sha_for "$platform") || ng "Smithy の CLI の無い機械: $platform"
+want=$(sha_for "$platform") || ng "Smithy の CLI の無い platform: $platform"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/four-keys-smithy/$SMITHY_VERSION-$platform"
 cli="$cache/smithy-cli-$platform"
 smithy="$cli/bin/smithy"
@@ -335,7 +335,7 @@ for pair in $crates; do
   [ -f "$lib" ] || ng "$plugin の lib.rs が無い"
   { echo '#![allow(clippy::all)]'; cat "$lib"; } >"$lib.new" && mv "$lib.new" "$lib"
   if [ "$plugin" = rust-client-codegen ]; then
-    # 呼ぶ側の crate は、既定で https の client（rustls と aws-lc）を引く。CLI が呼ぶのは同じ機械の中の http:// だけなので、
+    # 呼ぶ側の crate は、既定で https の client（rustls と aws-lc）を引く。CLI が呼ぶのは同じ host の中の http:// だけなので、
     # 既定の features から外し、その 2 つの features も消す（TLS の crate を build せず、license の見張りにも入れない。callboard の t-x5y5 と同じ）。
     manifest="$made/Cargo.toml"
     for line in 'default = \["rt-tokio", "rustls", "default-https-client"\]' \
