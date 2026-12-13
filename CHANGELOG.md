@@ -2,6 +2,14 @@
 
 版ごとに、API（定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。出した移行の file は替えない（`ci/check-migrations.sh`）。
 
+## 0.2.1
+
+API と DB の移行は 0.2.0 と同じ（定義の `model/model/four-keys.smithy` は注だけを替え、`four_keys_sdk`・`four_keys_client` も注だけが変わった）。依存の serde・serde_core・serde_derive を 1.0.230、serde_json を 1.0.157 に上げた（serde 1.0.229 の yanked と、serde_json の RUSTSEC-2026-0649・RUSTSEC-2026-0650・RUSTSEC-2026-0659 の直し。t-rvhm）。docs・注・CI の字の、コンピューターを指す「機械」を「環境」「host」「OS・CPU」「platform」に替えた（t-3xtr）。直しの版なので、版は 3 つ目の数を上げた。image は `ghcr.io/uraitakahito/four-keys:v0.2.1`。
+
+- CI の `ci/gen.sh` が、Smithy の CLI の zip を CI で `GITHUB_TOKEN` を付けて releases API から取り、Maven の物を Google の Maven Central のミラーから先に取って、取れない時だけ Maven Central に聞く（`model/smithy-build.json` の `maven.repositories`。lock も作り直した）。Smithy の cache を同じ版の前の物から戻し、release の答えを読み損ねた時・Maven Central の問い合わせが落ちた時も NG の行を出す（t-24ys）。
+- roster setup が、host を起こし直した後に止まっている four-keys を起こして healthz で確かめる宣言と、動いている版を tag と比べる宣言を `.claude/roles/config.jsonc` に足した（t-cqm7）。
+- [開発](docs/src/development.md) の「main を守る決まり」を、素通り無しの ruleset に合わせ、急ぎの手を書いた（t-9j3q）。
+
 ## 0.2.0
 
 API に `DismissGap`（`POST /api/repos/{owner}/{name}/dismissed-versions`。直しの版を障害でないと記す）を足し、DB の移行 `0005_dismissed_versions.sql`（足すだけの表 dismissed_versions）を足した（前の版へは戻せない）。CLI に `four-keys dismiss <repo> <版> '<訳>'` を足し、`four-keys gaps` の直しの版の候補に、その 1 行を出す。障害でないと記した版は、記し忘れの候補（`ListGaps`）から外れる。デプロイの数・リードタイム・変更障害率・復元時間は変えない（AI-55）。image の smoke の「出した版の volume を読む」段を v0.1.2 にした。機能を足す版なので、版は 2 つ目の数を上げた（3 つ目を上げると、four-keys の起こし自体が直しの版として記し忘れの候補になる。review-28）。image は `ghcr.io/uraitakahito/four-keys:v0.2.0`。
