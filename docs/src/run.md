@@ -17,7 +17,7 @@ Apple Container（`container` CLI）で、release の image を動かす。host�
 
 ## container の名と、届く所
 
-- 名は `four-keys.box`。Apple Container は、名の `.` の後ろ（`box`）を DNS の domain として、同じ network（`default`）の container に名で答える。API を読む container と同じ network に置き、名で引かせる。番地は起こし直すと替わりうるので、番地では書かない。
+- 名は `four-keys.box`。Apple Container は、名の `.` の後ろ（`box`）を DNS の domain として、同じ network（`default`）の container に名で答える。API を読む container と同じ network に置き、名で引かせる。IP アドレスは起こし直すと替わりうるので、IP アドレスでは書かない。
 - domain `box` は、host に前からある物を使う（`container system dns list` に出る）。無い host では、`sudo container system dns create box` で作る（管理者のパスワードが要る。TPM に相談する）。
 
 ### 同じ network の container からは、Host を付け替えて読む
