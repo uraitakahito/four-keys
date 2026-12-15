@@ -1,6 +1,6 @@
 # four-keys
 
-開発の Four Keys（デプロイの頻度・変更のリードタイム・変更障害率・復元時間）を数えて SQLite に残すサーバーと CLI。画面は持たず、API と CLI だけを持つ（画面は callboard と hexascope が API を読んで描く）。
+開発の Four Keys（デプロイの頻度・変更のリードタイム・変更障害率・復元時間）を数えて SQLite に残すサーバーと CLI。画面は持たず、API と CLI だけを持つ（画面は、API を読む側が描く）。
 
 v0.2.1 を出した（image は `ghcr.io/uraitakahito/four-keys:v0.2.1`。依存（serde・serde_json）と文書の字を直した版。CLI は image に入れず、手元で `cargo install` する）。変えたことは [CHANGELOG.md](CHANGELOG.md)。
 
