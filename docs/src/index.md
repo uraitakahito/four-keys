@@ -1,6 +1,6 @@
 # four-keys
 
-開発の Four Keys を、repo ごと・週ごとに数えて SQLite に残すサーバーと CLI。
+開発の Four Keys を数えて SQLite に残すサーバーと CLI。
 
 | 数 | 何を数えるか |
 |---|---|
