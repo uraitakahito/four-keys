@@ -3,26 +3,26 @@
 Apple Container（`container` CLI）で、release の image を動かす。host（four-keys を動かす環境）の `127.0.0.1` だけに出し、LAN にもインターネットにも開かない。CLI（`four-keys`）は image に入れず、使う環境に入れる（下の「CLI を入れる」）。
 
 > [!WARNING]
-> four-keys の container を起こす・止める・版を上げる・消すのと、data の volume（`four-keys-data-v1`）に触るのは、**DevOps Engineer 担当**がする。repo の `.claude/roles/config.jsonc` の環境 `four-keys` は `guard: tpm` で、`--name four-keys.box`・`container start four-keys.box`・`container stop four-keys.box`・`-v four-keys-data…` などに当たる命令は、ほかの担当には断られる。打つ前に、環境 `four-keys` の手続きを TPM に相談する（callboard・hexascope と同じ）。host を起こし直した後は、Product Manager の `roster setup` も、止まっている four-keys を起こす（環境 `four-keys` の `start`・`healthz` の宣言。roster の docs の運用の「[設定が宣言した container（段 8）](https://uraitakahito.github.io/roster/operations/#設定が宣言した-container段-8)」）。
+> four-keys の container を起こす・止める・版を上げる・消すのと、data の volume（`four-keys-data-v1`）に触るのは、**DevOps Engineer 担当**がする。repo の `.claude/roles/config.jsonc` の環境 `four-keys` は `guard: tpm` で、`--name four-keys.box`・`container start four-keys.box`・`container stop four-keys.box`・`-v four-keys-data…` などに当たる命令は、ほかの担当には断られる。打つ前に、環境 `four-keys` の手続きを TPM に相談する。host を起こし直した後は、Product Manager の `roster setup` も、止まっている four-keys を起こす（環境 `four-keys` の `start`・`healthz` の宣言。roster の docs の運用の「[設定が宣言した container（段 8）](https://uraitakahito.github.io/roster/operations/#設定が宣言した-container段-8)」）。
 >
-> 止めると、roster が送る起こし直しの記録が溜めに回り、callboard・hexascope の画面の数が出なくなる。volume を消すと、記した障害が戻らない。
+> 止めると、roster が送る起こし直しの記録が溜めに回り、API を読む側の画面の数が出なくなる。volume を消すと、記した障害が戻らない。
 
 | 物 | 値 |
 |---|---|
 | image | `ghcr.io/uraitakahito/four-keys:v<version>`（[release](https://github.com/uraitakahito/four-keys/releases) に digest がある。arm64） |
 | container | `four-keys.box`（`127.0.0.1:8807` → 中の 8080。メモリは Apple Container の下限の 200 MiB、CPU は 1） |
-| URL | host の roster と CLI からは `http://127.0.0.1:8807/`（API は `/api/`。CLI の既定の `FOUR_KEYS_URL` もこれ）。同じ network の container（callboard・hexascope）からは `http://four-keys.box:8080/` に `Host: 127.0.0.1` を付けて |
+| URL | host の roster と CLI からは `http://127.0.0.1:8807/`（API は `/api/`。CLI の既定の `FOUR_KEYS_URL` もこれ）。同じ network の container からは `http://four-keys.box:8080/` に `Host: 127.0.0.1` を付けて |
 | DB | 名前つきの volume `four-keys-data-v1`（中の `/data/four-keys.db`）。host の folder は mount しない |
 | 設定 | 環境変数 `FOUR_KEYS_DB`（既定 `/data/four-keys.db`）・`FOUR_KEYS_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい |
 
 ## container の名と、届く所
 
-- 名は `four-keys.box`。Apple Container は、名の `.` の後ろ（`box`）を DNS の domain として、同じ network（`default`）の container に名で答える。callboard・hexascope と同じ network に置き、名で引かせる。番地は起こし直すと替わりうるので、番地では書かない。
+- 名は `four-keys.box`。Apple Container は、名の `.` の後ろ（`box`）を DNS の domain として、同じ network（`default`）の container に名で答える。API を読む container と同じ network に置き、名で引かせる。番地は起こし直すと替わりうるので、番地では書かない。
 - domain `box` は、host に前からある物を使う（`container system dns list` に出る）。無い host では、`sudo container system dns create box` で作る（管理者のパスワードが要る。TPM に相談する）。
 
 ### 同じ network の container からは、Host を付け替えて読む
 
-four-keys が受けるのは、`Host` が `127.0.0.1`・`localhost` の要求だけ（ほかは 403）。browser で開いたほかのページが four-keys を読む・書く（DNS rebinding など）のを断るため。だから、中から読む側（callboard・hexascope）は、`http://four-keys.box:8080/` に `Host: 127.0.0.1` を付け替えて送る（名のままの `Host: four-keys.box:8080` は 403）。
+four-keys が受けるのは、`Host` が `127.0.0.1`・`localhost` の要求だけ（ほかは 403）。browser で開いたほかのページが four-keys を読む・書く（DNS rebinding など）のを断るため。だから、中から読む側は、`http://four-keys.box:8080/` に `Host: 127.0.0.1` を付け替えて送る（名のままの `Host: four-keys.box:8080` は 403）。
 
 `Origin` の付いた書く要求（`GET`・`HEAD` のほか）も 403。roster と CLI は `Origin` を付けない。host の外（LAN・インターネット）からは、`-p 127.0.0.1:…` で出すので、そもそも届かない。
 

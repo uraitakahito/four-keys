@@ -10,8 +10,8 @@
 ## repo
 
 ```sh
-four-keys repo add uraitakahito/callboard --deploy container --image ghcr.io/uraitakahito/callboard
-four-keys repo add uraitakahito/hexascope --deploy container --image ghcr.io/uraitakahito/hexascope --alias usagescope
+four-keys repo add uraitakahito/pagetray --deploy container --image ghcr.io/uraitakahito/pagetray
+four-keys repo add uraitakahito/castlist --deploy container --image ghcr.io/uraitakahito/castlist --alias <image の前の名>
 four-keys repo add uraitakahito/roster --deploy merge
 four-keys repo list
 ```
@@ -73,7 +73,7 @@ four-keys report --weeks 12 --repo pagetray
 four-keys report --json            # 段も含む
 four-keys report --recorded-only   # 推し量りを使わない
 four-keys gaps                     # 記し忘れの候補
-four-keys dismiss hexascope v0.13.1 '見た目の直しで障害でない'   # 直しの版を障害でないと記し、候補から外す
+four-keys dismiss castlist v2.2.3 '見た目の直しで障害でない'   # 直しの版を障害でないと記し、候補から外す
 four-keys void incident 13 '違う repo だった'
 ```
 
