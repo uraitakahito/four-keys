@@ -12,4 +12,3 @@
 
 - [release を出す](release.md)
 - [開発](development.md)
-- [DB の作り](db.md)

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 元: docs/figures/erd.json sha256:df2db3f9504b27551d86074b9b1415d7a3f4939920991cedc89c5fe755dda890 Archify 3.3.5 -->
+<!-- 元: docs/figures/erd.json sha256:4f5954ae89fe20c8540be63e0b13ea8123c7e528d0b3187f9365727170cbd36d Archify 3.3.5 -->
 <html lang="ja" data-theme="dark" data-preset="classic">
 <head>
   <meta charset="UTF-8">
@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="generator" content="archify 3.3.5">
   <meta name="archify-reader-contract" content="declared-wide-v1">
-  <title>four-keys の表 Diagram</title>
+  <title>four-keys の DB の作り Diagram</title>
   <script>
     // Resolve the theme before first paint so light-preference users don't
     // see a dark flash. The toolbar script below re-applies with UI state.
@@ -6210,7 +6210,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
            data-preset-badge-blueprint="BLUEPRINT / REV 01"
            data-preset-badge-editorial="EDITORIAL / FIELD NOTE">
         <div class="pulse-dot"></div>
-        <h1>four-keys の表</h1>
+        <h1>four-keys の DB の作り</h1>
       </div>
     </div>
 
@@ -6222,7 +6222,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / PLATE 04">
       <svg viewBox="0 0 697 1414" role="img" lang="ja" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-erd-ui="cards" data-reader-fit="intrinsic-height" data-reader-min-text="7.5">
-        <title id="archify-diagram-title">four-keys の表</title>
+        <title id="archify-diagram-title">four-keys の DB の作り</title>
         <desc id="archify-diagram-description">four-keys の DB の表と、表どうしの結び。</desc>
         <!-- Definitions -->
         <defs>
@@ -7259,7 +7259,43 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <!-- Info Cards -->
     <div class="cards">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot cyan"></div>
+          <h3>DB</h3>
+        </div>
+        <ul>
+          <li>記した物と取り込んだ物を、SQLite の file 1 つに持つ。置き場所は、本の「動かす」の表の「DB」。</li>
+          <li>表を作るのは crates/server/migrations/ の SQL。サーバーが起きる時に、まだ当てていない物を当てる。</li>
+          <li>どの表も strict（列の型に合わない値は入らない）。時刻は UTC の字（2026-12-04T00:00:00.000Z）で、字の順で比べられる。</li>
+        </ul>
+      </div>
 
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot violet"></div>
+          <h3>点線の結び</h3>
+        </div>
+        <ul>
+          <li>点線は、値で結ぶ所。外部キーは無く、読む時に値を突き合わせるだけで、DB は結びを確かめない。</li>
+          <li>deployment_commits の deployment_id が deployments の id を、sha が changes の merge_sha を指す。</li>
+          <li>deployments のバージョンの無い行は、repo と digest で image_versions からバージョンを引く。</li>
+          <li>incident_events と dismissed_versions は、repo と version で deployments のバージョンに結ぶ。</li>
+          <li>voids の target は、取り消したデプロイの id か、障害の番号（incident）を指す。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot amber"></div>
+          <h3>決まり</h3>
+        </div>
+        <ul>
+          <li>repo は名で結ぶ。どの表も、repo を repos の name と同じ字（repo の列）で持つ。repos は替えるたびに行を足すので、1 つの名に行がいくつもあり、seq の大きい行が今の中身。図には、この結びの線を引いていない。</li>
+          <li>表は足すだけ。どの表も、行の書き替えと消しを trigger が断る（本の「開発」の「表は足すだけ」）。間違えて記した障害とデプロイは、voids に行を足して取り消す。</li>
+          <li>主キーと一意。PK は主キー、UK は一意。組で一意の物（changes の repo と number など）は、組の列のどれにも UK を付けた。</li>
+        </ul>
+      </div>
     </div>
     <nav class="node-outline no-print" id="node-outline" hidden aria-labelledby="node-outline-title">
       <div class="node-outline-head">
