@@ -8,15 +8,8 @@
     "quality_profile": "showcase",
     "feedback_links": false,
     "translations": {
-      "legend.title": "凡例",
       "diagram.description.erd": "four-keys の DB の表と、表どうしの結び。",
-      "node.context.erd": "表",
-      "legend.erd.pk": "主キー",
-      "legend.erd.fk": "外部キー",
-      "legend.erd.uk": "一意",
-      "legend.erd.one": "1 つ",
-      "legend.erd.many": "いくつも",
-      "legend.erd.optional": "無くてもよい"
+      "node.context.erd": "表"
     }
   },
   "layout": {
