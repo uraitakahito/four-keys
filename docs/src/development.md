@@ -30,6 +30,8 @@ push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書�
 
 GitHub の ruleset「main: CI が通らないと merge できない」（Settings → Rules → Rulesets）が、`main` への変更に、CI の `test`・`model`・`image`・`advisories`・`docs` の 5 つが通っていることを求める。PR は、5 つが通るまで merge できない。この ruleset には bypass できる人がいない（repo の admin も）ので、`main` への直の push も、5 つが通った commit でなければ止まる。workflow の job の名を変えた・PR で流れる job を足したら、ruleset の check の名も合わせて直す（合わないと、PR がいつまでも merge できない）。
 
+workflow のどの job にも、時間の上限（`timeout-minutes`）を付ける。付けないと、runner が固まった job は落ちず、GitHub の既定の 6 時間まで「動いている」と出続ける。値は、ふだんの長さに余裕を足して決める。step でなく job に付ける（step の上限は runner が数えるので、runner ごと固まると効かない）。
+
 急ぎで通したい時（CI の外の障害で必須の check が通らない など）は、repo の admin が自分の terminal で ruleset を一時に止め、通したい 1 本を merge したら、すぐ戻す（止めている間は、どの PR も check 無しで merge できる）。戻したら、3 行目で `active` が出るのを見る。担当の席からは打たない。
 
 ```sh

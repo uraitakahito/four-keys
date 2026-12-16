@@ -17,6 +17,9 @@ jobs:
   test:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
+    # ふだんは 1 分足らず（長くて 4 分あまり）。runner が黙って固まった job を、既定の 6 時間は待たない。
+    # 上限は step でなく job に付ける: step の上限は runner が数えるので、runner ごと固まると効かない。
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -48,6 +51,8 @@ jobs:
   model:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
+    # ふだんは 1 分足らず（長くて 4 分）。
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -93,6 +98,8 @@ jobs:
     if: github.event_name != 'schedule'
     # 動かす環境（Apple Container の動く Apple silicon）と同じ CPU の種類（arm64）で作る。
     runs-on: ubuntu-24.04-arm
+    # ふだんは 3 分ほど（長くて 4 分あまり）。
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # 出どころの記録（provenance・SBOM）は付けない。付ける時は、中身を見てから。
@@ -109,6 +116,8 @@ jobs:
         run: ci/smoke-image.sh four-keys:ci
   advisories:
     runs-on: ubuntu-latest
+    # ふだんは 1 分足らず（長くて 3 分）。
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: EmbarkStudios/cargo-deny-action@17aeb3c839e42274e2b8adf721c8c65edfdc74dd # v2.1.3

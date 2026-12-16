@@ -24,6 +24,9 @@ jobs:
   check:
     # 動かす環境（Apple Container の動く Apple silicon）と同じ CPU の種類（arm64）で作る。
     runs-on: ubuntu-24.04-arm
+    # ふだんは 3 分あまり。runner が黙って固まった job を、既定の 6 時間は待たない。
+    # 上限は step でなく job に付ける: step の上限は runner が数えるので、runner ごと固まると効かない。
+    timeout-minutes: 20
     outputs:
       sha256: ${{ steps.save.outputs.sha256 }}
     steps:
@@ -70,6 +73,8 @@ jobs:
   push:
     needs: check
     runs-on: ubuntu-24.04-arm
+    # ふだんは 20 秒ほど。image を置いた後で切れると版が半分だけ出た形になるので、余りを多めに取る。
+    timeout-minutes: 30
     permissions:
       contents: write # release を書く
       packages: write # image を置く
