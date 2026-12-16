@@ -65,9 +65,9 @@ curl -s http://127.0.0.1:8807/healthz
    Maven の物（pom の見出しと jar）の取り先は、`model/smithy-build.json` の `maven.repositories` の並び（1 番目が Google の Maven Central のミラー、2 番目が Maven Central）。`ci/gen.sh` はこの順に聞く。ミラーは Maven Central のような 429 を返さないが、写しが数時間遅れるので、まだ無い物（404）は Maven Central から取る。404 のほかで落ちた取り先は、その run の間はもう聞かない。jar の sha1 が一覧と違えば、次の取り先へは進まずに止まる。`ci/gen.sh` は終わりに、取り先ごとに取った jar の数を出す（t-24ys）。
 3. 作り直した crate を、定義と同じ commit に入れる（CI の `ci/gen.sh --check` が合うかを見る）。
 
-## 作る段
+## 開発の手順
 
-| 段 | 中身 |
+| 手順 | 中身 |
 |---|---|
 | 1 | 骨（workspace・CI・本・担当の設定（`.claude/roles/config.jsonc`）） |
 | 2 | Smithy の定義と、そこから作る骨 |
