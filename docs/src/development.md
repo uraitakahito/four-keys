@@ -21,7 +21,7 @@
 | 書き写したバージョン | `ci/check-docs-version.sh`（README.md・index.md・run.md のバージョンが `Cargo.toml` のバージョンと同じか）・`ci/test-check-docs-version.sh` | push の前と CI |
 | image | `ci/check-image.sh`（中身の一覧・設定・秘密の走査）・`ci/smoke-image.sh`（空の image で起き、書いて読め、断り、起こし直せるか） | CI の job `image` と release（docker を要る。[release を出す](release.md)） |
 | 本 | `mdbook build docs` | push の前と CI |
-| 本の図 | `ci/docs-figures.sh --check`（`docs/src/figures/` の SVG と HTML が、元の `docs/figures/` の JSON の今の中身から描いた物か） | push の前と CI |
+| 本の図 | `ci/docs-figures.sh --check`（`docs/src/figures/` の HTML が、元の `docs/figures/` の JSON の今の中身から描いた物か） | push の前と CI |
 | 弱点と license | `cargo deny check advisories licenses` | CI（PR ごとと週に 1 度） |
 
 push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書く。
@@ -43,7 +43,7 @@ gh api repos/uraitakahito/four-keys/rulesets/28760199 --jq .enforcement         
 | crate | 中身 |
 |---|---|
 | `crates/core`（`four_keys_core`） | 数え方の純粋な計算。DB も網も持たない（バージョンの読み・image の参照の分け方・障害の結び方） |
-| `crates/server`（`four-keys`・binary `four-keys-server`） | 定義の操作の handler・守りの層・SQLite（`crates/server/migrations/`。表は足すだけ。表の図は [DB の作り](db.md)） |
+| `crates/server`（`four-keys`・binary `four-keys-server`） | 定義の操作の handler・守りの層・SQLite（`crates/server/migrations/`。表は足すだけ。表の図は [DB の作り](figures/erd.html)） |
 | `crates/cli`（`four-keys-cli`・binary `four-keys`） | CLI。呼ぶ側の crate に TLS の無い HTTP の client を渡して server を呼ぶ（[CLI](cli.md)） |
 | `crates/four-keys-sdk`（`four_keys_sdk`） | 定義（`model/`）から作った server の骨。手で直さない |
 | `crates/four-keys-client`（`four_keys_client`） | 定義から作った呼ぶ側の crate（CLI が使う）。手で直さない |
@@ -68,7 +68,7 @@ curl -s http://127.0.0.1:8807/healthz
 
 ## 本の図を描き直す
 
-[DB の作り](db.md) の ERD は、[Archify](https://github.com/tt-a1i/archify) で描いた SVG と HTML を commit した物（本を作る時も CI も、Archify を取りに行かない）。元は `docs/figures/erd.json`（Archify の ERD の JSON。書き方は Archify の `schemas/erd.schema.json`）で、`ci/docs-figures.sh` が、本に載せる明るい色と暗い色の 2 枚の SVG（`docs/src/figures/erd-light.svg`・`erd-dark.svg`）と、図を押すと開く操作できる HTML（`docs/src/figures/erd.html`。1 つの file で閉じ、外から何も取りに行かない）に描く。
+[DB の作り](figures/erd.html) は、[Archify](https://github.com/tt-a1i/archify) で描いた操作できる ERD の HTML を commit した物（本を作る時も CI も、Archify を取りに行かない）。表と列と結びのほか、DB の置き場所・点線の結び・表の決まりも、図の脇の札（`cards`）に書いてある。元は `docs/figures/erd.json`（Archify の ERD の JSON。書き方は Archify の `schemas/erd.schema.json`）で、`ci/docs-figures.sh` が `docs/src/figures/erd.html`（1 つの file で閉じ、外から何も取りに行かない）に描く。目次には載らないので、この頁と、前の `db.html` からの転送（`docs/book.toml` の `[output.html.redirect]`）から開く。
 
 1. 表や列を足したら（`crates/server/migrations/` に移行を足したら）、同じ PR で `docs/figures/erd.json` を直す。
 2. Archify を取って置き、`ARCHIFY` にその `bin/archify.mjs` の path を入れて描く（node が要る。Archify のバージョンは `ci/docs-figures.sh` の `ARCHIFY_VERSION` に固めてあり、違うと落ちる）。
@@ -79,8 +79,8 @@ curl -s http://127.0.0.1:8807/healthz
    ARCHIFY=<置く folder>/archify/bin/archify.mjs ci/docs-figures.sh
    ```
 
-3. 元（`docs/figures/erd.json`）と 2 枚の SVG と HTML を、一緒に commit する。SVG と HTML の 2 行目の注の hash が元の今の中身と違うと、`ci/docs-figures.sh --check`（push の前と CI）が落ちる（描き直し忘れ）。
-4. 図の中身を言う段落（[DB の作り](db.md) の「図: …」）も、図に合わせて直す。
+3. 元（`docs/figures/erd.json`）と HTML を、一緒に commit する。HTML の 2 行目の注の hash が元の今の中身と違うと、`ci/docs-figures.sh --check`（push の前と CI）が落ちる（描き直し忘れ）。
+4. 図の脇の札（`docs/figures/erd.json` の `cards`）も、図に合わせて直す。
 
 ## 開発の手順
 
