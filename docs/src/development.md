@@ -70,7 +70,7 @@ curl -s http://127.0.0.1:8807/healthz
 
 ## 本の図を描き直す
 
-[DB の作り](figures/erd.html) は、[Archify](https://github.com/tt-a1i/archify) で描いた操作できる ERD の HTML を commit した物（本を作る時も CI も、Archify を取りに行かない）。表と列と結びのほか、DB の置き場所・点線の結び・表の決まりも、図の脇の札（`cards`）に書いてある。元は `docs/figures/erd.json`（Archify の ERD の JSON。書き方は Archify の `schemas/erd.schema.json`）で、`ci/docs-figures.sh` が `docs/src/figures/erd.html`（1 つの file で閉じ、外から何も取りに行かない）に描く。目次には載らないので、この頁と、前の `db.html` からの転送（`docs/book.toml` の `[output.html.redirect]`）から開く。
+[DB の作り](figures/erd.html) は、[Archify](https://github.com/tt-a1i/archify) で描いた操作できる ERD の HTML を commit した物（本を作る時も CI も、Archify を取りに行かない）。表と列と結びのほか、DB の置き場所・点線の結び・表の決まりも、図の脇の札（`cards`）に書いてある。元は `docs/figures/erd.json`（Archify の ERD の JSON。書き方は Archify の `schemas/erd.schema.json`）で、`ci/docs-figures.sh` が `docs/src/figures/erd.html`（1 つの file で閉じ、外から何も取りに行かない）に描く。md の頁でないので `SUMMARY.md` には載せず、目次の「作る」の終わりの link は `docs/sidebar-erd.js`（`docs/book.toml` の `additional-js`）が足す。前の `db.html` は、ここへ転送する（`[output.html.redirect]`）。
 
 1. 表や列を足したら（`crates/server/migrations/` に移行を足したら）、同じ PR で `docs/figures/erd.json` を直す。
 2. Archify を取って置き、`ARCHIFY` にその `bin/archify.mjs` の path を入れて描く（node が要る。Archify のバージョンは `ci/docs-figures.sh` の `ARCHIFY_VERSION` に固めてあり、違うと落ちる）。
