@@ -515,8 +515,24 @@
       "items": [
         "記した物と取り込んだ物を、SQLite の file 1 つに持つ。置き場所は、本の「動かす」の表の「DB」。",
         "表を作るのは crates/server/migrations/ の SQL。サーバーが起きる時に、まだ当てていない物を当てる。",
-        "どの表も strict（列の型に合わない値は入らない）。時刻は UTC の字（2026-12-04T00:00:00.000Z）で、字の順で比べられる。",
-        "列ごとの意味と、行を足す時は、本の目次の「表ごとの解説」に表ごとに書いてある。"
+        "どの表も strict（列の型に合わない値は入らない）。時刻は UTC の字（2026-12-04T00:00:00.000Z）で、字の順で比べられる。"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "表ごとの解説",
+      "items": [
+        "列の型と意味、行を足す時は、[表ごとの解説の頁](tables.html)にある。表の名から、その表の欄へ飛ぶ。",
+        "[repos](tables.html#repos): 測る repo",
+        "[deployments](tables.html#deployments): デプロイ",
+        "[deployment_commits](tables.html#deployment-commits): デプロイに入った commit",
+        "[image_versions](tables.html#image-versions): digest のバージョン",
+        "[changes](tables.html#changes): merge した変更",
+        "[releases](tables.html#releases): release",
+        "[sync_runs](tables.html#sync-runs): 取り込みの回",
+        "[incident_events](tables.html#incident-events): 障害の出来事",
+        "[dismissed_versions](tables.html#dismissed-versions): 障害でないと記した直しのバージョン",
+        "[voids](tables.html#voids): 取り消し"
       ]
     },
     {

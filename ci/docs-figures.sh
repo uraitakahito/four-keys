@@ -69,6 +69,10 @@ for src in "${sources[@]}"; do
     *)
       type=$(node -p 'require(process.argv[1]).diagram_type' "$src")
       node "$archify" render "$type" "$src" "$tmp/$name.html" --quality showcase >/dev/null 2>&1
+      # 図の脇の札（cards）は字だけなので、札の行の `[字](<頁>.html#<欄>)` を、同じ置き場の頁への link にする
+      # （ERD の札「表ごとの解説」から、表ごとの解説の頁の表の欄へ飛ぶ）。
+      sed -E '/^ *<li>/ s/\[([^]]+)\]\(([A-Za-z0-9._-]+\.html(#[A-Za-z0-9_-]+)?)\)/<a href="\2">\1<\/a>/g' "$tmp/$name.html" > "$tmp/linked.html"
+      mv "$tmp/linked.html" "$tmp/$name.html"
       ;;
   esac
   # 1 行目（<!DOCTYPE html>）の次に注を入れる。
