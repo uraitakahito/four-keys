@@ -29,11 +29,11 @@ four-keys deploy castlist v2.2.2
 four-keys deploy authzdesk --digest sha256:…     # digest だけで起こした時
 ```
 
-同じ `--at` で打ち直せば 1 件（id は動き始めた時と repo・版から作る）。`--at` を書かずに打ち直すと、打った時が替わるので、別の 1 件になる（同じ版の起こし直しは、デプロイの数には入らない）。
+同じ `--at` で打ち直せば 1 件（id は動き始めた時と repo・バージョンから作る）。`--at` を書かずに打ち直すと、打った時が替わるので、別の 1 件になる（同じバージョンの起こし直しは、デプロイの数には入らない）。
 
 ## 障害
 
-打つ順: 気づいたら `open` → 直した版を起こす → 動いたのを見て `close`。
+打つ順: 気づいたら `open` → 直したバージョンを起こす → 動いたのを見て `close`。
 
 ```sh
 four-keys incident open pagetray "置き場が 503 を返す"          # 番号が出る
@@ -42,9 +42,9 @@ four-keys incident close 14                                     # 設定だけ�
 four-keys incident list --open
 ```
 
-- 壊した版は、`--version` で名指さなければ、始まりより前にその repo で最後に動き始めた版と見立てる。
+- 壊したバージョンは、`--version` で名指さなければ、始まりより前にその repo で最後に動き始めたバージョンと見立てる。
 - `open` を打ち直すと、別の障害になる（時間切れで終わった時は、先に `incident list --open` で届いたかを見る。出た打ち直しの命令は、同じ送り直しの印を付けるので 1 件）。
-- `close` を `--at` を書かずに打ち直すと、同じ版なら同じ 1 件として受ける。
+- `close` を `--at` を書かずに打ち直すと、同じバージョンなら同じ 1 件として受ける。
 
 ## 取り込み（GitHub と git）
 
@@ -58,11 +58,11 @@ four-keys sync --repo roster               # 1 つの repo だけ
 - `sync` は、前の回の印（最も新しい merge の時）の 10 分前から読み直す（同じ変更は server が足さない）。印は、merge のデプロイを送り終えた後に記すので、途中で落ちた回の merge は、次の回に読み直す。
 - 取る物: 既定の branch へ merge した PR（最初の commit・最初の review・merge の commit）・release（下書きと pre-release を除く。tag の commit は手元の git で引く）。
 - `--deploy merge` の repo は merge を、`--deploy release` の repo は release を、デプロイとして送る。`--deploy container` の repo のデプロイは、roster か `four-keys deploy` が送る。
-- デプロイを動き始めた順に並べ、前に動いた commit と違う時だけ、その間の commit を送る（リードタイムの「出す」の区間に使う）。roster が送るデプロイは版だけなので、release の tag から commit を引く。
+- デプロイを動き始めた順に並べ、前に動いた commit と違う時だけ、その間の commit を送る（リードタイムの「出す」の区間に使う）。roster が送るデプロイはバージョンだけなので、release の tag から commit を引く。
 - 1 つの repo が落ちても、ほかの repo は続ける（落ちた repo は出力の行に出て、命令は 1 で終わる）。
-- 1 つの変わった物は、数えて飛ばし、repo の取り込みを止めない: 既定でない branch への merge・commit を引けない tag・版と読めない tag の release（`--deploy release` の時）・前と中身の違うデプロイ（tag の付け替え。409）・commit を結べないデプロイ（手元に無い commit）。数は出力の行に出る。
-- 並べた最初のデプロイも、merge なら初めの親から、版のあるデプロイなら前の版の release の tag から、commit を結ぶ。
-- digest だけで起こしたデプロイ（authzdesk）の版は、ghcr の packages の記録（`gh api /users/<owner>/packages/container/<名>/versions`。人の package で無ければ `/orgs/…`）の、版と読める tag から読み、その release の tag から commit を引く。読んだ版は server に送り（`PutImageVersions`。repo と digest で 1 件）、server は、版の無いデプロイの版をそこから引いて、数・推し量り・候補・一覧に使う（デプロイの行は書き換えない。読む前は、digest の記録と同じ版の release の推し量りが 2 重に数えられる）。`gh` の token に `read:packages` が要る（`gh auth refresh -s read:packages`）。読めない package は出力の「ghcr の packages を読めなかった」に、tag の無い digest は「sha の読めないデプロイ」に数える。
+- 1 つの変わった物は、数えて飛ばし、repo の取り込みを止めない: 既定でない branch への merge・commit を引けない tag・バージョンと読めない tag の release（`--deploy release` の時）・前と中身の違うデプロイ（tag の付け替え。409）・commit を結べないデプロイ（手元に無い commit）。数は出力の行に出る。
+- 並べた最初のデプロイも、merge なら初めの親から、バージョンのあるデプロイなら前のバージョンの release の tag から、commit を結ぶ。
+- digest だけで起こしたデプロイ（authzdesk）のバージョンは、ghcr の packages の記録（`gh api /users/<owner>/packages/container/<名>/versions`。人の package で無ければ `/orgs/…`）の、バージョンと読める tag から読み、その release の tag から commit を引く。読んだバージョンは server に送り（`PutImageVersions`。repo と digest で 1 件）、server は、バージョンの無いデプロイのバージョンをそこから引いて、数・推し量り・候補・一覧に使う（デプロイの行は書き換えない。読む前は、digest の記録と同じバージョンの release の推し量りが 2 重に数えられる）。`gh` の token に `read:packages` が要る（`gh auth refresh -s read:packages`）。読めない package は出力の「ghcr の packages を読めなかった」に、tag の無い digest は「sha の読めないデプロイ」に数える。
 
 ## 数を見る
 
@@ -73,7 +73,7 @@ four-keys report --weeks 12 --repo pagetray
 four-keys report --json            # 段も含む
 four-keys report --recorded-only   # 推し量りを使わない
 four-keys gaps                     # 記し忘れの候補
-four-keys dismiss castlist v2.2.3 '見た目の直しで障害でない'   # 直しの版を障害でないと記し、候補から外す
+four-keys dismiss castlist v2.2.3 '見た目の直しで障害でない'   # 直しのバージョンを障害でないと記し、候補から外す
 four-keys void incident 13 '違う repo だった'
 ```
 
