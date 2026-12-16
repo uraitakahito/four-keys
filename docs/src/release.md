@@ -6,10 +6,10 @@ image は public で、だれでも取って中を見られる。**出すのは 
    - `README.md` と [概要](index.md) の「`v<version> を出した`（image は `ghcr.io/uraitakahito/four-keys:v<version>`。…）」の 1 文（バージョンと、どういうバージョンかの一言）
    - [動かす](run.md) の「初めて起こす」の `container image pull`・`container image inspect`・`container run` の 3 行の image のバージョン
 
-   書き写し忘れは、CI（job `test`）と `roster push` の確かめの `ci/check-docs-version.sh` が落とす（`four-keys:v<バージョン>` と、行の頭の `v<バージョン> を出した` のバージョンが、みな `Cargo.toml` のバージョンと同じか・README.md と index.md に `v<バージョン> を出した` の 1 文が在るか。`v<version>` のような置き字は見ない）。本（GitHub Pages）は release の workflow が image を置けた時にだけ公開する（下の 6）ので、merge から tag までの間、公開した本は前のバージョンを指したまま（README.md は merge の時から新しいバージョンを書く）。
+   書き写し忘れは、CI（job `test`）と push の前の確かめの `ci/check-docs-version.sh` が落とす（`four-keys:v<バージョン>` と、行の頭の `v<バージョン> を出した` のバージョンが、みな `Cargo.toml` のバージョンと同じか・README.md と index.md に `v<バージョン> を出した` の 1 文が在るか。`v<version>` のような置き字は見ない）。本（GitHub Pages）は release の workflow が image を置けた時にだけ公開する（下の 6）ので、merge から tag までの間、公開した本は前のバージョンを指したまま（README.md は merge の時から新しいバージョンを書く）。
 
-   出した移行の SQL（前の release の tag の `crates/server/migrations/` の file）を替えていないかは、CI（job `test`）と `roster push` の確かめの `ci/check-migrations.sh` が見る。sqlx は当てた移行の checksum を DB に残すので、出した移行を替えると、共有の環境の DB が新しいバージョンで開けなくなる。直す時は、新しい移行の file を足す。
-2. main のその commit に tag を打って push する: `git tag v<version>` を打ち、別の回に `roster push --tag v<version>` で push する（roster の担当は素の `git push` を打たない。`roster push --tag` は tag の commit が origin の main に在る時だけ push する）。Product Manager が自分の terminal で打つ時は `git push origin v<version>`。
+   出した移行の SQL（前の release の tag の `crates/server/migrations/` の file）を替えていないかは、CI（job `test`）と push の前の確かめの `ci/check-migrations.sh` が見る。sqlx は当てた移行の checksum を DB に残すので、出した移行を替えると、共有の環境の DB が新しいバージョンで開けなくなる。直す時は、新しい移行の file を足す。
+2. main のその commit に tag を打って push する: `git tag v<version>` を打ち、tag の commit が origin の main に在るのを確かめてから、別の回に `git push origin v<version>` で push する（担当は素の `git push` を打たず、担当の push の手順で push する。その手順は、tag の commit が origin の main に在る時だけ push する）。
 3. workflow の `check`（書き込みの権限が無い）が、tag が `Cargo.toml` の初めの `version = "…"` と合い CHANGELOG.md にその節があるか（`ci/check-release-version.sh`）・tag が main の上にあるか・image の中身の一覧・設定・秘密の走査（下の「image に入る物」）・動くか（`ci/smoke-image.sh`）を見る。**1 つでも落ちれば、`push` は動かず、image は出ない。**
 4. `push`（`packages: write` と、release を書くための `contents: write`）が、確かめたその image（作り直さない）を `ghcr.io/uraitakahito/four-keys:v<version>` に置き、release に digest と中身の一覧を書く。同じ tag がもう ghcr.io にあれば置かない。
 5. release の中身の一覧が「`four-keys-server`・空の `data`・`licenses`（file 5 つ。下の「image に入る物」）だけ」であることを見る（この時、image はもう public。違っていたら、すぐ下の「機微な物が出てしまった時」をする）。
