@@ -3,15 +3,15 @@
 Apple Container（`container` CLI）で、release の image を動かす。host（four-keys を動かす環境）の `127.0.0.1` だけに出し、LAN にもインターネットにも開かない。CLI（`four-keys`）は image に入れず、使う環境に入れる（下の「CLI を入れる」）。
 
 > [!WARNING]
-> four-keys の container を起こす・止める・バージョンを上げる・消すのと、data の volume（`four-keys-data-v1`）に触るのは、**DevOps Engineer 担当**がする。repo の `.claude/roles/config.jsonc` の環境 `four-keys` は `guard: tpm` で、`--name four-keys.box`・`container start four-keys.box`・`container stop four-keys.box`・`-v four-keys-data…` などに当たる命令は、ほかの担当には断られる。打つ前に、環境 `four-keys` の手続きを TPM に相談する。host を起こし直した後は、Product Manager の `roster setup` も、止まっている four-keys を起こす（環境 `four-keys` の `start`・`healthz` の宣言。roster の docs の運用の「[設定が宣言した container（段 8）](https://uraitakahito.github.io/roster/operations/#設定が宣言した-container段-8)」）。
+> four-keys の container を起こす・止める・バージョンを上げる・消すのと、data の volume（`four-keys-data-v1`）に触るのは、**DevOps Engineer 担当**がする。repo の `.claude/roles/config.jsonc` の環境 `four-keys` は `guard: tpm` で、`--name four-keys.box`・`container start four-keys.box`・`container stop four-keys.box`・`-v four-keys-data…` などに当たる命令は、ほかの担当には断られる。打つ前に、環境 `four-keys` の手続きを TPM に相談する。
 >
-> 止めると、roster が送る起こし直しの記録が溜めに回り、API を読む側の画面の数が出なくなる。volume を消すと、記した障害が戻らない。
+> 止めると、起こし直しを送る側の記録が溜めに回り、API を読む側の画面の数が出なくなる。volume を消すと、記した障害が戻らない。
 
 | 物 | 値 |
 |---|---|
 | image | `ghcr.io/uraitakahito/four-keys:v<version>`（[release](https://github.com/uraitakahito/four-keys/releases) に digest がある。arm64） |
 | container | `four-keys.box`（`127.0.0.1:8807` → 中の 8080。メモリは Apple Container の下限の 200 MiB、CPU は 1） |
-| URL | host の roster と CLI からは `http://127.0.0.1:8807/`（API は `/api/`。CLI の既定の `FOUR_KEYS_URL` もこれ）。同じ network の container からは `http://four-keys.box:8080/` に `Host: 127.0.0.1` を付けて |
+| URL | host の CLI と、host で API を呼ぶ側からは `http://127.0.0.1:8807/`（API は `/api/`。CLI の既定の `FOUR_KEYS_URL` もこれ）。同じ network の container からは `http://four-keys.box:8080/` に `Host: 127.0.0.1` を付けて |
 | DB | 名前つきの volume `four-keys-data-v1`（中の `/data/four-keys.db`）。host の folder は mount しない |
 | 設定 | 環境変数 `FOUR_KEYS_DB`（既定 `/data/four-keys.db`）・`FOUR_KEYS_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい |
 
@@ -24,7 +24,7 @@ Apple Container（`container` CLI）で、release の image を動かす。host�
 
 four-keys が受けるのは、`Host` が `127.0.0.1`・`localhost` の要求だけ（ほかは 403）。browser で開いたほかのページが four-keys を読む・書く（DNS rebinding など）のを断るため。だから、中から読む側は、`http://four-keys.box:8080/` に `Host: 127.0.0.1` を付け替えて送る（名のままの `Host: four-keys.box:8080` は 403）。
 
-`Origin` の付いた書く要求（`GET`・`HEAD` のほか）も 403。roster と CLI は `Origin` を付けない。host の外（LAN・インターネット）からは、`-p 127.0.0.1:…` で出すので、そもそも届かない。
+`Origin` の付いた書く要求（`GET`・`HEAD` のほか）も 403。CLI は `Origin` を付けない（browser でなく API を呼ぶ側も、付けずに送る）。host の外（LAN・インターネット）からは、`-p 127.0.0.1:…` で出すので、そもそも届かない。
 
 ## 初めて起こす
 
@@ -52,7 +52,7 @@ container start four-keys.box
 ```
 
 - 止める合図（SIGTERM）で、走っている問い合わせを終えてから閉じる。
-- host を起こし直すと止まったままになる。`container system start` の後に `container start four-keys.box` を打ち、「確かめる」をする（roster を使う環境では、Product Manager が roster の project の folder で `roster setup` を打てば、ほかの container と一緒に起こし、`/healthz` も確かめる）。
+- host を起こし直すと止まったままになる。`container system start` の後に `container start four-keys.box` を打ち、「確かめる」をする。
 
 ## 確かめる
 
@@ -120,6 +120,6 @@ container start four-keys.box
 ## volume を消す
 
 > [!CAUTION]
-> `container volume delete four-keys-data-v1` は、**記した障害・デプロイ・取り込んだ履歴のすべてを消す**。GitHub と git から取り込んだ物は `four-keys sync` で取り直せるが、人と担当が記した障害と、roster が送った起こし直しの記録は戻らない。戻せるのは、前に取った写しからだけ。
+> `container volume delete four-keys-data-v1` は、**記した障害・デプロイ・取り込んだ履歴のすべてを消す**。GitHub と git から取り込んだ物は `four-keys sync` で取り直せるが、人と担当が記した障害と、送られた起こし直しの記録は戻らない。戻せるのは、前に取った写しからだけ。
 >
 > 消すのは DevOps Engineer 担当で、TPM に相談し、消す前に「DB を写して残す」をする。
