@@ -11,7 +11,7 @@ four-keys は、記した物と取り込んだ物を SQLite の file 1 つに持
 </picture>
 </a>
 
-図: 表は 10 個で、4 つの組に分けた。取り込み（`changes`・`releases`・`sync_runs`）、デプロイ（`deployment_commits`・`deployments`・`image_versions`）、障害（`dismissed_versions`・`incident_events`）、それに `repos` と `voids`。点線は、値で結ぶ所。`deployment_commits` の `deployment_id` が `deployments` の `id` を、`sha` が `changes` の `merge_sha` を指す。`deployments` のバージョンの無い行は、`repo` と `digest` で `image_versions` からバージョンを引く。`incident_events` と `dismissed_versions` は、`repo` と `version` で `deployments` のバージョンに結ぶ。`voids` の `target` は、取り消したデプロイの `id` か、障害の番号（`incident`）を指す。図を押すと、大きく開く。
+図: 点線は、値で結ぶ所。`deployment_commits` の `deployment_id` が `deployments` の `id` を、`sha` が `changes` の `merge_sha` を指す。`deployments` のバージョンの無い行は、`repo` と `digest` で `image_versions` からバージョンを引く。`incident_events` と `dismissed_versions` は、`repo` と `version` で `deployments` のバージョンに結ぶ。`voids` の `target` は、取り消したデプロイの `id` か、障害の番号（`incident`）を指す。図を押すと、大きく開く。
 
 - **外部キーは無い**: 結びは、読む時に値を突き合わせるだけで、DB は結びを確かめない。
 - **repo は名で結ぶ**: どの表も、repo を `repos` の `name` と同じ字（`repo` の列）で持つ。`repos` は替えるたびに行を足すので、1 つの名に行がいくつもあり、`seq` の大きい行が今の中身。図には、この結びの線を引いていない。
