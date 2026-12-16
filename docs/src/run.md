@@ -3,7 +3,7 @@
 Apple Container（`container` CLI）で、release の image を動かす。host（four-keys を動かす環境）の `127.0.0.1` だけに出し、LAN にもインターネットにも開かない。CLI（`four-keys`）は image に入れず、使う環境に入れる（下の「CLI を入れる」）。
 
 > [!WARNING]
-> four-keys の container を起こす・止める・版を上げる・消すのと、data の volume（`four-keys-data-v1`）に触るのは、**DevOps Engineer 担当**がする。repo の `.claude/roles/config.jsonc` の環境 `four-keys` は `guard: tpm` で、`--name four-keys.box`・`container start four-keys.box`・`container stop four-keys.box`・`-v four-keys-data…` などに当たる命令は、ほかの担当には断られる。打つ前に、環境 `four-keys` の手続きを TPM に相談する。host を起こし直した後は、Product Manager の `roster setup` も、止まっている four-keys を起こす（環境 `four-keys` の `start`・`healthz` の宣言。roster の docs の運用の「[設定が宣言した container（段 8）](https://uraitakahito.github.io/roster/operations/#設定が宣言した-container段-8)」）。
+> four-keys の container を起こす・止める・バージョンを上げる・消すのと、data の volume（`four-keys-data-v1`）に触るのは、**DevOps Engineer 担当**がする。repo の `.claude/roles/config.jsonc` の環境 `four-keys` は `guard: tpm` で、`--name four-keys.box`・`container start four-keys.box`・`container stop four-keys.box`・`-v four-keys-data…` などに当たる命令は、ほかの担当には断られる。打つ前に、環境 `four-keys` の手続きを TPM に相談する。host を起こし直した後は、Product Manager の `roster setup` も、止まっている four-keys を起こす（環境 `four-keys` の `start`・`healthz` の宣言。roster の docs の運用の「[設定が宣言した container（段 8）](https://uraitakahito.github.io/roster/operations/#設定が宣言した-container段-8)」）。
 >
 > 止めると、roster が送る起こし直しの記録が溜めに回り、API を読む側の画面の数が出なくなる。volume を消すと、記した障害が戻らない。
 
@@ -57,14 +57,14 @@ container start four-keys.box
 ## 確かめる
 
 1. `container list` で `four-keys.box` が `running`。
-2. `curl -s http://127.0.0.1:8807/healthz` が `{"status":"ok","version":"<version>","now":"…"}` を返す（`version` が起こした版）。
+2. `curl -s http://127.0.0.1:8807/healthz` が `{"status":"ok","version":"<version>","now":"…"}` を返す（`version` が起こしたバージョン）。
 3. `lsof -nP -iTCP:8807 -sTCP:LISTEN` が `127.0.0.1:8807` だけを出す（`*:` で始まる行があれば LAN に開いている）。
 4. `container logs four-keys.box` に、`four-keys <version> listen=0.0.0.0:8080 db=/data/four-keys.db` の行がある。
 5. `four-keys repo list`（CLI）か `curl -s http://127.0.0.1:8807/api/repos` が、足した repo を返す。
 
 ## CLI を入れる
 
-CLI（`four-keys`）は、使う環境で source から入れる（release に file は付けない）。four-keys の repo の clone の一番上で、出した版の tag にして打つ:
+CLI（`four-keys`）は、使う環境で source から入れる（release に file は付けない）。four-keys の repo の clone の一番上で、出したバージョンの tag にして打つ:
 
 ```sh
 git switch --detach v<version>
@@ -72,13 +72,13 @@ cargo install --path crates/cli --locked
 four-keys repo list            # 既定の FOUR_KEYS_URL（http://127.0.0.1:8807）の server を呼ぶ
 ```
 
-- 入るのは `~/.cargo/bin/four-keys`。Rust は `rust-toolchain.toml` の版（rustup が入れる）。
+- 入るのは `~/.cargo/bin/four-keys`。Rust は `rust-toolchain.toml` のバージョン（rustup が入れる）。
 - server を別の所で動かす時は、環境変数 `FOUR_KEYS_URL` か `--url` で名指す（[CLI](cli.md)）。
-- 版を上げた時は、同じ 2 行を新しい版の tag で打ち直す。
+- バージョンを上げた時は、同じ 2 行を新しいバージョンの tag で打ち直す。
 
 ## DB を写して残す
 
-**版を上げる前と、volume に触る前**に取る。four-keys に写しを返す API は無いので、止めてから、volume を別の container に付けて写す（volume は、動いている container と同時には付けられない）。
+**バージョンを上げる前と、volume に触る前**に取る。four-keys に写しを返す API は無いので、止めてから、volume を別の container に付けて写す（volume は、動いている container と同時には付けられない）。
 
 ```sh
 container stop four-keys.box
@@ -89,21 +89,21 @@ container start four-keys.box
 - 動かす image は空で `cp` も無いので、写す時だけ、shell のある image を借りる（上は `Containerfile` の build の段と同じ物。何でもよい）。
 - 写しには、記した障害・デプロイ・取り込んだ履歴のすべてが入る。この repo にも CI にも置かない（`.gitignore` と `.dockerignore` が `*.db` を外す）。
 
-## 版を上げる
+## バージョンを上げる
 
-1. [CHANGELOG.md](https://github.com/uraitakahito/four-keys/blob/main/CHANGELOG.md) で、API と移行の SQL が変わるかを見る（移行が足された版は、当てた後に前の版へ戻せない。前の版は、知らない移行の当たった DB を開かない）。
-2. 新しい版の image を pull し、digest を release の値と見比べる（「初めて起こす」の初めの 2 行の版を替えて打つ）。
+1. [CHANGELOG.md](https://github.com/uraitakahito/four-keys/blob/main/CHANGELOG.md) で、API と移行の SQL が変わるかを見る（移行が足されたバージョンは、当てた後に前のバージョンへ戻せない。前のバージョンは、知らない移行の当たった DB を開かない）。
+2. 新しいバージョンの image を pull し、digest を release の値と見比べる（「初めて起こす」の初めの 2 行のバージョンを替えて打つ）。
 3. 「DB を写して残す」をする。
-4. 止めて、container を消し、新しい版で起こす。volume はそのまま付くので、data は残る。
+4. 止めて、container を消し、新しいバージョンで起こす。volume はそのまま付くので、data は残る。
 
    ```sh
    container stop four-keys.box
    container rm four-keys.box
-   container run -d --name four-keys.box -p 127.0.0.1:8807:8080 -v four-keys-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/four-keys:v<新しい版>
+   container run -d --name four-keys.box -p 127.0.0.1:8807:8080 -v four-keys-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/four-keys:v<新しいバージョン>
    ```
 
-5. 「確かめる」をする。駄目なら、`container stop four-keys.box`・`container rm four-keys.box` の後、前の版で `container run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、3 の写しを戻す）。
-6. 古い image は `container image delete` で消す。CLI も新しい版で入れ直す（「CLI を入れる」）。
+5. 「確かめる」をする。駄目なら、`container stop four-keys.box`・`container rm four-keys.box` の後、前のバージョンで `container run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、3 の写しを戻す）。
+6. 古い image は `container image delete` で消す。CLI も新しいバージョンで入れ直す（「CLI を入れる」）。
 
 ## 写しを戻す
 

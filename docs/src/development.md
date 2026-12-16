@@ -2,7 +2,7 @@
 
 ## 道具
 
-- Rust は `rust-toolchain.toml` の版（rustup が入れる）。
+- Rust は `rust-toolchain.toml` のバージョン（rustup が入れる）。
 - 本は mdBook（`mdbook build docs`）。
 
 ## 確かめ
@@ -14,11 +14,11 @@
 | 試験 | `cargo test --locked` | push の前と CI |
 | 骨の protocol の試験 | `cargo test --locked -p four_keys_sdk` | CI |
 | 定義と生成物が合うか | `ci/gen.sh --check` | CI（Smithy の CLI と生成器の jar を取るので、push の前には流さない） |
-| 定義が壊す形に変わっていないか | `ci/gen.sh --diff`（tag の `model/` を取り出して比べる）・`ci/test-gen-diff.sh`（必須の項目を足す・型を替える・操作を外すを止めるか）。わざと壊す時は、同じ PR で `Cargo.toml` の版の大きい数（0.x の間は 2 つ目の数）を上げる（上げていれば比べずに通す） | CI（release の tag が出てから効く） |
+| 定義が壊す形に変わっていないか | `ci/gen.sh --diff`（tag の `model/` を取り出して比べる）・`ci/test-gen-diff.sh`（必須の項目を足す・型を替える・操作を外すを止めるか）。わざと壊す時は、同じ PR で `Cargo.toml` のバージョンの大きい数（0.x の間は 2 つ目の数）を上げる（上げていれば比べずに通す） | CI（release の tag が出てから効く） |
 | 表は足すだけ | `ci/check-sql.sh`（server の source と移行の SQL に、行を書き替える・消す SQL と trigger を外す SQL が無いか）・`ci/test-check-sql.sh`（見張りが当てるか） | push の前と CI |
 | 出した移行を替えていない | `ci/check-migrations.sh`（最新の release の tag の `crates/server/migrations/` の file が今も同じ中身か。足すのはよい）・`ci/test-check-migrations.sh`（見張りが当てるか） | push の前と CI（tag を比べるので、CI は履歴をみな取る） |
-| tag と版の突き合わせ | `ci/test-check-release-version.sh`（release の workflow が使う `ci/check-release-version.sh` の試験） | push の前と CI |
-| 書き写した版 | `ci/check-docs-version.sh`（README.md・index.md・run.md の版が `Cargo.toml` の版と同じか）・`ci/test-check-docs-version.sh` | push の前と CI |
+| tag とバージョンの突き合わせ | `ci/test-check-release-version.sh`（release の workflow が使う `ci/check-release-version.sh` の試験） | push の前と CI |
+| 書き写したバージョン | `ci/check-docs-version.sh`（README.md・index.md・run.md のバージョンが `Cargo.toml` のバージョンと同じか）・`ci/test-check-docs-version.sh` | push の前と CI |
 | image | `ci/check-image.sh`（中身の一覧・設定・秘密の走査）・`ci/smoke-image.sh`（空の image で起き、書いて読め、断り、起こし直せるか） | CI の job `image` と release（docker を要る。[release を出す](release.md)） |
 | 本 | `mdbook build docs` | push の前と CI |
 | 弱点と license | `cargo deny check advisories licenses` | CI（PR ごとと週に 1 度） |
@@ -41,7 +41,7 @@ gh api repos/uraitakahito/four-keys/rulesets/28760199 --jq .enforcement         
 
 | crate | 中身 |
 |---|---|
-| `crates/core`（`four_keys_core`） | 数え方の純粋な計算。DB も網も持たない（版の読み・image の参照の分け方・障害の結び方） |
+| `crates/core`（`four_keys_core`） | 数え方の純粋な計算。DB も網も持たない（バージョンの読み・image の参照の分け方・障害の結び方） |
 | `crates/server`（`four-keys`・binary `four-keys-server`） | 定義の操作の handler・守りの層・SQLite（`crates/server/migrations/`。表は足すだけ） |
 | `crates/cli`（`four-keys-cli`・binary `four-keys`） | CLI。呼ぶ側の crate に TLS の無い HTTP の client を渡して server を呼ぶ（[CLI](cli.md)） |
 | `crates/four-keys-sdk`（`four_keys_sdk`） | 定義（`model/`）から作った server の骨。手で直さない |
@@ -60,8 +60,8 @@ curl -s http://127.0.0.1:8807/healthz
 ## 定義を替える
 
 1. `model/model/four-keys.smithy` を直す。
-2. `ci/gen.sh` で 2 つの crate を作り直す（要る物: curl・unzip・jq・rustfmt。Smithy の CLI は版と digest を固めて取る。生成器は公開から 2 日たった物だけ。生成器とその依存の jar は `model/smithy-lock.json` の一覧と sha1 のとおりに取り、Smithy の CLI に Maven で依存を解かせない）。
-   生成器の版（`model/smithy-build.json` の `maven.dependencies`）か取り先（`maven.repositories`）を替えたら、先に `ci/gen.sh --lock` で `model/smithy-lock.json` を作り直し、一緒に commit する。
+2. `ci/gen.sh` で 2 つの crate を作り直す（要る物: curl・unzip・jq・rustfmt。Smithy の CLI はバージョンと digest を固めて取る。生成器は公開から 2 日たった物だけ。生成器とその依存の jar は `model/smithy-lock.json` の一覧と sha1 のとおりに取り、Smithy の CLI に Maven で依存を解かせない）。
+   生成器のバージョン（`model/smithy-build.json` の `maven.dependencies`）か取り先（`maven.repositories`）を替えたら、先に `ci/gen.sh --lock` で `model/smithy-lock.json` を作り直し、一緒に commit する。
    Maven の物（pom の見出しと jar）の取り先は、`model/smithy-build.json` の `maven.repositories` の並び（1 番目が Google の Maven Central のミラー、2 番目が Maven Central）。`ci/gen.sh` はこの順に聞く。ミラーは Maven Central のような 429 を返さないが、写しが数時間遅れるので、まだ無い物（404）は Maven Central から取る。404 のほかで落ちた取り先は、その run の間はもう聞かない。jar の sha1 が一覧と違えば、次の取り先へは進まずに止まる。`ci/gen.sh` は終わりに、取り先ごとに取った jar の数を出す（t-24ys）。
 3. 作り直した crate を、定義と同じ commit に入れる（CI の `ci/gen.sh --check` が合うかを見る）。
 
