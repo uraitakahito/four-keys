@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 元: docs/figures/erd.json sha256:927ed623f0acc566c5836bf2806fb5c547fbe5d7073c253d8480283c02bbb270 Archify 3.3.5 -->
+<!-- 元: docs/figures/erd.json sha256:41b33b8c7a643fcf9a377b00a1f5a3f2c1f3fb99391e37999d53e8ecfcbb192e Archify 3.3.5 -->
 <html lang="ja" data-theme="dark" data-preset="classic">
 <head>
   <meta charset="UTF-8">
@@ -7268,7 +7268,26 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <li>記した物と取り込んだ物を、SQLite の file 1 つに持つ。置き場所は、本の「動かす」の表の「DB」。</li>
           <li>表を作るのは crates/server/migrations/ の SQL。サーバーが起きる時に、まだ当てていない物を当てる。</li>
           <li>どの表も strict（列の型に合わない値は入らない）。時刻は UTC の字（2026-12-04T00:00:00.000Z）で、字の順で比べられる。</li>
-          <li>列ごとの意味と、行を足す時は、本の目次の「表ごとの解説」に表ごとに書いてある。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot emerald"></div>
+          <h3>表ごとの解説</h3>
+        </div>
+        <ul>
+          <li>列の型と意味、行を足す時は、<a href="tables.html">表ごとの解説の頁</a>にある。表の名から、その表の欄へ飛ぶ。</li>
+          <li><a href="tables.html#repos">repos</a>: 測る repo</li>
+          <li><a href="tables.html#deployments">deployments</a>: デプロイ</li>
+          <li><a href="tables.html#deployment-commits">deployment_commits</a>: デプロイに入った commit</li>
+          <li><a href="tables.html#image-versions">image_versions</a>: digest のバージョン</li>
+          <li><a href="tables.html#changes">changes</a>: merge した変更</li>
+          <li><a href="tables.html#releases">releases</a>: release</li>
+          <li><a href="tables.html#sync-runs">sync_runs</a>: 取り込みの回</li>
+          <li><a href="tables.html#incident-events">incident_events</a>: 障害の出来事</li>
+          <li><a href="tables.html#dismissed-versions">dismissed_versions</a>: 障害でないと記した直しのバージョン</li>
+          <li><a href="tables.html#voids">voids</a>: 取り消し</li>
         </ul>
       </div>
 
