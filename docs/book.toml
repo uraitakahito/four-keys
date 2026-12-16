@@ -12,8 +12,8 @@ build-dir = "book"
 git-repository-url = "https://github.com/uraitakahito/four-keys"
 edit-url-template = "https://github.com/uraitakahito/four-keys/edit/main/docs/{path}"
 site-url = "/four-keys/"
-# 目次に、操作できる ERD（figures/erd.html）への link を足す（中身は docs/sidebar-erd.js）。
-additional-js = ["sidebar-erd.js"]
+# 目次に、Archify で描いた頁（figures/erd.html・figures/tables.html）への link を足す（中身は docs/sidebar-figures.js）。
+additional-js = ["sidebar-figures.js"]
 
 # 前の「DB の作り」の頁（db.html）は、操作できる ERD に移した。前の URL から開いた人を移す。
 [output.html.redirect]

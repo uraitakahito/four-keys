@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 元: docs/figures/erd.json sha256:4f5954ae89fe20c8540be63e0b13ea8123c7e528d0b3187f9365727170cbd36d Archify 3.3.5 -->
+<!-- 元: docs/figures/erd.json sha256:927ed623f0acc566c5836bf2806fb5c547fbe5d7073c253d8480283c02bbb270 Archify 3.3.5 -->
 <html lang="ja" data-theme="dark" data-preset="classic">
 <head>
   <meta charset="UTF-8">
@@ -7268,6 +7268,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <li>記した物と取り込んだ物を、SQLite の file 1 つに持つ。置き場所は、本の「動かす」の表の「DB」。</li>
           <li>表を作るのは crates/server/migrations/ の SQL。サーバーが起きる時に、まだ当てていない物を当てる。</li>
           <li>どの表も strict（列の型に合わない値は入らない）。時刻は UTC の字（2026-12-04T00:00:00.000Z）で、字の順で比べられる。</li>
+          <li>列ごとの意味と、行を足す時は、本の目次の「表ごとの解説」に表ごとに書いてある。</li>
         </ul>
       </div>
 
