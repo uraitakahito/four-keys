@@ -46,6 +46,10 @@
         "run": ["ci/test-check-docs-version.sh"],
       },
       {
+        "name": "docs-figures",
+        "run": ["ci/docs-figures.sh", "--check"],
+      },
+      {
         "name": "docs-build",
         "run": ["mdbook", "build", "docs"],
       },
