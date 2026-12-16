@@ -13,4 +13,4 @@
 - 障害は `four-keys incident open` と `close` の 2 行で記す。起こし直しは、container を起こす側が API で送る。
 - GitHub と git の履歴は、手元の CLI（`four-keys sync`）が `gh` と `git` で読んで送る（サーバーは秘密を持たない）。
 
-v0.2.1 を出した（image は `ghcr.io/uraitakahito/four-keys:v0.2.1`。文書の字を直したバージョン）。動かし方と CLI の入れ方は [動かす](run.md)、作る段は [開発](development.md)。
+v0.2.1 を出した（image は `ghcr.io/uraitakahito/four-keys:v0.2.1`）。動かし方と CLI の入れ方は [動かす](run.md)、作る段は [開発](development.md)。
