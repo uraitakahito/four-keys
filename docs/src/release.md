@@ -19,10 +19,10 @@ image は public で、だれでも取って中を見られる。**出すのは 
      - `push` が落ちた時は、run を流し直さない（`push` は「同じ tag がもうある」で必ず落ちる）。本は `gh workflow run docs.yml --ref v<version>` で tag の本を出す（日が経って run を流し直せない時も、これ）。release を書けていなければ、書くのは別の手（Product Manager に知らせる）。
      - GitHub Pages の環境は、`main` と tag `v*` からの公開を許す設定にする（初めの release の前に。`--ref main` で出すと、tag の後に main へ入った文も出る）。
    - tag を続けて打つ時は、前の release の run が終わってから打つ（本は release の run の終わりに出るので、先に打ったバージョンの run が後で終わると、古いバージョンの本が残る）。
-7. 動かしている four-keys を新しいバージョンにするのは DevOps Engineer 担当（[動かす](run.md) の、初めてなら「初めて起こす」、2 度目からは「バージョンを上げる」）。環境 `four-keys` は `guard: tpm` なので、TPM に相談して頼む。
+7. 動かしている four-keys を新しいバージョンにする（[動かす](run.md) の、初めてなら「初めて起こす」、2 度目からは「バージョンを上げる」）。環境 `four-keys` は `guard: tpm` なので、TPM に相談する。
 
 - 出した tag は打ち直さない（digest が変わり、書き留めた値と合わなくなる）。直す時は、次のバージョンを出す。
-- **rc**: tag に `-rc.` の付く物（`v<バージョン>-rc.<n>`。`Cargo.toml` のバージョンも `CHANGELOG.md` の節も `<バージョン>-rc.<n>`）は、GitHub の pre-release にする。作り方と確かめは、ほかの tag と同じ。README.md・index.md・run.md のバージョンは替えない（DevOps Engineer 担当が起こす、前に出したバージョンを指したままにする。`Cargo.toml` のバージョンが pre-release の間、`ci/check-docs-version.sh` は、書き写したバージョンがみな同じで、pre-release でも、これから出すバージョンでもないことを見る）。rc の tag は、`ci/check-migrations.sh` の比べる元にもならない（rc で足した移行は、次の rc かバージョンで替えてよい。rc の image で共有の環境を起こさない）。
+- **rc**: tag に `-rc.` の付く物（`v<バージョン>-rc.<n>`。`Cargo.toml` のバージョンも `CHANGELOG.md` の節も `<バージョン>-rc.<n>`）は、GitHub の pre-release にする。作り方と確かめは、ほかの tag と同じ。README.md・index.md・run.md のバージョンは替えない（起こすのに使う、前に出したバージョンを指したままにする。`Cargo.toml` のバージョンが pre-release の間、`ci/check-docs-version.sh` は、書き写したバージョンがみな同じで、pre-release でも、これから出すバージョンでもないことを見る）。rc の tag は、`ci/check-migrations.sh` の比べる元にもならない（rc で足した移行は、次の rc かバージョンで替えてよい。rc の image で共有の環境を起こさない）。
 - image は `Containerfile` で作る（server の crate `crates/server`（package `four-keys`）の binary `four-keys-server` を `/four-keys-server` に置く）。確かめは `ci/smoke-image.sh <image>`。
 - **機微な物が出てしまった時**: GitHub の package の画面で、そのバージョンを消す。秘密なら、すぐ替える（消しても、pull した人の手元には残る前提で動く）。直して次のバージョンを出し、`ci/` の決まりに、同じ物を止める形を足す。
 - **置いた時から public**: この repo は public で、image に repo を指す label を付けて置くので、package は初めの release から、だれでも pull できる。人が見られるのは、tag を打つ前だけ。だから、3 の確かめを push の前に置いてあり、決まりを緩める PR（`ci/` の file・`.dockerignore`・`Containerfile`）は、よく見てから merge する。

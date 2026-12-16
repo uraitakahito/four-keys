@@ -3,7 +3,7 @@
 Apple Container（`container` CLI）で、release の image を動かす。host（four-keys を動かす環境）の `127.0.0.1` だけに出し、LAN にもインターネットにも開かない。CLI（`four-keys`）は image に入れず、使う環境に入れる（下の「CLI を入れる」）。
 
 > [!WARNING]
-> four-keys の container を起こす・止める・バージョンを上げる・消すのと、data の volume（`four-keys-data-v1`）に触るのは、**DevOps Engineer 担当**がする。repo の `.claude/roles/config.jsonc` の環境 `four-keys` は `guard: tpm` で、`--name four-keys.box`・`container start four-keys.box`・`container stop four-keys.box`・`-v four-keys-data…` などに当たる命令は、ほかの担当には断られる。打つ前に、環境 `four-keys` の手続きを TPM に相談する。
+> four-keys の container を起こす・止める・バージョンを上げる・消すのと、data の volume（`four-keys-data-v1`）に触るのは、**決まった担当だけ**がする。repo の `.claude/roles/config.jsonc` の環境 `four-keys` は `guard: tpm` で、`--name four-keys.box`・`container start four-keys.box`・`container stop four-keys.box`・`-v four-keys-data…` などに当たる命令は、ほかの担当には断られる。打つ前に、環境 `four-keys` の手続きを TPM に相談する。
 >
 > 止めると、起こし直しを送る側の記録が溜めに回り、API を読む側の画面の数が出なくなる。volume を消すと、記した障害が戻らない。
 
@@ -122,4 +122,4 @@ container start four-keys.box
 > [!CAUTION]
 > `container volume delete four-keys-data-v1` は、**記した障害・デプロイ・取り込んだ履歴のすべてを消す**。GitHub と git から取り込んだ物は `four-keys sync` で取り直せるが、人と担当が記した障害と、送られた起こし直しの記録は戻らない。戻せるのは、前に取った写しからだけ。
 >
-> 消すのは DevOps Engineer 担当で、TPM に相談し、消す前に「DB を写して残す」をする。
+> 消す時は、TPM に相談し、消す前に「DB を写して残す」をする。
