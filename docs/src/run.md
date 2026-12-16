@@ -15,21 +15,21 @@ Apple Container（`container` CLI）で、release の image を動かす。host�
 | DB | 名前つきの volume `four-keys-data-v1`（中の `/data/four-keys.db`）。host の folder は mount しない |
 | 設定 | 環境変数 `FOUR_KEYS_DB`（既定 `/data/four-keys.db`）・`FOUR_KEYS_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい |
 
-## container の名と、届く所
+## container の名前と DNS
 
-- 名は `four-keys.box`。Apple Container は、名の `.` の後ろ（`box`）を DNS の domain として、同じ network（`default`）の container に名で答える。API を読む container と同じ network に置き、名で引かせる。IP アドレスは起こし直すと替わりうるので、IP アドレスでは書かない。
+- 名前は `four-keys.box`。Apple Container は、名前の `.` の後ろ（`box`）を DNS の domain として、同じ network（`default`）の container に名前で答える。API を読む container と同じ network に置き、名前で引かせる。IP アドレスは起こし直すと替わりうるので、IP アドレスでは書かない。
 - domain `box` は、host に前からある物を使う（`container system dns list` に出る）。無い host では、`sudo container system dns create box` で作る（管理者のパスワードが要る）。
 
 ### 同じ network の container からは、Host を付け替えて読む
 
-four-keys が受けるのは、`Host` が `127.0.0.1`・`localhost` の要求だけ（ほかは 403）。browser で開いたほかのページが four-keys を読む・書く（DNS rebinding など）のを断るため。だから、中から読む側は、`http://four-keys.box:8080/` に `Host: 127.0.0.1` を付け替えて送る（名のままの `Host: four-keys.box:8080` は 403）。
+four-keys が受けるのは、`Host` が `127.0.0.1`・`localhost` の要求だけ（ほかは 403）。browser で開いたほかのページが four-keys を読む・書く（DNS rebinding など）のを断るため。だから、中から読む側は、`http://four-keys.box:8080/` に `Host: 127.0.0.1` を付け替えて送る（名前のままの `Host: four-keys.box:8080` は 403）。
 
 `Origin` の付いた書く要求（`GET`・`HEAD` のほか）も 403。CLI は `Origin` を付けない（browser でなく API を呼ぶ側も、付けずに送る）。host の外（LAN・インターネット）からは、`-p 127.0.0.1:…` で出すので、そもそも届かない。
 
 ## 初めて起こす
 
 ```sh
-container system dns list                    # domain box が出るか（出なければ、上の「container の名と、届く所」）
+container system dns list                    # domain box が出るか（出なければ、上の「container の名前と DNS」）
 container image pull ghcr.io/uraitakahito/four-keys:v0.2.1
 container image inspect ghcr.io/uraitakahito/four-keys:v0.2.1 | grep -o '"digest" *: *"sha256:[0-9a-f]*"'   # release の digest がこの中にあるか
 container volume create four-keys-data-v1
