@@ -12,7 +12,7 @@
 ```sh
 four-keys repo add uraitakahito/pagetray --deploy container --image ghcr.io/uraitakahito/pagetray
 four-keys repo add uraitakahito/castlist --deploy container --image ghcr.io/uraitakahito/castlist --alias <image の前の名>
-four-keys repo add uraitakahito/roster --deploy merge
+four-keys repo add uraitakahito/four-keys --deploy release
 four-keys repo list
 ```
 
@@ -22,7 +22,7 @@ four-keys repo list
 
 ## デプロイ
 
-roster の起こし直しは roster が送る。roster を通さずに起こした container（castlist など）は、起こした後に 1 行:
+起こし直しを API で送る道具を通して起こした container は、その道具が送る。それを通さずに起こした container（castlist など）は、起こした後に 1 行:
 
 ```sh
 four-keys deploy castlist v2.2.2
@@ -51,14 +51,14 @@ four-keys incident list --open
 ```sh
 four-keys init --since 2026-11-21          # 初め: この日より後に merge した変更から
 four-keys sync                             # 次から: 前の回の続きから（数を見る前に 1 行）
-four-keys sync --repo roster               # 1 つの repo だけ
+four-keys sync --repo pagetray             # 1 つの repo だけ
 ```
 
 - GitHub は手元の `gh api` で読む（`gh` の token。server には渡さない）。git の履歴は、repo ごとの bare clone（`~/.local/share/four-keys/git/<owner>/<名>.git`。`--git-dir` で替えられる）で読む。clone は資格を持たないので、公開の repo だけを読む（端末で名を聞いて止まらないよう、`GIT_TERMINAL_PROMPT=0` で打つ）。
 - `sync` は、前の回の印（最も新しい merge の時）の 10 分前から読み直す（同じ変更は server が足さない）。印は、merge のデプロイを送り終えた後に記すので、途中で落ちた回の merge は、次の回に読み直す。
 - 取る物: 既定の branch へ merge した PR（最初の commit・最初の review・merge の commit）・release（下書きと pre-release を除く。tag の commit は手元の git で引く）。
-- `--deploy merge` の repo は merge を、`--deploy release` の repo は release を、デプロイとして送る。`--deploy container` の repo のデプロイは、roster か `four-keys deploy` が送る。
-- デプロイを動き始めた順に並べ、前に動いた commit と違う時だけ、その間の commit を送る（リードタイムの「出す」の区間に使う）。roster が送るデプロイはバージョンだけなので、release の tag から commit を引く。
+- `--deploy merge` の repo は merge を、`--deploy release` の repo は release を、デプロイとして送る。`--deploy container` の repo のデプロイは、container を起こす側が API で送るか、`four-keys deploy` で送る。
+- デプロイを動き始めた順に並べ、前に動いた commit と違う時だけ、その間の commit を送る（リードタイムの「出す」の区間に使う）。`--deploy container` のデプロイはバージョンだけで届くので、release の tag から commit を引く。
 - 1 つの repo が落ちても、ほかの repo は続ける（落ちた repo は出力の行に出て、命令は 1 で終わる）。
 - 1 つの変わった物は、数えて飛ばし、repo の取り込みを止めない: 既定でない branch への merge・commit を引けない tag・バージョンと読めない tag の release（`--deploy release` の時）・前と中身の違うデプロイ（tag の付け替え。409）・commit を結べないデプロイ（手元に無い commit）。数は出力の行に出る。
 - 並べた最初のデプロイも、merge なら初めの親から、バージョンのあるデプロイなら前のバージョンの release の tag から、commit を結ぶ。
