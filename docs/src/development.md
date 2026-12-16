@@ -3,7 +3,7 @@
 ## 道具
 
 - Rust は `rust-toolchain.toml` のバージョン（rustup が入れる）。
-- 本は mdBook（`mdbook build docs`）。
+- 本は mdBook（`mdbook build docs`）。本の図は [Archify](https://github.com/tt-a1i/archify) で描く（下の「本の図を描き直す」）。
 
 ## 確かめ
 
@@ -21,6 +21,7 @@
 | 書き写したバージョン | `ci/check-docs-version.sh`（README.md・index.md・run.md のバージョンが `Cargo.toml` のバージョンと同じか）・`ci/test-check-docs-version.sh` | push の前と CI |
 | image | `ci/check-image.sh`（中身の一覧・設定・秘密の走査）・`ci/smoke-image.sh`（空の image で起き、書いて読め、断り、起こし直せるか） | CI の job `image` と release（docker を要る。[release を出す](release.md)） |
 | 本 | `mdbook build docs` | push の前と CI |
+| 本の図 | `ci/docs-figures.sh --check`（`docs/src/figures/` の SVG が、元の `docs/figures/` の JSON の今の中身から描いた物か） | push の前と CI |
 | 弱点と license | `cargo deny check advisories licenses` | CI（PR ごとと週に 1 度） |
 
 push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書く。
@@ -42,7 +43,7 @@ gh api repos/uraitakahito/four-keys/rulesets/28760199 --jq .enforcement         
 | crate | 中身 |
 |---|---|
 | `crates/core`（`four_keys_core`） | 数え方の純粋な計算。DB も網も持たない（バージョンの読み・image の参照の分け方・障害の結び方） |
-| `crates/server`（`four-keys`・binary `four-keys-server`） | 定義の操作の handler・守りの層・SQLite（`crates/server/migrations/`。表は足すだけ） |
+| `crates/server`（`four-keys`・binary `four-keys-server`） | 定義の操作の handler・守りの層・SQLite（`crates/server/migrations/`。表は足すだけ。表の図は [DB の作り](db.md)） |
 | `crates/cli`（`four-keys-cli`・binary `four-keys`） | CLI。呼ぶ側の crate に TLS の無い HTTP の client を渡して server を呼ぶ（[CLI](cli.md)） |
 | `crates/four-keys-sdk`（`four_keys_sdk`） | 定義（`model/`）から作った server の骨。手で直さない |
 | `crates/four-keys-client`（`four_keys_client`） | 定義から作った呼ぶ側の crate（CLI が使う）。手で直さない |
@@ -64,6 +65,22 @@ curl -s http://127.0.0.1:8807/healthz
    生成器のバージョン（`model/smithy-build.json` の `maven.dependencies`）か取り先（`maven.repositories`）を替えたら、先に `ci/gen.sh --lock` で `model/smithy-lock.json` を作り直し、一緒に commit する。
    Maven の物（pom の見出しと jar）の取り先は、`model/smithy-build.json` の `maven.repositories` の並び（1 番目が Google の Maven Central のミラー、2 番目が Maven Central）。`ci/gen.sh` はこの順に聞く。ミラーは Maven Central のような 429 を返さないが、写しが数時間遅れるので、まだ無い物（404）は Maven Central から取る。404 のほかで落ちた取り先は、その run の間はもう聞かない。jar の sha1 が一覧と違えば、次の取り先へは進まずに止まる。`ci/gen.sh` は終わりに、取り先ごとに取った jar の数を出す（t-24ys）。
 3. 作り直した crate を、定義と同じ commit に入れる（CI の `ci/gen.sh --check` が合うかを見る）。
+
+## 本の図を描き直す
+
+[DB の作り](db.md) の ERD は、[Archify](https://github.com/tt-a1i/archify) で描いた SVG を commit した物（本を作る時も CI も、Archify を取りに行かない）。元は `docs/figures/erd.json`（Archify の ERD の JSON。書き方は Archify の `schemas/erd.schema.json`）で、`ci/docs-figures.sh` が明るい色と暗い色の 2 枚（`docs/src/figures/erd-light.svg`・`erd-dark.svg`）に描く。
+
+1. 表や列を足したら（`crates/server/migrations/` に移行を足したら）、同じ PR で `docs/figures/erd.json` を直す。
+2. Archify を取って置き、`ARCHIFY` にその `bin/archify.mjs` の path を入れて描く（node が要る。Archify のバージョンは `ci/docs-figures.sh` の `ARCHIFY_VERSION` に固めてあり、違うと落ちる）。
+
+   ```sh
+   git clone --depth 1 --branch v3.3.5 https://github.com/tt-a1i/archify <置く folder>   # ARCHIFY_VERSION の tag
+   node <置く folder>/archify/bin/archify.mjs validate erd docs/figures/erd.json --quality showcase
+   ARCHIFY=<置く folder>/archify/bin/archify.mjs ci/docs-figures.sh
+   ```
+
+3. 元（`docs/figures/erd.json`）と 2 枚の SVG を、一緒に commit する。SVG の 2 行目の注の hash が元の今の中身と違うと、`ci/docs-figures.sh --check`（push の前と CI）が落ちる（描き直し忘れ）。
+4. 図の中身を言う段落（[DB の作り](db.md) の「図: …」）も、図に合わせて直す。
 
 ## 開発の手順
 

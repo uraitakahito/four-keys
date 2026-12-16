@@ -1,0 +1,518 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "four-keys の表",
+    "locale": "ja",
+    "output": "erd.html",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "translations": {
+      "legend.title": "凡例",
+      "diagram.description.erd": "four-keys の DB の表と、表どうしの結び。",
+      "node.context.erd": "表",
+      "legend.erd.pk": "主キー",
+      "legend.erd.fk": "外部キー",
+      "legend.erd.uk": "一意",
+      "legend.erd.one": "1 つ",
+      "legend.erd.many": "いくつも",
+      "legend.erd.optional": "無くてもよい"
+    }
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "entities": [
+    {
+      "id": "repos",
+      "label": "repos",
+      "sublabel": "測る repo",
+      "tag": "repo",
+      "row": 3,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "seq",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "deploy_from",
+          "type": "text"
+        },
+        {
+          "name": "image",
+          "type": "text"
+        },
+        {
+          "name": "image_aliases",
+          "type": "text"
+        },
+        {
+          "name": "recording_since",
+          "type": "text"
+        },
+        {
+          "name": "received_at",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "deployments",
+      "label": "deployments",
+      "sublabel": "デプロイ",
+      "tag": "デプロイ",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "seq",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "id",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "repo",
+          "type": "text"
+        },
+        {
+          "name": "version",
+          "type": "text"
+        },
+        {
+          "name": "image_ref",
+          "type": "text"
+        },
+        {
+          "name": "digest",
+          "type": "text"
+        },
+        {
+          "name": "sha",
+          "type": "text"
+        },
+        {
+          "name": "started_at",
+          "type": "text"
+        },
+        {
+          "name": "source",
+          "type": "text"
+        },
+        {
+          "name": "received_at",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "deployment_commits",
+      "label": "deployment_commits",
+      "sublabel": "デプロイに入った commit",
+      "tag": "デプロイ",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "seq",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "deployment_id",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "sha",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "received_at",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "image_versions",
+      "label": "image_versions",
+      "sublabel": "image の digest のバージョン",
+      "tag": "デプロイ",
+      "row": 2,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "repo",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "digest",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "version",
+          "type": "text"
+        },
+        {
+          "name": "received_at",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "voids",
+      "label": "voids",
+      "sublabel": "取り消し",
+      "tag": "取り消し",
+      "row": 4,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "seq",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "target",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "reason",
+          "type": "text"
+        },
+        {
+          "name": "received_at",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "incident_events",
+      "label": "incident_events",
+      "sublabel": "障害の出来事",
+      "tag": "障害",
+      "row": 4,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "seq",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "incident",
+          "type": "integer",
+          "key": "uk"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "repo",
+          "type": "text"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "at",
+          "type": "text"
+        },
+        {
+          "name": "version",
+          "type": "text"
+        },
+        {
+          "name": "client_token",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "received_at",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dismissed_versions",
+      "label": "dismissed_versions",
+      "sublabel": "障害でないと記した直しのバージョン",
+      "tag": "障害",
+      "row": 3,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "repo",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "version",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "reason",
+          "type": "text"
+        },
+        {
+          "name": "received_at",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "changes",
+      "label": "changes",
+      "sublabel": "merge した変更",
+      "tag": "取り込み",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "seq",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "repo",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "number",
+          "type": "integer",
+          "key": "uk"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "author",
+          "type": "text"
+        },
+        {
+          "name": "is_bot",
+          "type": "integer"
+        },
+        {
+          "name": "head_ref",
+          "type": "text"
+        },
+        {
+          "name": "issue_key",
+          "type": "text"
+        },
+        {
+          "name": "first_commit_at",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "text"
+        },
+        {
+          "name": "first_review_at",
+          "type": "text"
+        },
+        {
+          "name": "merged_at",
+          "type": "text"
+        },
+        {
+          "name": "merge_sha",
+          "type": "text"
+        },
+        {
+          "name": "received_at",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "releases",
+      "label": "releases",
+      "sublabel": "release",
+      "tag": "取り込み",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "seq",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "repo",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "tag",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "sha",
+          "type": "text"
+        },
+        {
+          "name": "published_at",
+          "type": "text"
+        },
+        {
+          "name": "received_at",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "sync_runs",
+      "label": "sync_runs",
+      "sublabel": "取り込みの回",
+      "tag": "取り込み",
+      "row": 2,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "seq",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "repo",
+          "type": "text"
+        },
+        {
+          "name": "kind",
+          "type": "text"
+        },
+        {
+          "name": "cursor",
+          "type": "text"
+        },
+        {
+          "name": "started_at",
+          "type": "text"
+        },
+        {
+          "name": "finished_at",
+          "type": "text"
+        },
+        {
+          "name": "result",
+          "type": "text"
+        },
+        {
+          "name": "received_at",
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "dc_d",
+      "from": "deployment_commits",
+      "to": "deployments",
+      "label": "deployment_id = id",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "identifying": false,
+      "variant": "dashed",
+      "fromOptional": true
+    },
+    {
+      "id": "d_iv",
+      "from": "deployments",
+      "to": "image_versions",
+      "label": "repo・digest",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "identifying": false,
+      "variant": "dashed",
+      "fromOptional": true,
+      "toOptional": true
+    },
+    {
+      "id": "dc_c",
+      "from": "deployment_commits",
+      "to": "changes",
+      "label": "sha = merge_sha",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "identifying": false,
+      "variant": "dashed",
+      "fromOptional": true,
+      "toOptional": true
+    },
+    {
+      "id": "v_d",
+      "from": "voids",
+      "to": "deployments",
+      "label": "target = id",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "identifying": false,
+      "variant": "dashed",
+      "fromOptional": true
+    },
+    {
+      "id": "v_i",
+      "from": "voids",
+      "to": "incident_events",
+      "label": "target = incident",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "identifying": false,
+      "variant": "dashed",
+      "fromOptional": true
+    },
+    {
+      "id": "i_d",
+      "from": "incident_events",
+      "to": "deployments",
+      "label": "repo・version",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "identifying": false,
+      "variant": "dashed",
+      "fromOptional": true,
+      "toOptional": true
+    },
+    {
+      "id": "dv_d",
+      "from": "dismissed_versions",
+      "to": "deployments",
+      "label": "repo・version",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "identifying": false,
+      "variant": "dashed",
+      "fromOptional": true,
+      "toOptional": true
+    }
+  ]
+}
