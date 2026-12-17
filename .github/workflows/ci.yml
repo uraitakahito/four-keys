@@ -50,6 +50,8 @@ jobs:
       - run: ci/check-api-errors.sh
       # その確かめが、書き漏らし・余り・読み方の外れを本当に当てるか。
       - run: ci/test-check-api-errors.sh
+      # 本の API の頁に操作がみな出るかを見る確かめ（docs.yml が流す ci/docs-api-check.sh）の、DOM を読む所の試験。
+      - run: ci/test-docs-api-check.sh
       # 定義の例（@httpRequestTests・@httpResponseTests）から作った、生成した骨の中の試験（protocol の試験）。
       - run: cargo test --locked -p four_keys_sdk
       # 呼ぶ側の crate が build できるか（既定の member の外なので、名指す）。

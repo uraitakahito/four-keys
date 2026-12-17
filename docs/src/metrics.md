@@ -1,6 +1,6 @@
 # 数え方
 
-4 つの数は、repo ごと・週ごと（ISO の週・UTC。`2026-W49`）と、窓の全体で出す（`GET /api/metrics`・`four-keys report`）。数え方の芯は `crates/core`（`metrics`・`incident`）にある。
+4 つの数は、repo ごと・週ごと（ISO の週・UTC。`2026-W49`）と、窓の全体で出す（[API](api-reference/index.md) の `GET /api/metrics`・`four-keys report`）。数え方の芯は `crates/core`（`metrics`・`incident`）にある。
 
 | 数 | 数え方 |
 |---|---|

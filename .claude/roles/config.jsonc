@@ -58,6 +58,14 @@
         "run": ["ci/test-check-api-errors.sh"],
       },
       {
+        "name": "docs-redoc",
+        "run": ["ci/docs-redoc.sh", "--check"],
+      },
+      {
+        "name": "test-docs-api-check",
+        "run": ["ci/test-docs-api-check.sh"],
+      },
+      {
         "name": "docs-figures",
         "run": ["ci/docs-figures.sh", "--check"],
       },
