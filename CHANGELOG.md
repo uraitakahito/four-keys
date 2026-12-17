@@ -2,6 +2,16 @@
 
 版ごとに、API（定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。出した移行の file は替えない（`ci/check-migrations.sh`）。
 
+## 0.3.0
+
+本に「API」の頁を足した（https://uraitakahito.github.io/four-keys/api-reference/ 。定義から作った OpenAPI を Redoc で描く）。server の振る舞いと DB の移行は 0.2.1 と同じ。
+
+- 定義（`model/model/four-keys.smithy`）に、server が前から返していた値の誤りの 400（`ValidationException`）を、返す操作ごとに書いた。`four_keys_client` は、その答えを型の付いた誤り（`ValidationException`。誤った値の欄の一覧を持つ）として読む。操作を「測る repo」「デプロイ」「障害」などの分類に分け、server と操作の説明を書き足した。
+- `ci/gen.sh` が、定義から OpenAPI 3.1（`four-keys.openapi.json`）も作る。400 の書き漏らしは `ci/check-api-errors.sh` が、頁に操作がみな出るかは `ci/docs-api-check.sh`（headless の Chrome で開く）が見る。
+- image の smoke の「出した版の volume を読む」段を v0.2.1 にした。
+
+API の答えに型が足されたので、版は 2 つ目の数を上げた。image は `ghcr.io/uraitakahito/four-keys:v0.3.0`。
+
 ## 0.2.1
 
 API と DB の移行は 0.2.0 と同じ（定義の `model/model/four-keys.smithy` は注だけを替え、`four_keys_sdk`・`four_keys_client` も注だけが変わった）。依存の serde・serde_core・serde_derive を 1.0.230、serde_json を 1.0.157 に上げた（serde 1.0.229 の yanked と、serde_json の RUSTSEC-2026-0649・RUSTSEC-2026-0650・RUSTSEC-2026-0659 の直し）。docs・注・CI の字の、コンピューターを指す「機械」を「環境」「host」「OS・CPU」「platform」に替えた。直しの版なので、版は 3 つ目の数を上げた。image は `ghcr.io/uraitakahito/four-keys:v0.2.1`。
