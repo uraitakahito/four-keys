@@ -632,8 +632,8 @@ async fn 取り込みは同じ物を_2_度足さず_最後の回を種類ごと�
     let app = App::new().await;
     app.add_repo("uraitakahito/roster", json!({"deployFrom": "merge"}))
         .await;
-    let change = json!({"number": 98, "title": "test: 移行を移す（AI-59）", "author": "uraitakahito", "isBot": false,
-        "headRef": "ai-59/released", "firstCommitAt": "2026-12-03T11:29:50Z", "createdAt": "2026-12-03T11:30:23Z",
+    let change = json!({"number": 98, "title": "test: 移行を移す（ABC-34）", "author": "uraitakahito", "isBot": false,
+        "headRef": "abc-34/released", "firstCommitAt": "2026-12-03T11:29:50Z", "createdAt": "2026-12-03T11:30:23Z",
         "mergedAt": "2026-12-03T11:38:50Z", "mergeSha": SHA1});
     let (status, value) = app
         .send(
@@ -740,7 +740,7 @@ async fn 数は週ごとに出て_変更ごとのリードタイムも読める(
     )
     .await;
     let changes = json!({"changes": [
-        {"number": 1, "title": "直す", "author": "u", "isBot": false, "headRef": "ai-55/fix", "firstCommitAt": "2026-11-30T00:00:00Z",
+        {"number": 1, "title": "直す", "author": "u", "isBot": false, "headRef": "abc-12/fix", "firstCommitAt": "2026-11-30T00:00:00Z",
          "createdAt": "2026-11-30T02:00:00Z", "mergedAt": "2026-11-30T04:00:00Z", "mergeSha": SHA2},
         {"number": 2, "title": "Bump", "author": "dependabot", "isBot": true, "headRef": "dependabot/x", "createdAt": "2026-11-30T02:00:00Z",
          "mergedAt": "2026-11-30T05:00:00Z", "mergeSha": SHA1}
@@ -803,7 +803,7 @@ async fn 数は週ごとに出て_変更ごとのリードタイムも読める(
         .await;
     let cs = value["changes"].as_array().unwrap();
     assert_eq!(cs.len(), 2);
-    assert_eq!(cs[0]["issueKey"], "AI-55");
+    assert_eq!(cs[0]["issueKey"], "ABC-12");
     assert_eq!(cs[0]["deploymentId"], "p2");
     assert_eq!(cs[0]["leadTimeHours"], 10.0);
     assert!(

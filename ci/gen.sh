@@ -33,12 +33,12 @@ sha_for() {
   esac
 }
 MIN_AGE_SECONDS=$((2 * 24 * 60 * 60))
-# つなぎの一時の失敗（github.com や Maven Central への時間切れ）は、少し待って送り直す（AI-36 の台帳 #153）。
+# つなぎの一時の失敗（github.com や Maven Central への時間切れ）は、少し待って送り直す。
 # 送り直すのは時間切れ・429・5xx・つなぐ前の断り。404 などの書き違いは早く落とす（--retry-all-errors は使わない）。
 # 429（混んだ時の断り）は、送り直しの 25 秒ほどでは収まらないことがある。github.com の zip は、CI では認証を付けて取り
 # （下の fetch_smithy_cli）、Maven の物は、429 を返さない Google のミラーに先に聞き（下の fetch_first）、CI の cache にも置く。
 CURL_RETRY="--retry 5 --retry-connrefused --retry-delay 5 --connect-timeout 20"
-# Maven の物（pom の見出しと jar）を取る時の、1 回の要求の上限の秒（繋がった後に答えない置き場で止まり続けないため。t-24ys）。
+# Maven の物（pom の見出しと jar）を取る時の、1 回の要求の上限の秒（繋がった後に答えない置き場で止まり続けないため）。
 POM_MAX_TIME=30
 JAR_MAX_TIME=120
 
@@ -60,7 +60,7 @@ ng() {
   echo "NG: $*" >&2
   exit 1
 }
-# Maven の物の取り先の並び（model/smithy-build.json の .maven.repositories の url）。並びの順に聞き、取れなければ次へ進む（t-24ys）。
+# Maven の物の取り先の並び（model/smithy-build.json の .maven.repositories の url）。並びの順に聞き、取れなければ次へ進む。
 # 1 番目は Google の Maven Central のミラー（429 を返さないが、写しが数時間遅れる）、2 番目は Maven Central（予備）。
 # 並びが無ければ止める（黙って Maven Central だけに戻さない）。
 repos=$(jq -r '.maven.repositories // [] | .[] | .url // ""' "$root/model/smithy-build.json") ||
@@ -100,9 +100,9 @@ sha1() { if command -v sha1sum >/dev/null; then sha1sum "$1" | cut -d' ' -f1; el
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-# zip を取る。CI で GITHUB_TOKEN が在れば、認証を付けて releases API から取る（t-24ys。台帳 #1322）。
+# zip を取る。CI で GITHUB_TOKEN が在れば、認証を付けて releases API から取る。
 # 認証の無い github.com への要求は出どころの IP で数えられ、runner は IP を分け合うので、混むと 429 で断られる（roster・pagetray
-# の CI で見た。台帳 #1306。断った host は確かめていない。次に落ちたら、curl_zip が出す host で見分ける。転送先の置き場が
+# の CI で見た。断った host は確かめていない。次に落ちたら、curl_zip が出す host で見分ける。転送先の置き場が
 # 断っていたなら、token では直らない）。
 # token は CI（GITHUB_ACTIONS が true）でだけ GITHUB_TOKEN から読む（手元の shell にほかの用の token があっても、api.github.com へ
 # 送らない）。命令の行に書かず、$work（終わりに消す）の中の file から -H @ で渡す（ps にも log にも出さない）。API が返す
@@ -183,7 +183,7 @@ for dep in $deps; do
   version=${rest#*:}
   pom="$(echo "$group" | tr . /)/$artifact/$version/$artifact-$version.pom"
   # 取り損ねた時は、最後に答えた host と code を出す（無いと pipe の終わりで黙って curl の 22 で落ち、何が断ったか分からない。
-  # hexascope の main で Maven Central が 429 を返した時がそうだった。t-24ys・台帳 #1327）。
+  # hexascope の main で Maven Central が 429 を返した時がそうだった）。
   fetch_first "$work/pom-head" "$pom" "$POM_MAX_TIME" -I ||
     ng "$dep の pom の見出しを取れない（最後に答えた host と code: ${fetch_where:-無し}）"
   modified=$(tr -d '\r' <"$work/pom-head" | sed -n 's/^[Ll]ast-[Mm]odified: //p')
@@ -208,10 +208,10 @@ fi
 # 3. 生成器とその依存の jar を、model/smithy-lock.json の一覧のとおりに取り、sha1 を見て、classpath にする。
 # Smithy の CLI に Maven で依存を解かせると、smithy-rs の生成器の POM が名指す、無い版（kotlin-stdlib-jdk8 の unspecified）の POM を
 # 毎回 Maven Central に聞きに行く。404 なら捨てるが、429・5xx・時間切れだと「Failed to collect dependencies」で落ちる。
-# 無い物は ~/.m2 の cache にも残らないので、cache でも防げない（AI-66）。一覧の jar を取るのは cache に無い時だけで、取る物はみな在る。
+# 無い物は ~/.m2 の cache にも残らないので、cache でも防げない。一覧の jar を取るのは cache に無い時だけで、取る物はみな在る。
 # 一覧が古いかは、名指した依存が一覧に在るかでだけ見る。依存を抜いた時も --lock で作り直す（抜いた jar が classpath に残るため）。
 [ -f "$lock" ] || ng "model/smithy-lock.json が無い（ci/gen.sh --lock で作る）"
-# 一覧の取り先の並びが、設定の並びと同じか（Smithy の CLI には依存を抜いた設定を渡すので、CLI の一覧の検査が働かない。t-24ys）。
+# 一覧の取り先の並びが、設定の並びと同じか（Smithy の CLI には依存を抜いた設定を渡すので、CLI の一覧の検査が働かない）。
 lock_repos=$(jq -r '.repositories // [] | .[]' "$lock") || ng "model/smithy-lock.json を JSON として読めない"
 [ "$lock_repos" = "$repos" ] ||
   ng "model/smithy-lock.json の取り先の並びが、model/smithy-build.json と違う（ci/gen.sh --lock で作り直す）"
@@ -247,7 +247,7 @@ while read -r coord want_sha1; do
   fi
   classpath="$classpath:$jar"
 done <<<"$artifacts"
-# 取った jar の数を、取り先ごとに出す（cache から使った物は数えない。後で予備に落ちた数を数えるため。t-24ys）。
+# 取った jar の数を、取り先ごとに出す（cache から使った物は数えない。後で予備に落ちた数を数えるため）。
 summary=
 for base in $repos; do
   host=${base#https://}
@@ -298,7 +298,7 @@ if $diff_mode; then
   fi
   # 古い定義は tag の model/ を一時の folder に取り出し、--mode project で比べる。--mode git は tag を repo の根に取り出し、
   # 設定（smithy-build.json）をそこで探すため、model/ の下に置いた設定が見つからず、古い定義を空として読んでいた
-  # （何でも「足した」に見え、壊す変わりを 1 つも止めなかった。AI-70）。取り出した model/ の設定の sources で古い定義を読む。
+  # （何でも「足した」に見え、壊す変わりを 1 つも止めなかった）。取り出した model/ の設定の sources で古い定義を読む。
   old="$work/old"
   mkdir -p "$old"
   git -C "$root" archive "$base" model | tar -x -C "$old" || ng "$base の model/ を取り出せない"
@@ -336,7 +336,7 @@ for pair in $crates; do
   { echo '#![allow(clippy::all)]'; cat "$lib"; } >"$lib.new" && mv "$lib.new" "$lib"
   if [ "$plugin" = rust-client-codegen ]; then
     # 呼ぶ側の crate は、既定で https の client（rustls と aws-lc）を引く。CLI が呼ぶのは同じ host の中の http:// だけなので、
-    # 既定の features から外し、その 2 つの features も消す（TLS の crate を build せず、license の見張りにも入れない。callboard の t-x5y5 と同じ）。
+    # 既定の features から外し、その 2 つの features も消す（TLS の crate を build せず、license の見張りにも入れない。callboard と同じ）。
     manifest="$made/Cargo.toml"
     for line in 'default = \["rt-tokio", "rustls", "default-https-client"\]' \
       'rustls = \["aws-smithy-runtime/tls-rustls"\]' \

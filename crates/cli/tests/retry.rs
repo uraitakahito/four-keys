@@ -1,5 +1,5 @@
 //! 命令の中の送り直しの試験: 本物の server の前に、書く要求の 1 度目だけ 503 を返す層を置き、
-//! deploy と incident open が、送り直しても 1 件で通るかを見る（review-8 の提案 1）。
+//! deploy と incident open が、送り直しても 1 件で通るかを見る。
 #![allow(clippy::disallowed_methods)]
 
 use std::sync::Arc;

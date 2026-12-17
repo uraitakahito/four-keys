@@ -79,6 +79,11 @@ jobs:
       contents: write # release を書く
       packages: write # image を置く
     steps:
+      # 同じ tag が無いかを確かめる script（ci/check-image-absent.sh）だけを使う。image は作り直さない。
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: ci
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: checked-image
@@ -89,16 +94,13 @@ jobs:
         run: |
           echo "$WANT  out/image.tar.gz" | sha256sum -c -
           gunzip -c out/image.tar.gz | docker load
-      - name: ghcr.io に置く（同じ tag がもうあれば置かない）
+      - name: ghcr.io に置く（同じ tag が無いと分かった時だけ）
         id: push
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          if docker manifest inspect "$IMAGE:$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            echo "$IMAGE:$GITHUB_REF_NAME は、もうある。同じ tag を置き直さない（版を上げて出し直す）" >&2
-            exit 1
-          fi
+          ci/check-image-absent.sh "$IMAGE:$GITHUB_REF_NAME"
           docker tag four-keys:release "$IMAGE:$GITHUB_REF_NAME"
           docker push "$IMAGE:$GITHUB_REF_NAME"
           digest=$(docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$IMAGE:$GITHUB_REF_NAME" | grep -m1 "^$IMAGE@" | cut -d@ -f2)
@@ -134,7 +136,7 @@ jobs:
           case "$GITHUB_REF_NAME" in *-rc.*) prerelease=(--prerelease) ;; esac
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag "${prerelease[@]}"
   docs:
-    # 本（run.md の「動かす」の版）は、image を置き release を書けた時だけ出す。push が落ちれば呼ばない（castlist の t-kt48 と同じ形）。
+    # 本（run.md の「動かす」の版）は、image を置き release を書けた時だけ出す。push が落ちれば呼ばない（出していない版を本が案内しないため。castlist と同じ形）。
     # 呼ばれる側の job deploy が pages・id-token を使うので、ここで渡す（呼ばれる側は、ここで渡した物より広くはなれない）。
     needs: push
     permissions:
