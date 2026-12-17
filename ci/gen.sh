@@ -2,7 +2,7 @@
 # 定義（model/）から、server の骨（crates/four-keys-sdk/）と CLI が使う呼ぶ側の crate（crates/four-keys-client/）と、
 # ドキュメントの「API」のページが読む OpenAPI（docs/src/api-reference/four-keys.openapi.json）を作り直す。
 # 生成した物は repo に入れ、手で直さない。castlist の ci/gen.sh（server）と callboard の ci/gen.sh（呼ぶ側）を合わせた物。
-#   ci/gen.sh           作り直して 2 つの crate を置き換える
+#   ci/gen.sh           作り直して 2 つの crate と OpenAPI を置き換える
 #   ci/gen.sh --check   作り直した物と、入れてある物が同じかを見る（CI が流す）。違えば exit 1
 #   ci/gen.sh --diff    定義を、定義の入った最新の release の tag（v*。版の後ろに - の付く物（rc など）は除く）と比べ、壊す変わり（DANGER 以上）があれば exit 1（CI が流す）。
 #                       わざと壊す時は、同じ PR で Cargo.toml の版の大きい数（0.x の間は 2 つ目の数）を上げる。上げていれば比べずに通す

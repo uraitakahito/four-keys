@@ -23,7 +23,7 @@ pub struct PutRepoInput {
     pub owner: ::std::string::String,
     /// GitHub の repo の名（owner を除く）。
     pub name: ::std::string::String,
-    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
+    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。container を起こした側か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
     pub deploy_from: ::std::string::String,
     /// container の repo の image の名（`ghcr.io/<owner>
     /// /&lt;名&gt;`。tag と digest を除く）。
@@ -45,7 +45,7 @@ impl PutRepoInput {
         use std::ops::Deref;
         self.name.deref()
     }
-    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
+    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。container を起こした側か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
     pub fn deploy_from(&self) -> &str {
         use std::ops::Deref;
         self.deploy_from.deref()
@@ -1023,7 +1023,7 @@ pub(crate) mod put_repo_input_internal {
             self.name = Some(input.into());
             self
         }
-        /// 何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
+        /// 何がデプロイを数える元か: `container`（手元で動き始めた時。container を起こした側か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
         pub(crate) fn set_deploy_from(
             mut self,
             input: impl ::std::convert::Into<
@@ -1176,7 +1176,7 @@ pub mod put_repo_input {
             self.name = Some(input);
             self
         }
-        /// 何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
+        /// 何がデプロイを数える元か: `container`（手元で動き始めた時。container を起こした側か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
         pub fn deploy_from(mut self, input: ::std::string::String) -> Self {
             self.deploy_from = Some(input);
             self

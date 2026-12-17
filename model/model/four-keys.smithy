@@ -96,7 +96,7 @@ string Sha
 @pattern("^[A-Za-z0-9._:-]{1,128}$")
 string DeploymentId
 
-/// 何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
+/// 何がデプロイを数える元か: `container`（手元で動き始めた時。container を起こした側か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
 // enum にしないのは、smithy-rs（codegen-server 0.1.40）が、enum のある操作の要求の例から落ちる試験を作るため（castlist の ActorKind と同じ訳）。
 @pattern("^(container|release|merge)$")
 string DeployFrom
@@ -292,7 +292,7 @@ list RepoList {
 
 // ---- デプロイ ----
 
-/// デプロイを記す（roster の起こし直し・CLI の `four-keys deploy`）。同じ id で同じ中身なら何もしない（送り直しのため）。
+/// デプロイを記す（container を起こし直した側の知らせ・CLI の `four-keys deploy`）。同じ id で同じ中身なら何もしない（送り直しのため）。
 /// 版・digest・sha のどれかが要る（merge をデプロイと数える repo は sha だけ）。repo は、名か、repo の image の名・前の名から引く。
 @idempotent
 @http(method: "PUT", uri: "/api/deployments/{id}", code: 200)

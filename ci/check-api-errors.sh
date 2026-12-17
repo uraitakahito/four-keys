@@ -20,6 +20,7 @@ ng() {
   exit 1
 }
 
+command -v jq >/dev/null || ng "jq が無い（OpenAPI を読むのに使う）"
 [ -f "$errors" ] || ng "$errors が無い"
 [ -f "$openapi" ] || ng "$openapi が無い"
 

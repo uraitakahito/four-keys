@@ -90,7 +90,7 @@ jobs:
           # Smithy の版を上げた時は戻さない（置き場が替わり、前の物は使えないのに、zip を運ぶことになる）。
           restore-keys: |
             smithy-${{ runner.os }}-${{ runner.arch }}-${{ steps.smithy.outputs.version }}-
-      # 定義（model/）から作った 2 つの crate が、入れてある物と同じか。
+      # 定義（model/）から作った 2 つの crate と OpenAPI（docs/src/api-reference/four-keys.openapi.json）が、入れてある物と同じか。
       # Smithy の CLI の zip を、認証を付けて releases API から取らせる（gen.sh の fetch_smithy_cli。認証の無い取りは混むと 429 で断られる。
       # ほかの repo の CI で起きた）。token はこの段にだけ渡す（job 全体には付けない。後の段は、この段が置いた zip を使い、取りに行かない）。
       - run: ci/gen.sh --check
