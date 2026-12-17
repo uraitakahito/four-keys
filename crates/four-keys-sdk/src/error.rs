@@ -84,6 +84,8 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetHealth
 /// Each variant represents an error that can occur for the `PutRepo` operation.
 #[derive(::std::fmt::Debug)]
 pub enum PutRepoError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
     Forbidden(crate::error::Forbidden),
     /// 本文が上限より大きい。どの操作の前でも効く。
@@ -92,21 +94,23 @@ pub enum PutRepoError {
     InternalError(crate::error::InternalError),
     /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
     Unavailable(crate::error::Unavailable),
-    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
-    ValidationException(crate::error::ValidationException),
 }
 impl ::std::fmt::Display for PutRepoError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
+            PutRepoError::ValidationException(_inner) => _inner.fmt(f),
             PutRepoError::Forbidden(_inner) => _inner.fmt(f),
             PutRepoError::PayloadTooLarge(_inner) => _inner.fmt(f),
             PutRepoError::InternalError(_inner) => _inner.fmt(f),
             PutRepoError::Unavailable(_inner) => _inner.fmt(f),
-            PutRepoError::ValidationException(_inner) => _inner.fmt(f),
         }
     }
 }
 impl PutRepoError {
+    /// Returns `true` if the error kind is `PutRepoError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, PutRepoError::ValidationException(_))
+    }
     /// Returns `true` if the error kind is `PutRepoError::Forbidden`.
     pub fn is_forbidden(&self) -> bool {
         matches!(&self, PutRepoError::Forbidden(_))
@@ -123,30 +127,31 @@ impl PutRepoError {
     pub fn is_unavailable(&self) -> bool {
         matches!(&self, PutRepoError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `PutRepoError::ValidationException`.
-    pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, PutRepoError::ValidationException(_))
-    }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
+            PutRepoError::ValidationException(_inner) => _inner.name(),
             PutRepoError::Forbidden(_inner) => _inner.name(),
             PutRepoError::PayloadTooLarge(_inner) => _inner.name(),
             PutRepoError::InternalError(_inner) => _inner.name(),
             PutRepoError::Unavailable(_inner) => _inner.name(),
-            PutRepoError::ValidationException(_inner) => _inner.name(),
         }
     }
 }
 impl ::std::error::Error for PutRepoError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
+            PutRepoError::ValidationException(_inner) => Some(_inner),
             PutRepoError::Forbidden(_inner) => Some(_inner),
             PutRepoError::PayloadTooLarge(_inner) => Some(_inner),
             PutRepoError::InternalError(_inner) => Some(_inner),
             PutRepoError::Unavailable(_inner) => Some(_inner),
-            PutRepoError::ValidationException(_inner) => Some(_inner),
         }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::PutRepoError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::PutRepoError {
+        Self::ValidationException(variant)
     }
 }
 impl ::std::convert::From<crate::error::Forbidden> for crate::error::PutRepoError {
@@ -167,11 +172,6 @@ impl ::std::convert::From<crate::error::InternalError> for crate::error::PutRepo
 impl ::std::convert::From<crate::error::Unavailable> for crate::error::PutRepoError {
     fn from(variant: crate::error::Unavailable) -> crate::error::PutRepoError {
         Self::Unavailable(variant)
-    }
-}
-impl ::std::convert::From<crate::error::ValidationException> for crate::error::PutRepoError {
-    fn from(variant: crate::error::ValidationException) -> crate::error::PutRepoError {
-        Self::ValidationException(variant)
     }
 }
 
@@ -260,6 +260,8 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListRepos
 /// Each variant represents an error that can occur for the `PutDeployment` operation.
 #[derive(::std::fmt::Debug)]
 pub enum PutDeploymentError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
     /// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
@@ -272,23 +274,25 @@ pub enum PutDeploymentError {
     InternalError(crate::error::InternalError),
     /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
     Unavailable(crate::error::Unavailable),
-    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
-    ValidationException(crate::error::ValidationException),
 }
 impl ::std::fmt::Display for PutDeploymentError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
+            PutDeploymentError::ValidationException(_inner) => _inner.fmt(f),
             PutDeploymentError::NotFound(_inner) => _inner.fmt(f),
             PutDeploymentError::Conflict(_inner) => _inner.fmt(f),
             PutDeploymentError::Forbidden(_inner) => _inner.fmt(f),
             PutDeploymentError::PayloadTooLarge(_inner) => _inner.fmt(f),
             PutDeploymentError::InternalError(_inner) => _inner.fmt(f),
             PutDeploymentError::Unavailable(_inner) => _inner.fmt(f),
-            PutDeploymentError::ValidationException(_inner) => _inner.fmt(f),
         }
     }
 }
 impl PutDeploymentError {
+    /// Returns `true` if the error kind is `PutDeploymentError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, PutDeploymentError::ValidationException(_))
+    }
     /// Returns `true` if the error kind is `PutDeploymentError::NotFound`.
     pub fn is_not_found(&self) -> bool {
         matches!(&self, PutDeploymentError::NotFound(_))
@@ -313,34 +317,35 @@ impl PutDeploymentError {
     pub fn is_unavailable(&self) -> bool {
         matches!(&self, PutDeploymentError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `PutDeploymentError::ValidationException`.
-    pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, PutDeploymentError::ValidationException(_))
-    }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
+            PutDeploymentError::ValidationException(_inner) => _inner.name(),
             PutDeploymentError::NotFound(_inner) => _inner.name(),
             PutDeploymentError::Conflict(_inner) => _inner.name(),
             PutDeploymentError::Forbidden(_inner) => _inner.name(),
             PutDeploymentError::PayloadTooLarge(_inner) => _inner.name(),
             PutDeploymentError::InternalError(_inner) => _inner.name(),
             PutDeploymentError::Unavailable(_inner) => _inner.name(),
-            PutDeploymentError::ValidationException(_inner) => _inner.name(),
         }
     }
 }
 impl ::std::error::Error for PutDeploymentError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
+            PutDeploymentError::ValidationException(_inner) => Some(_inner),
             PutDeploymentError::NotFound(_inner) => Some(_inner),
             PutDeploymentError::Conflict(_inner) => Some(_inner),
             PutDeploymentError::Forbidden(_inner) => Some(_inner),
             PutDeploymentError::PayloadTooLarge(_inner) => Some(_inner),
             PutDeploymentError::InternalError(_inner) => Some(_inner),
             PutDeploymentError::Unavailable(_inner) => Some(_inner),
-            PutDeploymentError::ValidationException(_inner) => Some(_inner),
         }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::PutDeploymentError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::PutDeploymentError {
+        Self::ValidationException(variant)
     }
 }
 impl ::std::convert::From<crate::error::NotFound> for crate::error::PutDeploymentError {
@@ -373,16 +378,13 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::PutDeploy
         Self::Unavailable(variant)
     }
 }
-impl ::std::convert::From<crate::error::ValidationException> for crate::error::PutDeploymentError {
-    fn from(variant: crate::error::ValidationException) -> crate::error::PutDeploymentError {
-        Self::ValidationException(variant)
-    }
-}
 
 /// Error type for the `ListDeployments` operation.
 /// Each variant represents an error that can occur for the `ListDeployments` operation.
 #[derive(::std::fmt::Debug)]
 pub enum ListDeploymentsError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
@@ -393,22 +395,24 @@ pub enum ListDeploymentsError {
     InternalError(crate::error::InternalError),
     /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
     Unavailable(crate::error::Unavailable),
-    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
-    ValidationException(crate::error::ValidationException),
 }
 impl ::std::fmt::Display for ListDeploymentsError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
+            ListDeploymentsError::ValidationException(_inner) => _inner.fmt(f),
             ListDeploymentsError::NotFound(_inner) => _inner.fmt(f),
             ListDeploymentsError::Forbidden(_inner) => _inner.fmt(f),
             ListDeploymentsError::PayloadTooLarge(_inner) => _inner.fmt(f),
             ListDeploymentsError::InternalError(_inner) => _inner.fmt(f),
             ListDeploymentsError::Unavailable(_inner) => _inner.fmt(f),
-            ListDeploymentsError::ValidationException(_inner) => _inner.fmt(f),
         }
     }
 }
 impl ListDeploymentsError {
+    /// Returns `true` if the error kind is `ListDeploymentsError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, ListDeploymentsError::ValidationException(_))
+    }
     /// Returns `true` if the error kind is `ListDeploymentsError::NotFound`.
     pub fn is_not_found(&self) -> bool {
         matches!(&self, ListDeploymentsError::NotFound(_))
@@ -429,32 +433,35 @@ impl ListDeploymentsError {
     pub fn is_unavailable(&self) -> bool {
         matches!(&self, ListDeploymentsError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `ListDeploymentsError::ValidationException`.
-    pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, ListDeploymentsError::ValidationException(_))
-    }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
+            ListDeploymentsError::ValidationException(_inner) => _inner.name(),
             ListDeploymentsError::NotFound(_inner) => _inner.name(),
             ListDeploymentsError::Forbidden(_inner) => _inner.name(),
             ListDeploymentsError::PayloadTooLarge(_inner) => _inner.name(),
             ListDeploymentsError::InternalError(_inner) => _inner.name(),
             ListDeploymentsError::Unavailable(_inner) => _inner.name(),
-            ListDeploymentsError::ValidationException(_inner) => _inner.name(),
         }
     }
 }
 impl ::std::error::Error for ListDeploymentsError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
+            ListDeploymentsError::ValidationException(_inner) => Some(_inner),
             ListDeploymentsError::NotFound(_inner) => Some(_inner),
             ListDeploymentsError::Forbidden(_inner) => Some(_inner),
             ListDeploymentsError::PayloadTooLarge(_inner) => Some(_inner),
             ListDeploymentsError::InternalError(_inner) => Some(_inner),
             ListDeploymentsError::Unavailable(_inner) => Some(_inner),
-            ListDeploymentsError::ValidationException(_inner) => Some(_inner),
         }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException>
+    for crate::error::ListDeploymentsError
+{
+    fn from(variant: crate::error::ValidationException) -> crate::error::ListDeploymentsError {
+        Self::ValidationException(variant)
     }
 }
 impl ::std::convert::From<crate::error::NotFound> for crate::error::ListDeploymentsError {
@@ -482,18 +489,13 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListDeplo
         Self::Unavailable(variant)
     }
 }
-impl ::std::convert::From<crate::error::ValidationException>
-    for crate::error::ListDeploymentsError
-{
-    fn from(variant: crate::error::ValidationException) -> crate::error::ListDeploymentsError {
-        Self::ValidationException(variant)
-    }
-}
 
 /// Error type for the `OpenIncident` operation.
 /// Each variant represents an error that can occur for the `OpenIncident` operation.
 #[derive(::std::fmt::Debug)]
 pub enum OpenIncidentError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
     /// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
@@ -506,23 +508,25 @@ pub enum OpenIncidentError {
     InternalError(crate::error::InternalError),
     /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
     Unavailable(crate::error::Unavailable),
-    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
-    ValidationException(crate::error::ValidationException),
 }
 impl ::std::fmt::Display for OpenIncidentError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
+            OpenIncidentError::ValidationException(_inner) => _inner.fmt(f),
             OpenIncidentError::NotFound(_inner) => _inner.fmt(f),
             OpenIncidentError::Conflict(_inner) => _inner.fmt(f),
             OpenIncidentError::Forbidden(_inner) => _inner.fmt(f),
             OpenIncidentError::PayloadTooLarge(_inner) => _inner.fmt(f),
             OpenIncidentError::InternalError(_inner) => _inner.fmt(f),
             OpenIncidentError::Unavailable(_inner) => _inner.fmt(f),
-            OpenIncidentError::ValidationException(_inner) => _inner.fmt(f),
         }
     }
 }
 impl OpenIncidentError {
+    /// Returns `true` if the error kind is `OpenIncidentError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, OpenIncidentError::ValidationException(_))
+    }
     /// Returns `true` if the error kind is `OpenIncidentError::NotFound`.
     pub fn is_not_found(&self) -> bool {
         matches!(&self, OpenIncidentError::NotFound(_))
@@ -547,34 +551,35 @@ impl OpenIncidentError {
     pub fn is_unavailable(&self) -> bool {
         matches!(&self, OpenIncidentError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `OpenIncidentError::ValidationException`.
-    pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, OpenIncidentError::ValidationException(_))
-    }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
+            OpenIncidentError::ValidationException(_inner) => _inner.name(),
             OpenIncidentError::NotFound(_inner) => _inner.name(),
             OpenIncidentError::Conflict(_inner) => _inner.name(),
             OpenIncidentError::Forbidden(_inner) => _inner.name(),
             OpenIncidentError::PayloadTooLarge(_inner) => _inner.name(),
             OpenIncidentError::InternalError(_inner) => _inner.name(),
             OpenIncidentError::Unavailable(_inner) => _inner.name(),
-            OpenIncidentError::ValidationException(_inner) => _inner.name(),
         }
     }
 }
 impl ::std::error::Error for OpenIncidentError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
+            OpenIncidentError::ValidationException(_inner) => Some(_inner),
             OpenIncidentError::NotFound(_inner) => Some(_inner),
             OpenIncidentError::Conflict(_inner) => Some(_inner),
             OpenIncidentError::Forbidden(_inner) => Some(_inner),
             OpenIncidentError::PayloadTooLarge(_inner) => Some(_inner),
             OpenIncidentError::InternalError(_inner) => Some(_inner),
             OpenIncidentError::Unavailable(_inner) => Some(_inner),
-            OpenIncidentError::ValidationException(_inner) => Some(_inner),
         }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::OpenIncidentError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::OpenIncidentError {
+        Self::ValidationException(variant)
     }
 }
 impl ::std::convert::From<crate::error::NotFound> for crate::error::OpenIncidentError {
@@ -607,16 +612,13 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::OpenIncid
         Self::Unavailable(variant)
     }
 }
-impl ::std::convert::From<crate::error::ValidationException> for crate::error::OpenIncidentError {
-    fn from(variant: crate::error::ValidationException) -> crate::error::OpenIncidentError {
-        Self::ValidationException(variant)
-    }
-}
 
 /// Error type for the `CloseIncident` operation.
 /// Each variant represents an error that can occur for the `CloseIncident` operation.
 #[derive(::std::fmt::Debug)]
 pub enum CloseIncidentError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
     /// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
@@ -629,23 +631,25 @@ pub enum CloseIncidentError {
     InternalError(crate::error::InternalError),
     /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
     Unavailable(crate::error::Unavailable),
-    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
-    ValidationException(crate::error::ValidationException),
 }
 impl ::std::fmt::Display for CloseIncidentError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
+            CloseIncidentError::ValidationException(_inner) => _inner.fmt(f),
             CloseIncidentError::NotFound(_inner) => _inner.fmt(f),
             CloseIncidentError::Conflict(_inner) => _inner.fmt(f),
             CloseIncidentError::Forbidden(_inner) => _inner.fmt(f),
             CloseIncidentError::PayloadTooLarge(_inner) => _inner.fmt(f),
             CloseIncidentError::InternalError(_inner) => _inner.fmt(f),
             CloseIncidentError::Unavailable(_inner) => _inner.fmt(f),
-            CloseIncidentError::ValidationException(_inner) => _inner.fmt(f),
         }
     }
 }
 impl CloseIncidentError {
+    /// Returns `true` if the error kind is `CloseIncidentError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, CloseIncidentError::ValidationException(_))
+    }
     /// Returns `true` if the error kind is `CloseIncidentError::NotFound`.
     pub fn is_not_found(&self) -> bool {
         matches!(&self, CloseIncidentError::NotFound(_))
@@ -670,34 +674,35 @@ impl CloseIncidentError {
     pub fn is_unavailable(&self) -> bool {
         matches!(&self, CloseIncidentError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `CloseIncidentError::ValidationException`.
-    pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, CloseIncidentError::ValidationException(_))
-    }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
+            CloseIncidentError::ValidationException(_inner) => _inner.name(),
             CloseIncidentError::NotFound(_inner) => _inner.name(),
             CloseIncidentError::Conflict(_inner) => _inner.name(),
             CloseIncidentError::Forbidden(_inner) => _inner.name(),
             CloseIncidentError::PayloadTooLarge(_inner) => _inner.name(),
             CloseIncidentError::InternalError(_inner) => _inner.name(),
             CloseIncidentError::Unavailable(_inner) => _inner.name(),
-            CloseIncidentError::ValidationException(_inner) => _inner.name(),
         }
     }
 }
 impl ::std::error::Error for CloseIncidentError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
+            CloseIncidentError::ValidationException(_inner) => Some(_inner),
             CloseIncidentError::NotFound(_inner) => Some(_inner),
             CloseIncidentError::Conflict(_inner) => Some(_inner),
             CloseIncidentError::Forbidden(_inner) => Some(_inner),
             CloseIncidentError::PayloadTooLarge(_inner) => Some(_inner),
             CloseIncidentError::InternalError(_inner) => Some(_inner),
             CloseIncidentError::Unavailable(_inner) => Some(_inner),
-            CloseIncidentError::ValidationException(_inner) => Some(_inner),
         }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::CloseIncidentError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::CloseIncidentError {
+        Self::ValidationException(variant)
     }
 }
 impl ::std::convert::From<crate::error::NotFound> for crate::error::CloseIncidentError {
@@ -730,16 +735,13 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::CloseInci
         Self::Unavailable(variant)
     }
 }
-impl ::std::convert::From<crate::error::ValidationException> for crate::error::CloseIncidentError {
-    fn from(variant: crate::error::ValidationException) -> crate::error::CloseIncidentError {
-        Self::ValidationException(variant)
-    }
-}
 
 /// Error type for the `ListIncidents` operation.
 /// Each variant represents an error that can occur for the `ListIncidents` operation.
 #[derive(::std::fmt::Debug)]
 pub enum ListIncidentsError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
@@ -750,22 +752,24 @@ pub enum ListIncidentsError {
     InternalError(crate::error::InternalError),
     /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
     Unavailable(crate::error::Unavailable),
-    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
-    ValidationException(crate::error::ValidationException),
 }
 impl ::std::fmt::Display for ListIncidentsError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
+            ListIncidentsError::ValidationException(_inner) => _inner.fmt(f),
             ListIncidentsError::NotFound(_inner) => _inner.fmt(f),
             ListIncidentsError::Forbidden(_inner) => _inner.fmt(f),
             ListIncidentsError::PayloadTooLarge(_inner) => _inner.fmt(f),
             ListIncidentsError::InternalError(_inner) => _inner.fmt(f),
             ListIncidentsError::Unavailable(_inner) => _inner.fmt(f),
-            ListIncidentsError::ValidationException(_inner) => _inner.fmt(f),
         }
     }
 }
 impl ListIncidentsError {
+    /// Returns `true` if the error kind is `ListIncidentsError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, ListIncidentsError::ValidationException(_))
+    }
     /// Returns `true` if the error kind is `ListIncidentsError::NotFound`.
     pub fn is_not_found(&self) -> bool {
         matches!(&self, ListIncidentsError::NotFound(_))
@@ -786,32 +790,33 @@ impl ListIncidentsError {
     pub fn is_unavailable(&self) -> bool {
         matches!(&self, ListIncidentsError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `ListIncidentsError::ValidationException`.
-    pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, ListIncidentsError::ValidationException(_))
-    }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
+            ListIncidentsError::ValidationException(_inner) => _inner.name(),
             ListIncidentsError::NotFound(_inner) => _inner.name(),
             ListIncidentsError::Forbidden(_inner) => _inner.name(),
             ListIncidentsError::PayloadTooLarge(_inner) => _inner.name(),
             ListIncidentsError::InternalError(_inner) => _inner.name(),
             ListIncidentsError::Unavailable(_inner) => _inner.name(),
-            ListIncidentsError::ValidationException(_inner) => _inner.name(),
         }
     }
 }
 impl ::std::error::Error for ListIncidentsError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
+            ListIncidentsError::ValidationException(_inner) => Some(_inner),
             ListIncidentsError::NotFound(_inner) => Some(_inner),
             ListIncidentsError::Forbidden(_inner) => Some(_inner),
             ListIncidentsError::PayloadTooLarge(_inner) => Some(_inner),
             ListIncidentsError::InternalError(_inner) => Some(_inner),
             ListIncidentsError::Unavailable(_inner) => Some(_inner),
-            ListIncidentsError::ValidationException(_inner) => Some(_inner),
         }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::ListIncidentsError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::ListIncidentsError {
+        Self::ValidationException(variant)
     }
 }
 impl ::std::convert::From<crate::error::NotFound> for crate::error::ListIncidentsError {
@@ -839,16 +844,13 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListIncid
         Self::Unavailable(variant)
     }
 }
-impl ::std::convert::From<crate::error::ValidationException> for crate::error::ListIncidentsError {
-    fn from(variant: crate::error::ValidationException) -> crate::error::ListIncidentsError {
-        Self::ValidationException(variant)
-    }
-}
 
 /// Error type for the `PutChanges` operation.
 /// Each variant represents an error that can occur for the `PutChanges` operation.
 #[derive(::std::fmt::Debug)]
 pub enum PutChangesError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
@@ -859,22 +861,24 @@ pub enum PutChangesError {
     InternalError(crate::error::InternalError),
     /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
     Unavailable(crate::error::Unavailable),
-    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
-    ValidationException(crate::error::ValidationException),
 }
 impl ::std::fmt::Display for PutChangesError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
+            PutChangesError::ValidationException(_inner) => _inner.fmt(f),
             PutChangesError::NotFound(_inner) => _inner.fmt(f),
             PutChangesError::Forbidden(_inner) => _inner.fmt(f),
             PutChangesError::PayloadTooLarge(_inner) => _inner.fmt(f),
             PutChangesError::InternalError(_inner) => _inner.fmt(f),
             PutChangesError::Unavailable(_inner) => _inner.fmt(f),
-            PutChangesError::ValidationException(_inner) => _inner.fmt(f),
         }
     }
 }
 impl PutChangesError {
+    /// Returns `true` if the error kind is `PutChangesError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, PutChangesError::ValidationException(_))
+    }
     /// Returns `true` if the error kind is `PutChangesError::NotFound`.
     pub fn is_not_found(&self) -> bool {
         matches!(&self, PutChangesError::NotFound(_))
@@ -895,32 +899,33 @@ impl PutChangesError {
     pub fn is_unavailable(&self) -> bool {
         matches!(&self, PutChangesError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `PutChangesError::ValidationException`.
-    pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, PutChangesError::ValidationException(_))
-    }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
+            PutChangesError::ValidationException(_inner) => _inner.name(),
             PutChangesError::NotFound(_inner) => _inner.name(),
             PutChangesError::Forbidden(_inner) => _inner.name(),
             PutChangesError::PayloadTooLarge(_inner) => _inner.name(),
             PutChangesError::InternalError(_inner) => _inner.name(),
             PutChangesError::Unavailable(_inner) => _inner.name(),
-            PutChangesError::ValidationException(_inner) => _inner.name(),
         }
     }
 }
 impl ::std::error::Error for PutChangesError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
+            PutChangesError::ValidationException(_inner) => Some(_inner),
             PutChangesError::NotFound(_inner) => Some(_inner),
             PutChangesError::Forbidden(_inner) => Some(_inner),
             PutChangesError::PayloadTooLarge(_inner) => Some(_inner),
             PutChangesError::InternalError(_inner) => Some(_inner),
             PutChangesError::Unavailable(_inner) => Some(_inner),
-            PutChangesError::ValidationException(_inner) => Some(_inner),
         }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::PutChangesError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::PutChangesError {
+        Self::ValidationException(variant)
     }
 }
 impl ::std::convert::From<crate::error::NotFound> for crate::error::PutChangesError {
@@ -948,16 +953,13 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::PutChange
         Self::Unavailable(variant)
     }
 }
-impl ::std::convert::From<crate::error::ValidationException> for crate::error::PutChangesError {
-    fn from(variant: crate::error::ValidationException) -> crate::error::PutChangesError {
-        Self::ValidationException(variant)
-    }
-}
 
 /// Error type for the `PutReleases` operation.
 /// Each variant represents an error that can occur for the `PutReleases` operation.
 #[derive(::std::fmt::Debug)]
 pub enum PutReleasesError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
@@ -968,22 +970,24 @@ pub enum PutReleasesError {
     InternalError(crate::error::InternalError),
     /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
     Unavailable(crate::error::Unavailable),
-    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
-    ValidationException(crate::error::ValidationException),
 }
 impl ::std::fmt::Display for PutReleasesError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
+            PutReleasesError::ValidationException(_inner) => _inner.fmt(f),
             PutReleasesError::NotFound(_inner) => _inner.fmt(f),
             PutReleasesError::Forbidden(_inner) => _inner.fmt(f),
             PutReleasesError::PayloadTooLarge(_inner) => _inner.fmt(f),
             PutReleasesError::InternalError(_inner) => _inner.fmt(f),
             PutReleasesError::Unavailable(_inner) => _inner.fmt(f),
-            PutReleasesError::ValidationException(_inner) => _inner.fmt(f),
         }
     }
 }
 impl PutReleasesError {
+    /// Returns `true` if the error kind is `PutReleasesError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, PutReleasesError::ValidationException(_))
+    }
     /// Returns `true` if the error kind is `PutReleasesError::NotFound`.
     pub fn is_not_found(&self) -> bool {
         matches!(&self, PutReleasesError::NotFound(_))
@@ -1004,32 +1008,33 @@ impl PutReleasesError {
     pub fn is_unavailable(&self) -> bool {
         matches!(&self, PutReleasesError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `PutReleasesError::ValidationException`.
-    pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, PutReleasesError::ValidationException(_))
-    }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
+            PutReleasesError::ValidationException(_inner) => _inner.name(),
             PutReleasesError::NotFound(_inner) => _inner.name(),
             PutReleasesError::Forbidden(_inner) => _inner.name(),
             PutReleasesError::PayloadTooLarge(_inner) => _inner.name(),
             PutReleasesError::InternalError(_inner) => _inner.name(),
             PutReleasesError::Unavailable(_inner) => _inner.name(),
-            PutReleasesError::ValidationException(_inner) => _inner.name(),
         }
     }
 }
 impl ::std::error::Error for PutReleasesError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
+            PutReleasesError::ValidationException(_inner) => Some(_inner),
             PutReleasesError::NotFound(_inner) => Some(_inner),
             PutReleasesError::Forbidden(_inner) => Some(_inner),
             PutReleasesError::PayloadTooLarge(_inner) => Some(_inner),
             PutReleasesError::InternalError(_inner) => Some(_inner),
             PutReleasesError::Unavailable(_inner) => Some(_inner),
-            PutReleasesError::ValidationException(_inner) => Some(_inner),
         }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::PutReleasesError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::PutReleasesError {
+        Self::ValidationException(variant)
     }
 }
 impl ::std::convert::From<crate::error::NotFound> for crate::error::PutReleasesError {
@@ -1057,16 +1062,13 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::PutReleas
         Self::Unavailable(variant)
     }
 }
-impl ::std::convert::From<crate::error::ValidationException> for crate::error::PutReleasesError {
-    fn from(variant: crate::error::ValidationException) -> crate::error::PutReleasesError {
-        Self::ValidationException(variant)
-    }
-}
 
 /// Error type for the `PutImageVersions` operation.
 /// Each variant represents an error that can occur for the `PutImageVersions` operation.
 #[derive(::std::fmt::Debug)]
 pub enum PutImageVersionsError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
@@ -1077,22 +1079,24 @@ pub enum PutImageVersionsError {
     InternalError(crate::error::InternalError),
     /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
     Unavailable(crate::error::Unavailable),
-    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
-    ValidationException(crate::error::ValidationException),
 }
 impl ::std::fmt::Display for PutImageVersionsError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
+            PutImageVersionsError::ValidationException(_inner) => _inner.fmt(f),
             PutImageVersionsError::NotFound(_inner) => _inner.fmt(f),
             PutImageVersionsError::Forbidden(_inner) => _inner.fmt(f),
             PutImageVersionsError::PayloadTooLarge(_inner) => _inner.fmt(f),
             PutImageVersionsError::InternalError(_inner) => _inner.fmt(f),
             PutImageVersionsError::Unavailable(_inner) => _inner.fmt(f),
-            PutImageVersionsError::ValidationException(_inner) => _inner.fmt(f),
         }
     }
 }
 impl PutImageVersionsError {
+    /// Returns `true` if the error kind is `PutImageVersionsError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, PutImageVersionsError::ValidationException(_))
+    }
     /// Returns `true` if the error kind is `PutImageVersionsError::NotFound`.
     pub fn is_not_found(&self) -> bool {
         matches!(&self, PutImageVersionsError::NotFound(_))
@@ -1113,32 +1117,35 @@ impl PutImageVersionsError {
     pub fn is_unavailable(&self) -> bool {
         matches!(&self, PutImageVersionsError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `PutImageVersionsError::ValidationException`.
-    pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, PutImageVersionsError::ValidationException(_))
-    }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
+            PutImageVersionsError::ValidationException(_inner) => _inner.name(),
             PutImageVersionsError::NotFound(_inner) => _inner.name(),
             PutImageVersionsError::Forbidden(_inner) => _inner.name(),
             PutImageVersionsError::PayloadTooLarge(_inner) => _inner.name(),
             PutImageVersionsError::InternalError(_inner) => _inner.name(),
             PutImageVersionsError::Unavailable(_inner) => _inner.name(),
-            PutImageVersionsError::ValidationException(_inner) => _inner.name(),
         }
     }
 }
 impl ::std::error::Error for PutImageVersionsError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
+            PutImageVersionsError::ValidationException(_inner) => Some(_inner),
             PutImageVersionsError::NotFound(_inner) => Some(_inner),
             PutImageVersionsError::Forbidden(_inner) => Some(_inner),
             PutImageVersionsError::PayloadTooLarge(_inner) => Some(_inner),
             PutImageVersionsError::InternalError(_inner) => Some(_inner),
             PutImageVersionsError::Unavailable(_inner) => Some(_inner),
-            PutImageVersionsError::ValidationException(_inner) => Some(_inner),
         }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException>
+    for crate::error::PutImageVersionsError
+{
+    fn from(variant: crate::error::ValidationException) -> crate::error::PutImageVersionsError {
+        Self::ValidationException(variant)
     }
 }
 impl ::std::convert::From<crate::error::NotFound> for crate::error::PutImageVersionsError {
@@ -1166,18 +1173,13 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::PutImageV
         Self::Unavailable(variant)
     }
 }
-impl ::std::convert::From<crate::error::ValidationException>
-    for crate::error::PutImageVersionsError
-{
-    fn from(variant: crate::error::ValidationException) -> crate::error::PutImageVersionsError {
-        Self::ValidationException(variant)
-    }
-}
 
 /// Error type for the `PutDeploymentCommits` operation.
 /// Each variant represents an error that can occur for the `PutDeploymentCommits` operation.
 #[derive(::std::fmt::Debug)]
 pub enum PutDeploymentCommitsError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
@@ -1188,22 +1190,24 @@ pub enum PutDeploymentCommitsError {
     InternalError(crate::error::InternalError),
     /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
     Unavailable(crate::error::Unavailable),
-    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
-    ValidationException(crate::error::ValidationException),
 }
 impl ::std::fmt::Display for PutDeploymentCommitsError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
+            PutDeploymentCommitsError::ValidationException(_inner) => _inner.fmt(f),
             PutDeploymentCommitsError::NotFound(_inner) => _inner.fmt(f),
             PutDeploymentCommitsError::Forbidden(_inner) => _inner.fmt(f),
             PutDeploymentCommitsError::PayloadTooLarge(_inner) => _inner.fmt(f),
             PutDeploymentCommitsError::InternalError(_inner) => _inner.fmt(f),
             PutDeploymentCommitsError::Unavailable(_inner) => _inner.fmt(f),
-            PutDeploymentCommitsError::ValidationException(_inner) => _inner.fmt(f),
         }
     }
 }
 impl PutDeploymentCommitsError {
+    /// Returns `true` if the error kind is `PutDeploymentCommitsError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, PutDeploymentCommitsError::ValidationException(_))
+    }
     /// Returns `true` if the error kind is `PutDeploymentCommitsError::NotFound`.
     pub fn is_not_found(&self) -> bool {
         matches!(&self, PutDeploymentCommitsError::NotFound(_))
@@ -1224,32 +1228,35 @@ impl PutDeploymentCommitsError {
     pub fn is_unavailable(&self) -> bool {
         matches!(&self, PutDeploymentCommitsError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `PutDeploymentCommitsError::ValidationException`.
-    pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, PutDeploymentCommitsError::ValidationException(_))
-    }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
+            PutDeploymentCommitsError::ValidationException(_inner) => _inner.name(),
             PutDeploymentCommitsError::NotFound(_inner) => _inner.name(),
             PutDeploymentCommitsError::Forbidden(_inner) => _inner.name(),
             PutDeploymentCommitsError::PayloadTooLarge(_inner) => _inner.name(),
             PutDeploymentCommitsError::InternalError(_inner) => _inner.name(),
             PutDeploymentCommitsError::Unavailable(_inner) => _inner.name(),
-            PutDeploymentCommitsError::ValidationException(_inner) => _inner.name(),
         }
     }
 }
 impl ::std::error::Error for PutDeploymentCommitsError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
+            PutDeploymentCommitsError::ValidationException(_inner) => Some(_inner),
             PutDeploymentCommitsError::NotFound(_inner) => Some(_inner),
             PutDeploymentCommitsError::Forbidden(_inner) => Some(_inner),
             PutDeploymentCommitsError::PayloadTooLarge(_inner) => Some(_inner),
             PutDeploymentCommitsError::InternalError(_inner) => Some(_inner),
             PutDeploymentCommitsError::Unavailable(_inner) => Some(_inner),
-            PutDeploymentCommitsError::ValidationException(_inner) => Some(_inner),
         }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException>
+    for crate::error::PutDeploymentCommitsError
+{
+    fn from(variant: crate::error::ValidationException) -> crate::error::PutDeploymentCommitsError {
+        Self::ValidationException(variant)
     }
 }
 impl ::std::convert::From<crate::error::NotFound> for crate::error::PutDeploymentCommitsError {
@@ -1279,18 +1286,13 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::PutDeploy
         Self::Unavailable(variant)
     }
 }
-impl ::std::convert::From<crate::error::ValidationException>
-    for crate::error::PutDeploymentCommitsError
-{
-    fn from(variant: crate::error::ValidationException) -> crate::error::PutDeploymentCommitsError {
-        Self::ValidationException(variant)
-    }
-}
 
 /// Error type for the `PutSyncRun` operation.
 /// Each variant represents an error that can occur for the `PutSyncRun` operation.
 #[derive(::std::fmt::Debug)]
 pub enum PutSyncRunError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
@@ -1301,22 +1303,24 @@ pub enum PutSyncRunError {
     InternalError(crate::error::InternalError),
     /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
     Unavailable(crate::error::Unavailable),
-    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
-    ValidationException(crate::error::ValidationException),
 }
 impl ::std::fmt::Display for PutSyncRunError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
+            PutSyncRunError::ValidationException(_inner) => _inner.fmt(f),
             PutSyncRunError::NotFound(_inner) => _inner.fmt(f),
             PutSyncRunError::Forbidden(_inner) => _inner.fmt(f),
             PutSyncRunError::PayloadTooLarge(_inner) => _inner.fmt(f),
             PutSyncRunError::InternalError(_inner) => _inner.fmt(f),
             PutSyncRunError::Unavailable(_inner) => _inner.fmt(f),
-            PutSyncRunError::ValidationException(_inner) => _inner.fmt(f),
         }
     }
 }
 impl PutSyncRunError {
+    /// Returns `true` if the error kind is `PutSyncRunError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, PutSyncRunError::ValidationException(_))
+    }
     /// Returns `true` if the error kind is `PutSyncRunError::NotFound`.
     pub fn is_not_found(&self) -> bool {
         matches!(&self, PutSyncRunError::NotFound(_))
@@ -1337,32 +1341,33 @@ impl PutSyncRunError {
     pub fn is_unavailable(&self) -> bool {
         matches!(&self, PutSyncRunError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `PutSyncRunError::ValidationException`.
-    pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, PutSyncRunError::ValidationException(_))
-    }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
+            PutSyncRunError::ValidationException(_inner) => _inner.name(),
             PutSyncRunError::NotFound(_inner) => _inner.name(),
             PutSyncRunError::Forbidden(_inner) => _inner.name(),
             PutSyncRunError::PayloadTooLarge(_inner) => _inner.name(),
             PutSyncRunError::InternalError(_inner) => _inner.name(),
             PutSyncRunError::Unavailable(_inner) => _inner.name(),
-            PutSyncRunError::ValidationException(_inner) => _inner.name(),
         }
     }
 }
 impl ::std::error::Error for PutSyncRunError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
+            PutSyncRunError::ValidationException(_inner) => Some(_inner),
             PutSyncRunError::NotFound(_inner) => Some(_inner),
             PutSyncRunError::Forbidden(_inner) => Some(_inner),
             PutSyncRunError::PayloadTooLarge(_inner) => Some(_inner),
             PutSyncRunError::InternalError(_inner) => Some(_inner),
             PutSyncRunError::Unavailable(_inner) => Some(_inner),
-            PutSyncRunError::ValidationException(_inner) => Some(_inner),
         }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::PutSyncRunError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::PutSyncRunError {
+        Self::ValidationException(variant)
     }
 }
 impl ::std::convert::From<crate::error::NotFound> for crate::error::PutSyncRunError {
@@ -1390,16 +1395,13 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::PutSyncRu
         Self::Unavailable(variant)
     }
 }
-impl ::std::convert::From<crate::error::ValidationException> for crate::error::PutSyncRunError {
-    fn from(variant: crate::error::ValidationException) -> crate::error::PutSyncRunError {
-        Self::ValidationException(variant)
-    }
-}
 
 /// Error type for the `GetSyncState` operation.
 /// Each variant represents an error that can occur for the `GetSyncState` operation.
 #[derive(::std::fmt::Debug)]
 pub enum GetSyncStateError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
@@ -1410,22 +1412,24 @@ pub enum GetSyncStateError {
     InternalError(crate::error::InternalError),
     /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
     Unavailable(crate::error::Unavailable),
-    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
-    ValidationException(crate::error::ValidationException),
 }
 impl ::std::fmt::Display for GetSyncStateError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
+            GetSyncStateError::ValidationException(_inner) => _inner.fmt(f),
             GetSyncStateError::NotFound(_inner) => _inner.fmt(f),
             GetSyncStateError::Forbidden(_inner) => _inner.fmt(f),
             GetSyncStateError::PayloadTooLarge(_inner) => _inner.fmt(f),
             GetSyncStateError::InternalError(_inner) => _inner.fmt(f),
             GetSyncStateError::Unavailable(_inner) => _inner.fmt(f),
-            GetSyncStateError::ValidationException(_inner) => _inner.fmt(f),
         }
     }
 }
 impl GetSyncStateError {
+    /// Returns `true` if the error kind is `GetSyncStateError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, GetSyncStateError::ValidationException(_))
+    }
     /// Returns `true` if the error kind is `GetSyncStateError::NotFound`.
     pub fn is_not_found(&self) -> bool {
         matches!(&self, GetSyncStateError::NotFound(_))
@@ -1446,32 +1450,33 @@ impl GetSyncStateError {
     pub fn is_unavailable(&self) -> bool {
         matches!(&self, GetSyncStateError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `GetSyncStateError::ValidationException`.
-    pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, GetSyncStateError::ValidationException(_))
-    }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
+            GetSyncStateError::ValidationException(_inner) => _inner.name(),
             GetSyncStateError::NotFound(_inner) => _inner.name(),
             GetSyncStateError::Forbidden(_inner) => _inner.name(),
             GetSyncStateError::PayloadTooLarge(_inner) => _inner.name(),
             GetSyncStateError::InternalError(_inner) => _inner.name(),
             GetSyncStateError::Unavailable(_inner) => _inner.name(),
-            GetSyncStateError::ValidationException(_inner) => _inner.name(),
         }
     }
 }
 impl ::std::error::Error for GetSyncStateError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
+            GetSyncStateError::ValidationException(_inner) => Some(_inner),
             GetSyncStateError::NotFound(_inner) => Some(_inner),
             GetSyncStateError::Forbidden(_inner) => Some(_inner),
             GetSyncStateError::PayloadTooLarge(_inner) => Some(_inner),
             GetSyncStateError::InternalError(_inner) => Some(_inner),
             GetSyncStateError::Unavailable(_inner) => Some(_inner),
-            GetSyncStateError::ValidationException(_inner) => Some(_inner),
         }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::GetSyncStateError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::GetSyncStateError {
+        Self::ValidationException(variant)
     }
 }
 impl ::std::convert::From<crate::error::NotFound> for crate::error::GetSyncStateError {
@@ -1499,16 +1504,13 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetSyncSt
         Self::Unavailable(variant)
     }
 }
-impl ::std::convert::From<crate::error::ValidationException> for crate::error::GetSyncStateError {
-    fn from(variant: crate::error::ValidationException) -> crate::error::GetSyncStateError {
-        Self::ValidationException(variant)
-    }
-}
 
 /// Error type for the `GetMetrics` operation.
 /// Each variant represents an error that can occur for the `GetMetrics` operation.
 #[derive(::std::fmt::Debug)]
 pub enum GetMetricsError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
@@ -1519,22 +1521,24 @@ pub enum GetMetricsError {
     InternalError(crate::error::InternalError),
     /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
     Unavailable(crate::error::Unavailable),
-    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
-    ValidationException(crate::error::ValidationException),
 }
 impl ::std::fmt::Display for GetMetricsError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
+            GetMetricsError::ValidationException(_inner) => _inner.fmt(f),
             GetMetricsError::NotFound(_inner) => _inner.fmt(f),
             GetMetricsError::Forbidden(_inner) => _inner.fmt(f),
             GetMetricsError::PayloadTooLarge(_inner) => _inner.fmt(f),
             GetMetricsError::InternalError(_inner) => _inner.fmt(f),
             GetMetricsError::Unavailable(_inner) => _inner.fmt(f),
-            GetMetricsError::ValidationException(_inner) => _inner.fmt(f),
         }
     }
 }
 impl GetMetricsError {
+    /// Returns `true` if the error kind is `GetMetricsError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, GetMetricsError::ValidationException(_))
+    }
     /// Returns `true` if the error kind is `GetMetricsError::NotFound`.
     pub fn is_not_found(&self) -> bool {
         matches!(&self, GetMetricsError::NotFound(_))
@@ -1555,32 +1559,33 @@ impl GetMetricsError {
     pub fn is_unavailable(&self) -> bool {
         matches!(&self, GetMetricsError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `GetMetricsError::ValidationException`.
-    pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, GetMetricsError::ValidationException(_))
-    }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
+            GetMetricsError::ValidationException(_inner) => _inner.name(),
             GetMetricsError::NotFound(_inner) => _inner.name(),
             GetMetricsError::Forbidden(_inner) => _inner.name(),
             GetMetricsError::PayloadTooLarge(_inner) => _inner.name(),
             GetMetricsError::InternalError(_inner) => _inner.name(),
             GetMetricsError::Unavailable(_inner) => _inner.name(),
-            GetMetricsError::ValidationException(_inner) => _inner.name(),
         }
     }
 }
 impl ::std::error::Error for GetMetricsError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
+            GetMetricsError::ValidationException(_inner) => Some(_inner),
             GetMetricsError::NotFound(_inner) => Some(_inner),
             GetMetricsError::Forbidden(_inner) => Some(_inner),
             GetMetricsError::PayloadTooLarge(_inner) => Some(_inner),
             GetMetricsError::InternalError(_inner) => Some(_inner),
             GetMetricsError::Unavailable(_inner) => Some(_inner),
-            GetMetricsError::ValidationException(_inner) => Some(_inner),
         }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::GetMetricsError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::GetMetricsError {
+        Self::ValidationException(variant)
     }
 }
 impl ::std::convert::From<crate::error::NotFound> for crate::error::GetMetricsError {
@@ -1608,16 +1613,13 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetMetric
         Self::Unavailable(variant)
     }
 }
-impl ::std::convert::From<crate::error::ValidationException> for crate::error::GetMetricsError {
-    fn from(variant: crate::error::ValidationException) -> crate::error::GetMetricsError {
-        Self::ValidationException(variant)
-    }
-}
 
 /// Error type for the `ListChanges` operation.
 /// Each variant represents an error that can occur for the `ListChanges` operation.
 #[derive(::std::fmt::Debug)]
 pub enum ListChangesError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
@@ -1628,22 +1630,24 @@ pub enum ListChangesError {
     InternalError(crate::error::InternalError),
     /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
     Unavailable(crate::error::Unavailable),
-    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
-    ValidationException(crate::error::ValidationException),
 }
 impl ::std::fmt::Display for ListChangesError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
+            ListChangesError::ValidationException(_inner) => _inner.fmt(f),
             ListChangesError::NotFound(_inner) => _inner.fmt(f),
             ListChangesError::Forbidden(_inner) => _inner.fmt(f),
             ListChangesError::PayloadTooLarge(_inner) => _inner.fmt(f),
             ListChangesError::InternalError(_inner) => _inner.fmt(f),
             ListChangesError::Unavailable(_inner) => _inner.fmt(f),
-            ListChangesError::ValidationException(_inner) => _inner.fmt(f),
         }
     }
 }
 impl ListChangesError {
+    /// Returns `true` if the error kind is `ListChangesError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, ListChangesError::ValidationException(_))
+    }
     /// Returns `true` if the error kind is `ListChangesError::NotFound`.
     pub fn is_not_found(&self) -> bool {
         matches!(&self, ListChangesError::NotFound(_))
@@ -1664,32 +1668,33 @@ impl ListChangesError {
     pub fn is_unavailable(&self) -> bool {
         matches!(&self, ListChangesError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `ListChangesError::ValidationException`.
-    pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, ListChangesError::ValidationException(_))
-    }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
+            ListChangesError::ValidationException(_inner) => _inner.name(),
             ListChangesError::NotFound(_inner) => _inner.name(),
             ListChangesError::Forbidden(_inner) => _inner.name(),
             ListChangesError::PayloadTooLarge(_inner) => _inner.name(),
             ListChangesError::InternalError(_inner) => _inner.name(),
             ListChangesError::Unavailable(_inner) => _inner.name(),
-            ListChangesError::ValidationException(_inner) => _inner.name(),
         }
     }
 }
 impl ::std::error::Error for ListChangesError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
+            ListChangesError::ValidationException(_inner) => Some(_inner),
             ListChangesError::NotFound(_inner) => Some(_inner),
             ListChangesError::Forbidden(_inner) => Some(_inner),
             ListChangesError::PayloadTooLarge(_inner) => Some(_inner),
             ListChangesError::InternalError(_inner) => Some(_inner),
             ListChangesError::Unavailable(_inner) => Some(_inner),
-            ListChangesError::ValidationException(_inner) => Some(_inner),
         }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::ListChangesError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::ListChangesError {
+        Self::ValidationException(variant)
     }
 }
 impl ::std::convert::From<crate::error::NotFound> for crate::error::ListChangesError {
@@ -1717,16 +1722,13 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListChang
         Self::Unavailable(variant)
     }
 }
-impl ::std::convert::From<crate::error::ValidationException> for crate::error::ListChangesError {
-    fn from(variant: crate::error::ValidationException) -> crate::error::ListChangesError {
-        Self::ValidationException(variant)
-    }
-}
 
 /// Error type for the `ListGaps` operation.
 /// Each variant represents an error that can occur for the `ListGaps` operation.
 #[derive(::std::fmt::Debug)]
 pub enum ListGapsError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
@@ -1737,22 +1739,24 @@ pub enum ListGapsError {
     InternalError(crate::error::InternalError),
     /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
     Unavailable(crate::error::Unavailable),
-    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
-    ValidationException(crate::error::ValidationException),
 }
 impl ::std::fmt::Display for ListGapsError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
+            ListGapsError::ValidationException(_inner) => _inner.fmt(f),
             ListGapsError::NotFound(_inner) => _inner.fmt(f),
             ListGapsError::Forbidden(_inner) => _inner.fmt(f),
             ListGapsError::PayloadTooLarge(_inner) => _inner.fmt(f),
             ListGapsError::InternalError(_inner) => _inner.fmt(f),
             ListGapsError::Unavailable(_inner) => _inner.fmt(f),
-            ListGapsError::ValidationException(_inner) => _inner.fmt(f),
         }
     }
 }
 impl ListGapsError {
+    /// Returns `true` if the error kind is `ListGapsError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, ListGapsError::ValidationException(_))
+    }
     /// Returns `true` if the error kind is `ListGapsError::NotFound`.
     pub fn is_not_found(&self) -> bool {
         matches!(&self, ListGapsError::NotFound(_))
@@ -1773,32 +1777,33 @@ impl ListGapsError {
     pub fn is_unavailable(&self) -> bool {
         matches!(&self, ListGapsError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `ListGapsError::ValidationException`.
-    pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, ListGapsError::ValidationException(_))
-    }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
+            ListGapsError::ValidationException(_inner) => _inner.name(),
             ListGapsError::NotFound(_inner) => _inner.name(),
             ListGapsError::Forbidden(_inner) => _inner.name(),
             ListGapsError::PayloadTooLarge(_inner) => _inner.name(),
             ListGapsError::InternalError(_inner) => _inner.name(),
             ListGapsError::Unavailable(_inner) => _inner.name(),
-            ListGapsError::ValidationException(_inner) => _inner.name(),
         }
     }
 }
 impl ::std::error::Error for ListGapsError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
+            ListGapsError::ValidationException(_inner) => Some(_inner),
             ListGapsError::NotFound(_inner) => Some(_inner),
             ListGapsError::Forbidden(_inner) => Some(_inner),
             ListGapsError::PayloadTooLarge(_inner) => Some(_inner),
             ListGapsError::InternalError(_inner) => Some(_inner),
             ListGapsError::Unavailable(_inner) => Some(_inner),
-            ListGapsError::ValidationException(_inner) => Some(_inner),
         }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::ListGapsError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::ListGapsError {
+        Self::ValidationException(variant)
     }
 }
 impl ::std::convert::From<crate::error::NotFound> for crate::error::ListGapsError {
@@ -1826,16 +1831,13 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListGapsE
         Self::Unavailable(variant)
     }
 }
-impl ::std::convert::From<crate::error::ValidationException> for crate::error::ListGapsError {
-    fn from(variant: crate::error::ValidationException) -> crate::error::ListGapsError {
-        Self::ValidationException(variant)
-    }
-}
 
 /// Error type for the `VoidIncident` operation.
 /// Each variant represents an error that can occur for the `VoidIncident` operation.
 #[derive(::std::fmt::Debug)]
 pub enum VoidIncidentError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
     /// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
@@ -1848,23 +1850,25 @@ pub enum VoidIncidentError {
     InternalError(crate::error::InternalError),
     /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
     Unavailable(crate::error::Unavailable),
-    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
-    ValidationException(crate::error::ValidationException),
 }
 impl ::std::fmt::Display for VoidIncidentError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
+            VoidIncidentError::ValidationException(_inner) => _inner.fmt(f),
             VoidIncidentError::NotFound(_inner) => _inner.fmt(f),
             VoidIncidentError::Conflict(_inner) => _inner.fmt(f),
             VoidIncidentError::Forbidden(_inner) => _inner.fmt(f),
             VoidIncidentError::PayloadTooLarge(_inner) => _inner.fmt(f),
             VoidIncidentError::InternalError(_inner) => _inner.fmt(f),
             VoidIncidentError::Unavailable(_inner) => _inner.fmt(f),
-            VoidIncidentError::ValidationException(_inner) => _inner.fmt(f),
         }
     }
 }
 impl VoidIncidentError {
+    /// Returns `true` if the error kind is `VoidIncidentError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, VoidIncidentError::ValidationException(_))
+    }
     /// Returns `true` if the error kind is `VoidIncidentError::NotFound`.
     pub fn is_not_found(&self) -> bool {
         matches!(&self, VoidIncidentError::NotFound(_))
@@ -1889,34 +1893,35 @@ impl VoidIncidentError {
     pub fn is_unavailable(&self) -> bool {
         matches!(&self, VoidIncidentError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `VoidIncidentError::ValidationException`.
-    pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, VoidIncidentError::ValidationException(_))
-    }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
+            VoidIncidentError::ValidationException(_inner) => _inner.name(),
             VoidIncidentError::NotFound(_inner) => _inner.name(),
             VoidIncidentError::Conflict(_inner) => _inner.name(),
             VoidIncidentError::Forbidden(_inner) => _inner.name(),
             VoidIncidentError::PayloadTooLarge(_inner) => _inner.name(),
             VoidIncidentError::InternalError(_inner) => _inner.name(),
             VoidIncidentError::Unavailable(_inner) => _inner.name(),
-            VoidIncidentError::ValidationException(_inner) => _inner.name(),
         }
     }
 }
 impl ::std::error::Error for VoidIncidentError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
+            VoidIncidentError::ValidationException(_inner) => Some(_inner),
             VoidIncidentError::NotFound(_inner) => Some(_inner),
             VoidIncidentError::Conflict(_inner) => Some(_inner),
             VoidIncidentError::Forbidden(_inner) => Some(_inner),
             VoidIncidentError::PayloadTooLarge(_inner) => Some(_inner),
             VoidIncidentError::InternalError(_inner) => Some(_inner),
             VoidIncidentError::Unavailable(_inner) => Some(_inner),
-            VoidIncidentError::ValidationException(_inner) => Some(_inner),
         }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::VoidIncidentError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::VoidIncidentError {
+        Self::ValidationException(variant)
     }
 }
 impl ::std::convert::From<crate::error::NotFound> for crate::error::VoidIncidentError {
@@ -1949,16 +1954,13 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::VoidIncid
         Self::Unavailable(variant)
     }
 }
-impl ::std::convert::From<crate::error::ValidationException> for crate::error::VoidIncidentError {
-    fn from(variant: crate::error::ValidationException) -> crate::error::VoidIncidentError {
-        Self::ValidationException(variant)
-    }
-}
 
 /// Error type for the `VoidDeployment` operation.
 /// Each variant represents an error that can occur for the `VoidDeployment` operation.
 #[derive(::std::fmt::Debug)]
 pub enum VoidDeploymentError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
     /// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
@@ -1971,23 +1973,25 @@ pub enum VoidDeploymentError {
     InternalError(crate::error::InternalError),
     /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
     Unavailable(crate::error::Unavailable),
-    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
-    ValidationException(crate::error::ValidationException),
 }
 impl ::std::fmt::Display for VoidDeploymentError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
+            VoidDeploymentError::ValidationException(_inner) => _inner.fmt(f),
             VoidDeploymentError::NotFound(_inner) => _inner.fmt(f),
             VoidDeploymentError::Conflict(_inner) => _inner.fmt(f),
             VoidDeploymentError::Forbidden(_inner) => _inner.fmt(f),
             VoidDeploymentError::PayloadTooLarge(_inner) => _inner.fmt(f),
             VoidDeploymentError::InternalError(_inner) => _inner.fmt(f),
             VoidDeploymentError::Unavailable(_inner) => _inner.fmt(f),
-            VoidDeploymentError::ValidationException(_inner) => _inner.fmt(f),
         }
     }
 }
 impl VoidDeploymentError {
+    /// Returns `true` if the error kind is `VoidDeploymentError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, VoidDeploymentError::ValidationException(_))
+    }
     /// Returns `true` if the error kind is `VoidDeploymentError::NotFound`.
     pub fn is_not_found(&self) -> bool {
         matches!(&self, VoidDeploymentError::NotFound(_))
@@ -2012,34 +2016,35 @@ impl VoidDeploymentError {
     pub fn is_unavailable(&self) -> bool {
         matches!(&self, VoidDeploymentError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `VoidDeploymentError::ValidationException`.
-    pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, VoidDeploymentError::ValidationException(_))
-    }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
+            VoidDeploymentError::ValidationException(_inner) => _inner.name(),
             VoidDeploymentError::NotFound(_inner) => _inner.name(),
             VoidDeploymentError::Conflict(_inner) => _inner.name(),
             VoidDeploymentError::Forbidden(_inner) => _inner.name(),
             VoidDeploymentError::PayloadTooLarge(_inner) => _inner.name(),
             VoidDeploymentError::InternalError(_inner) => _inner.name(),
             VoidDeploymentError::Unavailable(_inner) => _inner.name(),
-            VoidDeploymentError::ValidationException(_inner) => _inner.name(),
         }
     }
 }
 impl ::std::error::Error for VoidDeploymentError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
+            VoidDeploymentError::ValidationException(_inner) => Some(_inner),
             VoidDeploymentError::NotFound(_inner) => Some(_inner),
             VoidDeploymentError::Conflict(_inner) => Some(_inner),
             VoidDeploymentError::Forbidden(_inner) => Some(_inner),
             VoidDeploymentError::PayloadTooLarge(_inner) => Some(_inner),
             VoidDeploymentError::InternalError(_inner) => Some(_inner),
             VoidDeploymentError::Unavailable(_inner) => Some(_inner),
-            VoidDeploymentError::ValidationException(_inner) => Some(_inner),
         }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::VoidDeploymentError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::VoidDeploymentError {
+        Self::ValidationException(variant)
     }
 }
 impl ::std::convert::From<crate::error::NotFound> for crate::error::VoidDeploymentError {
@@ -2072,16 +2077,13 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::VoidDeplo
         Self::Unavailable(variant)
     }
 }
-impl ::std::convert::From<crate::error::ValidationException> for crate::error::VoidDeploymentError {
-    fn from(variant: crate::error::ValidationException) -> crate::error::VoidDeploymentError {
-        Self::ValidationException(variant)
-    }
-}
 
 /// Error type for the `DismissGap` operation.
 /// Each variant represents an error that can occur for the `DismissGap` operation.
 #[derive(::std::fmt::Debug)]
 pub enum DismissGapError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
     /// 名指した物が無い。
     NotFound(crate::error::NotFound),
     /// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
@@ -2094,23 +2096,25 @@ pub enum DismissGapError {
     InternalError(crate::error::InternalError),
     /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
     Unavailable(crate::error::Unavailable),
-    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
-    ValidationException(crate::error::ValidationException),
 }
 impl ::std::fmt::Display for DismissGapError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
+            DismissGapError::ValidationException(_inner) => _inner.fmt(f),
             DismissGapError::NotFound(_inner) => _inner.fmt(f),
             DismissGapError::Conflict(_inner) => _inner.fmt(f),
             DismissGapError::Forbidden(_inner) => _inner.fmt(f),
             DismissGapError::PayloadTooLarge(_inner) => _inner.fmt(f),
             DismissGapError::InternalError(_inner) => _inner.fmt(f),
             DismissGapError::Unavailable(_inner) => _inner.fmt(f),
-            DismissGapError::ValidationException(_inner) => _inner.fmt(f),
         }
     }
 }
 impl DismissGapError {
+    /// Returns `true` if the error kind is `DismissGapError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, DismissGapError::ValidationException(_))
+    }
     /// Returns `true` if the error kind is `DismissGapError::NotFound`.
     pub fn is_not_found(&self) -> bool {
         matches!(&self, DismissGapError::NotFound(_))
@@ -2135,34 +2139,35 @@ impl DismissGapError {
     pub fn is_unavailable(&self) -> bool {
         matches!(&self, DismissGapError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `DismissGapError::ValidationException`.
-    pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, DismissGapError::ValidationException(_))
-    }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
+            DismissGapError::ValidationException(_inner) => _inner.name(),
             DismissGapError::NotFound(_inner) => _inner.name(),
             DismissGapError::Conflict(_inner) => _inner.name(),
             DismissGapError::Forbidden(_inner) => _inner.name(),
             DismissGapError::PayloadTooLarge(_inner) => _inner.name(),
             DismissGapError::InternalError(_inner) => _inner.name(),
             DismissGapError::Unavailable(_inner) => _inner.name(),
-            DismissGapError::ValidationException(_inner) => _inner.name(),
         }
     }
 }
 impl ::std::error::Error for DismissGapError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
+            DismissGapError::ValidationException(_inner) => Some(_inner),
             DismissGapError::NotFound(_inner) => Some(_inner),
             DismissGapError::Conflict(_inner) => Some(_inner),
             DismissGapError::Forbidden(_inner) => Some(_inner),
             DismissGapError::PayloadTooLarge(_inner) => Some(_inner),
             DismissGapError::InternalError(_inner) => Some(_inner),
             DismissGapError::Unavailable(_inner) => Some(_inner),
-            DismissGapError::ValidationException(_inner) => Some(_inner),
         }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::DismissGapError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::DismissGapError {
+        Self::ValidationException(variant)
     }
 }
 impl ::std::convert::From<crate::error::NotFound> for crate::error::DismissGapError {
@@ -2193,11 +2198,6 @@ impl ::std::convert::From<crate::error::InternalError> for crate::error::Dismiss
 impl ::std::convert::From<crate::error::Unavailable> for crate::error::DismissGapError {
     fn from(variant: crate::error::Unavailable) -> crate::error::DismissGapError {
         Self::Unavailable(variant)
-    }
-}
-impl ::std::convert::From<crate::error::ValidationException> for crate::error::DismissGapError {
-    fn from(variant: crate::error::ValidationException) -> crate::error::DismissGapError {
-        Self::ValidationException(variant)
     }
 }
 

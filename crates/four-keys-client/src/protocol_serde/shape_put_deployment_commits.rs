@@ -30,6 +30,20 @@ pub fn de_put_deployment_commits_http_error(
 
     let _error_message = generic.message().map(|msg| msg.to_owned());
     Err(match error_code {
+        "ValidationException" => {
+            crate::operation::put_deployment_commits::PutDeploymentCommitsError::ValidationError({
+                #[allow(unused_mut)]
+                let mut tmp = {
+                    #[allow(unused_mut)]
+                    let mut output =
+                        crate::types::error::builders::ValidationErrorBuilder::default();
+                    output = crate::protocol_serde::shape_validation_exception::de_validation_exception_json_err(_response_body, output).map_err(crate::operation::put_deployment_commits::PutDeploymentCommitsError::unhandled)?;
+                    let output = output.meta(generic);
+                    crate::serde_util::validation_exception_correct_errors(output).build().map_err(crate::operation::put_deployment_commits::PutDeploymentCommitsError::unhandled)?
+                };
+                tmp
+            })
+        }
         "NotFound" => {
             crate::operation::put_deployment_commits::PutDeploymentCommitsError::NotFound({
                 #[allow(unused_mut)]

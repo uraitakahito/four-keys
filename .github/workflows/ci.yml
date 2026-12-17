@@ -46,6 +46,10 @@ jobs:
       - run: ci/check-docs-version.sh
       # その確かめが、古い版と書き写す所の無い file を本当に当てるか。
       - run: ci/test-check-docs-version.sh
+      # 値の誤りの 400 を返す操作に、定義（と OpenAPI）がみな 400 を書いているか（生成した骨の error.rs と比べる）。
+      - run: ci/check-api-errors.sh
+      # その確かめが、書き漏らし・余り・読み方の外れを本当に当てるか。
+      - run: ci/test-check-api-errors.sh
       # 定義の例（@httpRequestTests・@httpResponseTests）から作った、生成した骨の中の試験（protocol の試験）。
       - run: cargo test --locked -p four_keys_sdk
       # 呼ぶ側の crate が build できるか（既定の member の外なので、名指す）。
@@ -86,7 +90,7 @@ jobs:
           # Smithy の版を上げた時は戻さない（置き場が替わり、前の物は使えないのに、zip を運ぶことになる）。
           restore-keys: |
             smithy-${{ runner.os }}-${{ runner.arch }}-${{ steps.smithy.outputs.version }}-
-      # 定義（model/）から作った 2 つの crate が、入れてある物と同じか。
+      # 定義（model/）から作った 2 つの crate と OpenAPI（docs/src/api-reference/four-keys.openapi.json）が、入れてある物と同じか。
       # Smithy の CLI の zip を、認証を付けて releases API から取らせる（gen.sh の fetch_smithy_cli。認証の無い取りは混むと 429 で断られる。
       # ほかの repo の CI で起きた）。token はこの段にだけ渡す（job 全体には付けない。後の段は、この段が置いた zip を使い、取りに行かない）。
       - run: ci/gen.sh --check

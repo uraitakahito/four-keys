@@ -7,9 +7,15 @@ namespace dev.fourkeys
 use aws.protocols#restJson1
 use smithy.test#httpRequestTests
 use smithy.test#httpResponseTests
+use smithy.framework#ValidationException
 
 /// 開発の Four Keys（デプロイの頻度・変更のリードタイム・変更障害率・復元時間）を数えるサーバー。
-/// 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。
+///
+/// - URL は `http://127.0.0.1:8807/`（起こし方は[動かす](https://uraitakahito.github.io/four-keys/run.html)）。
+/// - 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。`Origin` の付いた書く要求も断る（どちらも 403）。
+/// - 本文を読めない時は、どの操作も 400（型は `SerializationException`）。値が決まりに合わない時の 400（`ValidationException`）は、操作ごとに書いた。
+/// - 本文は 2 MiB まで（413）。5 秒で答えられなければ 503。
+/// - 誤りの答えは、header `X-Amzn-Errortype` に型の名、本文に `{"message": …}`。
 @restJson1
 @title("four-keys")
 service FourKeys {
@@ -90,8 +96,8 @@ string Sha
 @pattern("^[A-Za-z0-9._:-]{1,128}$")
 string DeploymentId
 
-/// 何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
-/// enum にしないのは、smithy-rs（codegen-server 0.1.40）が、enum のある操作の要求の例から落ちる試験を作るため（castlist の ActorKind と同じ訳）。
+/// 何がデプロイを数える元か: `container`（手元で動き始めた時。container を起こした側か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
+// enum にしないのは、smithy-rs（codegen-server 0.1.40）が、enum のある操作の要求の例から落ちる試験を作るため（castlist の ActorKind と同じ訳）。
 @pattern("^(container|release|merge)$")
 string DeployFrom
 
@@ -195,6 +201,7 @@ structure Unavailable {
         params: { status: "ok", version: "0.1.0", now: 1796342400 }
     }
 ])
+@tags(["動いているか"])
 operation GetHealth {
     input := {}
 
@@ -218,6 +225,7 @@ operation GetHealth {
 /// 測る repo を足す・替える。替えた時も行を足し、repo ごとに新しい行を読む（同じ中身なら何も足さない）。
 @idempotent
 @http(method: "PUT", uri: "/api/repos/{owner}/{name}", code: 200)
+@tags(["測る repo"])
 operation PutRepo {
     input := {
         @required
@@ -244,10 +252,15 @@ operation PutRepo {
         @required
         repo: Repo
     }
+    errors: [
+        ValidationException
+    ]
 }
 
+/// 測る repo を並べる。
 @readonly
 @http(method: "GET", uri: "/api/repos", code: 200)
+@tags(["測る repo"])
 operation ListRepos {
     output := {
         @required
@@ -279,10 +292,11 @@ list RepoList {
 
 // ---- デプロイ ----
 
-/// デプロイを記す（roster の起こし直し・CLI の `four-keys deploy`）。同じ id で同じ中身なら何もしない（送り直しのため）。
+/// デプロイを記す（container を起こし直した側の知らせ・CLI の `four-keys deploy`）。同じ id で同じ中身なら何もしない（送り直しのため）。
 /// 版・digest・sha のどれかが要る（merge をデプロイと数える repo は sha だけ）。repo は、名か、repo の image の名・前の名から引く。
 @idempotent
 @http(method: "PUT", uri: "/api/deployments/{id}", code: 200)
+@tags(["デプロイ"])
 operation PutDeployment {
     input := {
         @required
@@ -317,13 +331,16 @@ operation PutDeployment {
         created: Boolean
     }
     errors: [
+        ValidationException
         NotFound
         Conflict
     ]
 }
 
+/// 記したデプロイを並べる。
 @readonly
 @http(method: "GET", uri: "/api/deployments", code: 200)
+@tags(["デプロイ"])
 operation ListDeployments {
     input := {
         @httpQuery("repo")
@@ -350,6 +367,7 @@ operation ListDeployments {
         nextToken: NextToken
     }
     errors: [
+        ValidationException
         NotFound
     ]
 }
@@ -388,6 +406,7 @@ list DeploymentList {
 /// 障害を開く（`four-keys incident open`）。壊したデプロイは、版を名指せばそれ、名指さなければ
 /// 始まりより前にその repo で最後に動き始めたデプロイに結ぶ。
 @http(method: "POST", uri: "/api/incidents", code: 201)
+@tags(["障害"])
 operation OpenIncident {
     input := {
         @required
@@ -412,6 +431,7 @@ operation OpenIncident {
         incident: Incident
     }
     errors: [
+        ValidationException
         NotFound
         Conflict
     ]
@@ -420,6 +440,7 @@ operation OpenIncident {
 /// 障害を閉じる（`four-keys incident close`）。直した版を名指せば、その版のデプロイが動き始めた時が終わり。
 /// 名指さなければ、閉じた時が終わり。
 @http(method: "POST", uri: "/api/incidents/{number}/close", code: 200)
+@tags(["障害"])
 operation CloseIncident {
     input := {
         @required
@@ -437,13 +458,16 @@ operation CloseIncident {
         incident: Incident
     }
     errors: [
+        ValidationException
         NotFound
         Conflict
     ]
 }
 
+/// 記した障害を並べる。
 @readonly
 @http(method: "GET", uri: "/api/incidents", code: 200)
+@tags(["障害"])
 operation ListIncidents {
     input := {
         @httpQuery("repo")
@@ -458,6 +482,7 @@ operation ListIncidents {
         incidents: IncidentList
     }
     errors: [
+        ValidationException
         NotFound
     ]
 }
@@ -545,6 +570,7 @@ structure Change {
 
 /// merge した変更を足す。
 @http(method: "POST", uri: "/api/repos/{owner}/{name}/changes", code: 200)
+@tags(["取り込み"])
 operation PutChanges {
     input := {
         @required
@@ -568,6 +594,7 @@ operation PutChanges {
         known: Integer
     }
     errors: [
+        ValidationException
         NotFound
     ]
 }
@@ -593,6 +620,7 @@ structure Release {
 
 /// release を足す。
 @http(method: "POST", uri: "/api/repos/{owner}/{name}/releases", code: 200)
+@tags(["取り込み"])
 operation PutReleases {
     input := {
         @required
@@ -614,6 +642,7 @@ operation PutReleases {
         known: Integer
     }
     errors: [
+        ValidationException
         NotFound
     ]
 }
@@ -636,6 +665,7 @@ structure ImageVersion {
 /// デプロイの行は書き換えず、読む時（数・推し量り・候補・一覧）に、版の無いデプロイの版をこの記録から引く。
 /// 同じ digest にもう違う版があれば、前の物を残して conflicts に数える。
 @http(method: "POST", uri: "/api/repos/{owner}/{name}/image-versions", code: 200)
+@tags(["取り込み"])
 operation PutImageVersions {
     input := {
         @required
@@ -661,6 +691,7 @@ operation PutImageVersions {
         conflicts: Integer
     }
     errors: [
+        ValidationException
         NotFound
     ]
 }
@@ -672,6 +703,7 @@ list ShaList {
 
 /// デプロイに入った commit（前に動いたデプロイとの間。手元の git の履歴から）を足す。デプロイと commit で 1 件。
 @http(method: "POST", uri: "/api/deployments/{id}/commits", code: 200)
+@tags(["デプロイ"])
 operation PutDeploymentCommits {
     input := {
         @required
@@ -689,6 +721,7 @@ operation PutDeploymentCommits {
         known: Integer
     }
     errors: [
+        ValidationException
         NotFound
     ]
 }
@@ -699,6 +732,7 @@ string SyncKind
 
 /// 取り込みの 1 回を記す。次の回は、種類ごとの最後の印（cursor）から取る。
 @http(method: "POST", uri: "/api/repos/{owner}/{name}/sync-runs", code: 200)
+@tags(["取り込み"])
 operation PutSyncRun {
     input := {
         @required
@@ -722,13 +756,15 @@ operation PutSyncRun {
         @required
         finishedAt: DateTime
 
-        /// 何件取ったか・何が落ちたか（人が読む字）。名を result にしないのは、生成した Rust の Result と重なるため。
+        // 名を result にしないのは、生成した Rust の Result と重なるため。
+        /// 何件取ったか・何が落ちたか（人が読む字）。
         @required
         @length(min: 1, max: 1000)
         summary: String
     }
     output := {}
     errors: [
+        ValidationException
         NotFound
     ]
 }
@@ -736,6 +772,7 @@ operation PutSyncRun {
 /// repo の取り込みの今: 種類ごとの最後の回。
 @readonly
 @http(method: "GET", uri: "/api/repos/{owner}/{name}/sync-state", code: 200)
+@tags(["取り込み"])
 operation GetSyncState {
     input := {
         @required
@@ -751,6 +788,7 @@ operation GetSyncState {
         runs: SyncRunList
     }
     errors: [
+        ValidationException
         NotFound
     ]
 }
@@ -877,6 +915,7 @@ list RepoNumbersList {
 /// 復元時間には入れない。
 @readonly
 @http(method: "GET", uri: "/api/metrics", code: 200)
+@tags(["数を見る"])
 operation GetMetrics {
     input := {
         @httpQuery("repo")
@@ -907,6 +946,7 @@ operation GetMetrics {
         repos: RepoNumbersList
     }
     errors: [
+        ValidationException
         NotFound
     ]
 }
@@ -928,7 +968,7 @@ structure ChangeLead {
     @required
     isBot: Boolean
 
-    /// 課題の Key（`ABC-12`・`t-x7k2`。hexascope が AI の使用量と結ぶ）。
+    /// 課題の Key（`ABC-12`・`t-x7k2`）。ほかの道具が、変更と課題を結ぶのに使う。
     issueKey: String
 
     firstCommitAt: DateTime
@@ -964,6 +1004,7 @@ list ChangeLeadList {
 /// merge した変更を、merge した順に並べる（窓は merge の時で、`from` を含み `to` を含まない）。
 @readonly
 @http(method: "GET", uri: "/api/changes", code: 200)
+@tags(["数を見る"])
 operation ListChanges {
     input := {
         @httpQuery("repo")
@@ -980,6 +1021,7 @@ operation ListChanges {
         changes: ChangeLeadList
     }
     errors: [
+        ValidationException
         NotFound
     ]
 }
@@ -1021,6 +1063,7 @@ list GapList {
 /// 記し忘れの候補（repo の記し始めた時より後の物。閉じていない障害はみな）。
 @readonly
 @http(method: "GET", uri: "/api/gaps", code: 200)
+@tags(["数を見る"])
 operation ListGaps {
     input := {
         @httpQuery("repo")
@@ -1031,6 +1074,7 @@ operation ListGaps {
         gaps: GapList
     }
     errors: [
+        ValidationException
         NotFound
     ]
 }
@@ -1041,6 +1085,7 @@ string VoidReason
 
 /// 間違えて記した障害を取り消す（行は消さず、取り消しの行を足す。数・一覧・候補から除く）。同じ障害の 2 度目は 409。
 @http(method: "POST", uri: "/api/incidents/{number}/void", code: 200)
+@tags(["障害"])
 operation VoidIncident {
     input := {
         @required
@@ -1052,6 +1097,7 @@ operation VoidIncident {
     }
     output := {}
     errors: [
+        ValidationException
         NotFound
         Conflict
     ]
@@ -1059,6 +1105,7 @@ operation VoidIncident {
 
 /// 間違えて記したデプロイを取り消す（行は消さず、取り消しの行を足す。数・一覧・候補から除く）。同じデプロイの 2 度目は 409。
 @http(method: "POST", uri: "/api/deployments/{id}/void", code: 200)
+@tags(["デプロイ"])
 operation VoidDeployment {
     input := {
         @required
@@ -1070,6 +1117,7 @@ operation VoidDeployment {
     }
     output := {}
     errors: [
+        ValidationException
         NotFound
         Conflict
     ]
@@ -1079,6 +1127,7 @@ operation VoidDeployment {
 /// （行を足す。外すのは候補だけで、デプロイの数・リードタイム・変更障害率・復元時間は変えない）。版は、その repo に
 /// 記したデプロイのある物だけ（無ければ 404）。同じ版の 2 度目は 409。戻す手は無い（後で障害と分かれば、障害を記せば数に入る）。
 @http(method: "POST", uri: "/api/repos/{owner}/{name}/dismissed-versions", code: 200)
+@tags(["数を見る"])
 operation DismissGap {
     input := {
         @required
@@ -1097,6 +1146,7 @@ operation DismissGap {
     }
     output := {}
     errors: [
+        ValidationException
         NotFound
         Conflict
     ]

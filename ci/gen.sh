@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# 定義（model/）から、server の骨（crates/four-keys-sdk/）と CLI が使う呼ぶ側の crate（crates/four-keys-client/）を作り直す。
+# 定義（model/）から、server の骨（crates/four-keys-sdk/）と CLI が使う呼ぶ側の crate（crates/four-keys-client/）と、
+# ドキュメントの「API」のページが読む OpenAPI（docs/src/api-reference/four-keys.openapi.json）を作り直す。
 # 生成した物は repo に入れ、手で直さない。castlist の ci/gen.sh（server）と callboard の ci/gen.sh（呼ぶ側）を合わせた物。
-#   ci/gen.sh           作り直して 2 つの crate を置き換える
+#   ci/gen.sh           作り直して 2 つの crate と OpenAPI を置き換える
 #   ci/gen.sh --check   作り直した物と、入れてある物が同じかを見る（CI が流す）。違えば exit 1
 #   ci/gen.sh --diff    定義を、定義の入った最新の release の tag（v*。版の後ろに - の付く物（rc など）は除く）と比べ、壊す変わり（DANGER 以上）があれば exit 1（CI が流す）。
 #                       わざと壊す時は、同じ PR で Cargo.toml の版の大きい数（0.x の間は 2 つ目の数）を上げる。上げていれば比べずに通す
@@ -363,4 +364,24 @@ for pair in $crates; do
     echo "作り直した: $dir/"
   fi
 done
+# 6. OpenAPI（ドキュメントの「API」のページが読む）。生成器 smithy-openapi（model/smithy-build.json の openapi）が作る
+# 1 つの JSON を、字の並びを jq でそろえて docs/src/api-reference/four-keys.openapi.json に置く。crate と同じく repo に入れ、手で直さない。
+openapi_made="$build/smithy/source/openapi/FourKeys.openapi.json"
+openapi_dir=docs/src/api-reference
+openapi_out="$root/$openapi_dir/four-keys.openapi.json"
+[ -f "$openapi_made" ] || ng "OpenAPI が作られていない（model/build/smithy/source/openapi/FourKeys.openapi.json が無い）"
+jq --indent 2 . "$openapi_made" >"$work/openapi.json" || ng "作った OpenAPI を JSON として読めない"
+if $check; then
+  if ! diff "$work/openapi.json" "$openapi_out" >"$work/diff.txt" 2>&1; then
+    head -50 "$work/diff.txt" >&2
+    echo "NG: $openapi_dir/four-keys.openapi.json が定義と合わない。ci/gen.sh を流して、作り直した物を commit する" >&2
+    bad=1
+  else
+    echo "$openapi_dir/four-keys.openapi.json は定義（model/）と合っている"
+  fi
+else
+  mkdir -p "$(dirname "$openapi_out")"
+  cp "$work/openapi.json" "$openapi_out"
+  echo "作り直した: $openapi_dir/four-keys.openapi.json"
+fi
 [ "$bad" = 0 ] || exit 1

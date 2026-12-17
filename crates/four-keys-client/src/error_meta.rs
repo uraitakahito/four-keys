@@ -15,6 +15,8 @@ pub enum Error {
     PayloadTooLarge(crate::types::error::PayloadTooLarge),
     /// 混んでいる・時間がかかりすぎた。少し待って送り直す。
     Unavailable(crate::types::error::Unavailable),
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationError(crate::types::error::ValidationError),
     /// An unexpected error occurred (e.g., invalid JSON returned by the service or an unknown error code).
     #[deprecated(
         note = "Matching `Unhandled` directly is not forwards compatible. Instead, match using a \
@@ -35,6 +37,7 @@ impl ::std::fmt::Display for Error {
             Error::NotFound(inner) => inner.fmt(f),
             Error::PayloadTooLarge(inner) => inner.fmt(f),
             Error::Unavailable(inner) => inner.fmt(f),
+            Error::ValidationError(inner) => inner.fmt(f),
             Error::Unhandled(_) => {
                 if let ::std::option::Option::Some(code) =
                     ::aws_smithy_types::error::metadata::ProvideErrorMetadata::code(self)
@@ -64,6 +67,7 @@ impl ::aws_smithy_types::error::metadata::ProvideErrorMetadata for Error {
             Self::NotFound(inner) => inner.meta(),
             Self::PayloadTooLarge(inner) => inner.meta(),
             Self::Unavailable(inner) => inner.meta(),
+            Self::ValidationError(inner) => inner.meta(),
             Self::Unhandled(inner) => &inner.meta,
         }
     }
@@ -98,6 +102,9 @@ where
 impl From<crate::operation::close_incident::CloseIncidentError> for Error {
     fn from(err: crate::operation::close_incident::CloseIncidentError) -> Self {
         match err {
+            crate::operation::close_incident::CloseIncidentError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
             crate::operation::close_incident::CloseIncidentError::NotFound(inner) => {
                 Error::NotFound(inner)
             }
@@ -152,6 +159,9 @@ where
 impl From<crate::operation::dismiss_gap::DismissGapError> for Error {
     fn from(err: crate::operation::dismiss_gap::DismissGapError) -> Self {
         match err {
+            crate::operation::dismiss_gap::DismissGapError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
             crate::operation::dismiss_gap::DismissGapError::NotFound(inner) => {
                 Error::NotFound(inner)
             }
@@ -254,6 +264,9 @@ where
 impl From<crate::operation::get_metrics::GetMetricsError> for Error {
     fn from(err: crate::operation::get_metrics::GetMetricsError) -> Self {
         match err {
+            crate::operation::get_metrics::GetMetricsError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
             crate::operation::get_metrics::GetMetricsError::NotFound(inner) => {
                 Error::NotFound(inner)
             }
@@ -305,6 +318,9 @@ where
 impl From<crate::operation::get_sync_state::GetSyncStateError> for Error {
     fn from(err: crate::operation::get_sync_state::GetSyncStateError) -> Self {
         match err {
+            crate::operation::get_sync_state::GetSyncStateError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
             crate::operation::get_sync_state::GetSyncStateError::NotFound(inner) => {
                 Error::NotFound(inner)
             }
@@ -356,6 +372,9 @@ where
 impl From<crate::operation::list_changes::ListChangesError> for Error {
     fn from(err: crate::operation::list_changes::ListChangesError) -> Self {
         match err {
+            crate::operation::list_changes::ListChangesError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
             crate::operation::list_changes::ListChangesError::NotFound(inner) => {
                 Error::NotFound(inner)
             }
@@ -407,6 +426,9 @@ where
 impl From<crate::operation::list_deployments::ListDeploymentsError> for Error {
     fn from(err: crate::operation::list_deployments::ListDeploymentsError) -> Self {
         match err {
+            crate::operation::list_deployments::ListDeploymentsError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
             crate::operation::list_deployments::ListDeploymentsError::NotFound(inner) => {
                 Error::NotFound(inner)
             }
@@ -458,6 +480,9 @@ where
 impl From<crate::operation::list_gaps::ListGapsError> for Error {
     fn from(err: crate::operation::list_gaps::ListGapsError) -> Self {
         match err {
+            crate::operation::list_gaps::ListGapsError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
             crate::operation::list_gaps::ListGapsError::NotFound(inner) => Error::NotFound(inner),
             crate::operation::list_gaps::ListGapsError::Forbidden(inner) => Error::Forbidden(inner),
             crate::operation::list_gaps::ListGapsError::PayloadTooLarge(inner) => {
@@ -503,6 +528,9 @@ where
 impl From<crate::operation::list_incidents::ListIncidentsError> for Error {
     fn from(err: crate::operation::list_incidents::ListIncidentsError) -> Self {
         match err {
+            crate::operation::list_incidents::ListIncidentsError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
             crate::operation::list_incidents::ListIncidentsError::NotFound(inner) => {
                 Error::NotFound(inner)
             }
@@ -602,6 +630,9 @@ where
 impl From<crate::operation::open_incident::OpenIncidentError> for Error {
     fn from(err: crate::operation::open_incident::OpenIncidentError) -> Self {
         match err {
+            crate::operation::open_incident::OpenIncidentError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
             crate::operation::open_incident::OpenIncidentError::NotFound(inner) => {
                 Error::NotFound(inner)
             }
@@ -656,6 +687,9 @@ where
 impl From<crate::operation::put_changes::PutChangesError> for Error {
     fn from(err: crate::operation::put_changes::PutChangesError) -> Self {
         match err {
+            crate::operation::put_changes::PutChangesError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
             crate::operation::put_changes::PutChangesError::NotFound(inner) => {
                 Error::NotFound(inner)
             }
@@ -707,6 +741,9 @@ where
 impl From<crate::operation::put_deployment::PutDeploymentError> for Error {
     fn from(err: crate::operation::put_deployment::PutDeploymentError) -> Self {
         match err {
+            crate::operation::put_deployment::PutDeploymentError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
             crate::operation::put_deployment::PutDeploymentError::NotFound(inner) => {
                 Error::NotFound(inner)
             }
@@ -761,6 +798,7 @@ where
 impl From<crate::operation::put_deployment_commits::PutDeploymentCommitsError> for Error {
     fn from(err: crate::operation::put_deployment_commits::PutDeploymentCommitsError) -> Self {
         match err {
+            crate::operation::put_deployment_commits::PutDeploymentCommitsError::ValidationError(inner) => Error::ValidationError(inner),
             crate::operation::put_deployment_commits::PutDeploymentCommitsError::NotFound(inner) => Error::NotFound(inner),
             crate::operation::put_deployment_commits::PutDeploymentCommitsError::Forbidden(inner) => Error::Forbidden(inner),
             crate::operation::put_deployment_commits::PutDeploymentCommitsError::PayloadTooLarge(inner) => Error::PayloadTooLarge(inner),
@@ -800,6 +838,9 @@ where
 impl From<crate::operation::put_image_versions::PutImageVersionsError> for Error {
     fn from(err: crate::operation::put_image_versions::PutImageVersionsError) -> Self {
         match err {
+            crate::operation::put_image_versions::PutImageVersionsError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
             crate::operation::put_image_versions::PutImageVersionsError::NotFound(inner) => {
                 Error::NotFound(inner)
             }
@@ -851,6 +892,9 @@ where
 impl From<crate::operation::put_releases::PutReleasesError> for Error {
     fn from(err: crate::operation::put_releases::PutReleasesError) -> Self {
         match err {
+            crate::operation::put_releases::PutReleasesError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
             crate::operation::put_releases::PutReleasesError::NotFound(inner) => {
                 Error::NotFound(inner)
             }
@@ -902,6 +946,9 @@ where
 impl From<crate::operation::put_repo::PutRepoError> for Error {
     fn from(err: crate::operation::put_repo::PutRepoError) -> Self {
         match err {
+            crate::operation::put_repo::PutRepoError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
             crate::operation::put_repo::PutRepoError::Forbidden(inner) => Error::Forbidden(inner),
             crate::operation::put_repo::PutRepoError::PayloadTooLarge(inner) => {
                 Error::PayloadTooLarge(inner)
@@ -946,6 +993,9 @@ where
 impl From<crate::operation::put_sync_run::PutSyncRunError> for Error {
     fn from(err: crate::operation::put_sync_run::PutSyncRunError) -> Self {
         match err {
+            crate::operation::put_sync_run::PutSyncRunError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
             crate::operation::put_sync_run::PutSyncRunError::NotFound(inner) => {
                 Error::NotFound(inner)
             }
@@ -997,6 +1047,9 @@ where
 impl From<crate::operation::void_deployment::VoidDeploymentError> for Error {
     fn from(err: crate::operation::void_deployment::VoidDeploymentError) -> Self {
         match err {
+            crate::operation::void_deployment::VoidDeploymentError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
             crate::operation::void_deployment::VoidDeploymentError::NotFound(inner) => {
                 Error::NotFound(inner)
             }
@@ -1051,6 +1104,9 @@ where
 impl From<crate::operation::void_incident::VoidIncidentError> for Error {
     fn from(err: crate::operation::void_incident::VoidIncidentError) -> Self {
         match err {
+            crate::operation::void_incident::VoidIncidentError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
             crate::operation::void_incident::VoidIncidentError::NotFound(inner) => {
                 Error::NotFound(inner)
             }
@@ -1084,6 +1140,7 @@ impl ::std::error::Error for Error {
             Error::NotFound(inner) => inner.source(),
             Error::PayloadTooLarge(inner) => inner.source(),
             Error::Unavailable(inner) => inner.source(),
+            Error::ValidationError(inner) => inner.source(),
             Error::Unhandled(inner) => ::std::option::Option::Some(&*inner.source),
         }
     }

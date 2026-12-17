@@ -362,6 +362,8 @@ impl ::aws_smithy_runtime_api::client::interceptors::Intercept
 #[non_exhaustive]
 #[derive(::std::fmt::Debug)]
 pub enum OpenIncidentError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationError(crate::types::error::ValidationError),
     /// 名指した物が無い。
     NotFound(crate::types::error::NotFound),
     /// 同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。
@@ -413,6 +415,9 @@ impl OpenIncidentError {
     ///
     pub fn meta(&self) -> &::aws_smithy_types::error::ErrorMetadata {
         match self {
+            Self::ValidationError(e) => {
+                ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(e)
+            }
             Self::NotFound(e) => ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(e),
             Self::Conflict(e) => ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(e),
             Self::Forbidden(e) => {
@@ -429,6 +434,10 @@ impl OpenIncidentError {
             }
             Self::Unhandled(e) => &e.meta,
         }
+    }
+    /// Returns `true` if the error kind is `OpenIncidentError::ValidationError`.
+    pub fn is_validation_error(&self) -> bool {
+        matches!(self, Self::ValidationError(_))
     }
     /// Returns `true` if the error kind is `OpenIncidentError::NotFound`.
     pub fn is_not_found(&self) -> bool {
@@ -458,6 +467,7 @@ impl OpenIncidentError {
 impl ::std::error::Error for OpenIncidentError {
     fn source(&self) -> ::std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match self {
+            Self::ValidationError(_inner) => ::std::option::Option::Some(_inner),
             Self::NotFound(_inner) => ::std::option::Option::Some(_inner),
             Self::Conflict(_inner) => ::std::option::Option::Some(_inner),
             Self::Forbidden(_inner) => ::std::option::Option::Some(_inner),
@@ -471,6 +481,7 @@ impl ::std::error::Error for OpenIncidentError {
 impl ::std::fmt::Display for OpenIncidentError {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match self {
+            Self::ValidationError(_inner) => _inner.fmt(f),
             Self::NotFound(_inner) => _inner.fmt(f),
             Self::Conflict(_inner) => _inner.fmt(f),
             Self::Forbidden(_inner) => _inner.fmt(f),
@@ -503,6 +514,9 @@ impl ::aws_smithy_types::retry::ProvideErrorKind for OpenIncidentError {
 impl ::aws_smithy_types::error::metadata::ProvideErrorMetadata for OpenIncidentError {
     fn meta(&self) -> &::aws_smithy_types::error::ErrorMetadata {
         match self {
+            Self::ValidationError(_inner) => {
+                ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(_inner)
+            }
             Self::NotFound(_inner) => {
                 ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(_inner)
             }

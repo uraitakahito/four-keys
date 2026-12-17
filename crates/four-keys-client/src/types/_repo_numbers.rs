@@ -10,7 +10,7 @@ pub struct RepoNumbers {
     /// </name>
     /// </owner>
     pub repo: ::std::string::String,
-    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、enum のある操作の要求の例から落ちる試験を作るため（castlist の ActorKind と同じ訳）。
+    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。container を起こした側か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
     pub deploy_from: ::std::string::String,
     #[allow(missing_docs)] // documentation missing in model
     pub weeks: ::std::vec::Vec<crate::types::WeekNumbers>,
@@ -30,7 +30,7 @@ impl RepoNumbers {
         use std::ops::Deref;
         self.repo.deref()
     }
-    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、enum のある操作の要求の例から落ちる試験を作るため（castlist の ActorKind と同じ訳）。
+    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。container を起こした側か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
     pub fn deploy_from(&self) -> &str {
         use std::ops::Deref;
         self.deploy_from.deref()
@@ -99,18 +99,18 @@ impl RepoNumbersBuilder {
     pub fn get_repo(&self) -> &::std::option::Option<::std::string::String> {
         &self.repo
     }
-    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、enum のある操作の要求の例から落ちる試験を作るため（castlist の ActorKind と同じ訳）。
+    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。container を起こした側か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
     /// This field is required.
     pub fn deploy_from(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.deploy_from = ::std::option::Option::Some(input.into());
         self
     }
-    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、enum のある操作の要求の例から落ちる試験を作るため（castlist の ActorKind と同じ訳）。
+    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。container を起こした側か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
     pub fn set_deploy_from(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.deploy_from = input;
         self
     }
-    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、enum のある操作の要求の例から落ちる試験を作るため（castlist の ActorKind と同じ訳）。
+    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。container を起こした側か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
     pub fn get_deploy_from(&self) -> &::std::option::Option<::std::string::String> {
         &self.deploy_from
     }

@@ -9,7 +9,7 @@ impl super::Client {
     ///   - [`cursor(impl Into<String>)`](crate::operation::put_sync_run::builders::PutSyncRunFluentBuilder::cursor) / [`set_cursor(Option<String>)`](crate::operation::put_sync_run::builders::PutSyncRunFluentBuilder::set_cursor):<br>required: **false**<br>次の回の印（changes は取れた中で最も新しい merge の時）。<br>
     ///   - [`started_at(DateTime)`](crate::operation::put_sync_run::builders::PutSyncRunFluentBuilder::started_at) / [`set_started_at(Option<DateTime>)`](crate::operation::put_sync_run::builders::PutSyncRunFluentBuilder::set_started_at):<br>required: **true**<br>時刻（RFC 3339）。<br>
     ///   - [`finished_at(DateTime)`](crate::operation::put_sync_run::builders::PutSyncRunFluentBuilder::finished_at) / [`set_finished_at(Option<DateTime>)`](crate::operation::put_sync_run::builders::PutSyncRunFluentBuilder::set_finished_at):<br>required: **true**<br>時刻（RFC 3339）。<br>
-    ///   - [`summary(impl Into<String>)`](crate::operation::put_sync_run::builders::PutSyncRunFluentBuilder::summary) / [`set_summary(Option<String>)`](crate::operation::put_sync_run::builders::PutSyncRunFluentBuilder::set_summary):<br>required: **true**<br>何件取ったか・何が落ちたか（人が読む字）。名を result にしないのは、生成した Rust の Result と重なるため。<br>
+    ///   - [`summary(impl Into<String>)`](crate::operation::put_sync_run::builders::PutSyncRunFluentBuilder::summary) / [`set_summary(Option<String>)`](crate::operation::put_sync_run::builders::PutSyncRunFluentBuilder::set_summary):<br>required: **true**<br>何件取ったか・何が落ちたか（人が読む字）。<br>
     /// - On success, responds with [`PutSyncRunOutput`](crate::operation::put_sync_run::PutSyncRunOutput)
     /// - On failure, responds with [`SdkError<PutSyncRunError>`](crate::operation::put_sync_run::PutSyncRunError)
     pub fn put_sync_run(

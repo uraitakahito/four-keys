@@ -23,7 +23,12 @@
 #![warn(missing_docs)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 //! 開発の Four Keys（デプロイの頻度・変更のリードタイム・変更障害率・復元時間）を数えるサーバー。
-//! 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。
+//!
+//! - URL は `http://127.0.0.1:8807/`（起こし方は[動かす](https://uraitakahito.github.io/four-keys/run.html)）。
+//! - 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。`Origin` の付いた書く要求も断る（どちらも 403）。
+//! - 本文を読めない時は、どの操作も 400（型は `SerializationException`）。値が決まりに合わない時の 400（`ValidationException`）は、操作ごとに書いた。
+//! - 本文は 2 MiB まで（413）。5 秒で答えられなければ 503。
+//! - 誤りの答えは、header `X-Amzn-Errortype` に型の名、本文に `{"message": …}`。
 //!
 //! # Crate Organization
 //!

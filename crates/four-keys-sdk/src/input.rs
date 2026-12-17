@@ -23,7 +23,7 @@ pub struct PutRepoInput {
     pub owner: ::std::string::String,
     /// GitHub の repo の名（owner を除く）。
     pub name: ::std::string::String,
-    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、enum のある操作の要求の例から落ちる試験を作るため（castlist の ActorKind と同じ訳）。
+    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。container を起こした側か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
     pub deploy_from: ::std::string::String,
     /// container の repo の image の名（`ghcr.io/<owner>
     /// /&lt;名&gt;`。tag と digest を除く）。
@@ -45,7 +45,7 @@ impl PutRepoInput {
         use std::ops::Deref;
         self.name.deref()
     }
-    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、enum のある操作の要求の例から落ちる試験を作るため（castlist の ActorKind と同じ訳）。
+    /// 何がデプロイを数える元か: `container`（手元で動き始めた時。container を起こした側か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
     pub fn deploy_from(&self) -> &str {
         use std::ops::Deref;
         self.deploy_from.deref()
@@ -522,7 +522,7 @@ pub struct PutSyncRunInput {
     pub started_at: ::aws_smithy_types::DateTime,
     /// 時刻（RFC 3339）。
     pub finished_at: ::aws_smithy_types::DateTime,
-    /// 何件取ったか・何が落ちたか（人が読む字）。名を result にしないのは、生成した Rust の Result と重なるため。
+    /// 何件取ったか・何が落ちたか（人が読む字）。
     pub summary: ::std::string::String,
 }
 impl PutSyncRunInput {
@@ -553,7 +553,7 @@ impl PutSyncRunInput {
     pub fn finished_at(&self) -> &::aws_smithy_types::DateTime {
         &self.finished_at
     }
-    /// 何件取ったか・何が落ちたか（人が読む字）。名を result にしないのは、生成した Rust の Result と重なるため。
+    /// 何件取ったか・何が落ちたか（人が読む字）。
     pub fn summary(&self) -> &str {
         use std::ops::Deref;
         self.summary.deref()
@@ -1023,7 +1023,7 @@ pub(crate) mod put_repo_input_internal {
             self.name = Some(input.into());
             self
         }
-        /// 何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、enum のある操作の要求の例から落ちる試験を作るため（castlist の ActorKind と同じ訳）。
+        /// 何がデプロイを数える元か: `container`（手元で動き始めた時。container を起こした側か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
         pub(crate) fn set_deploy_from(
             mut self,
             input: impl ::std::convert::Into<
@@ -1176,7 +1176,7 @@ pub mod put_repo_input {
             self.name = Some(input);
             self
         }
-        /// 何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、enum のある操作の要求の例から落ちる試験を作るため（castlist の ActorKind と同じ訳）。
+        /// 何がデプロイを数える元か: `container`（手元で動き始めた時。container を起こした側か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。
         pub fn deploy_from(mut self, input: ::std::string::String) -> Self {
             self.deploy_from = Some(input);
             self
@@ -3815,7 +3815,7 @@ pub(crate) mod put_sync_run_input_internal {
             self.finished_at = Some(input.into());
             self
         }
-        /// 何件取ったか・何が落ちたか（人が読む字）。名を result にしないのは、生成した Rust の Result と重なるため。
+        /// 何件取ったか・何が落ちたか（人が読む字）。
         pub(crate) fn set_summary(
             mut self,
             input: impl ::std::convert::Into<
@@ -4213,7 +4213,7 @@ pub mod put_sync_run_input {
             self.finished_at = Some(input);
             self
         }
-        /// 何件取ったか・何が落ちたか（人が読む字）。名を result にしないのは、生成した Rust の Result と重なるため。
+        /// 何件取ったか・何が落ちたか（人が読む字）。
         pub fn summary(mut self, input: ::std::string::String) -> Self {
             self.summary = Some(input);
             self

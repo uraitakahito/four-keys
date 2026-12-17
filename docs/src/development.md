@@ -21,6 +21,7 @@
 | 出した移行を替えていない | `ci/check-migrations.sh`（最新の release の tag の `crates/server/migrations/` の file が今も同じ中身か。足すのはよい）・`ci/test-check-migrations.sh`（見張りが当てるか） | push の前と CI（tag を比べるので、CI は履歴をみな取る） |
 | tag とバージョンの突き合わせ | `ci/test-check-release-version.sh`（release の workflow が使う `ci/check-release-version.sh` の試験） | push の前と CI |
 | 同じ tag の image が無いかの確かめ | `ci/test-check-image-absent.sh`（release の workflow が使う `ci/check-image-absent.sh` の試験） | push の前と CI |
+| 400 の書き漏れ | `ci/check-api-errors.sh`（生成した骨が値の誤りの 400 を返す操作と、OpenAPI で 400 を持つ操作が同じか）・`ci/test-check-api-errors.sh` | push の前と CI |
 | 書き写したバージョン | `ci/check-docs-version.sh`（README.md・index.md・run.md のバージョンが `Cargo.toml` のバージョンと同じか）・`ci/test-check-docs-version.sh` | push の前と CI |
 | image | `ci/check-image.sh`（中身の一覧・設定・秘密の走査）・`ci/smoke-image.sh`（空の image で起き、書いて読め、断り、起こし直せるか） | CI の job `image` と release（docker を要る。[release を出す](release.md)） |
 | 本 | `mdbook build docs` | push の前と CI |
@@ -66,10 +67,10 @@ curl -s http://127.0.0.1:8807/healthz
 ## 定義を替える
 
 1. `model/model/four-keys.smithy` を直す。
-2. `ci/gen.sh` で 2 つの crate を作り直す（要る物: curl・unzip・jq・rustfmt。Smithy の CLI はバージョンと digest を固めて取る。生成器は公開から 2 日たった物だけ。生成器とその依存の jar は `model/smithy-lock.json` の一覧と sha1 のとおりに取り、Smithy の CLI に Maven で依存を解かせない）。
+2. `ci/gen.sh` で 2 つの crate と OpenAPI（`docs/src/api-reference/four-keys.openapi.json`）を作り直す（要る物: curl・unzip・jq・rustfmt。Smithy の CLI はバージョンと digest を固めて取る。生成器は公開から 2 日たった物だけ。生成器とその依存の jar は `model/smithy-lock.json` の一覧と sha1 のとおりに取り、Smithy の CLI に Maven で依存を解かせない）。
    生成器のバージョン（`model/smithy-build.json` の `maven.dependencies`）か取り先（`maven.repositories`）を替えたら、先に `ci/gen.sh --lock` で `model/smithy-lock.json` を作り直し、一緒に commit する。
    Maven の物（pom の見出しと jar）の取り先は、`model/smithy-build.json` の `maven.repositories` の並び（1 番目が Google の Maven Central のミラー、2 番目が Maven Central）。`ci/gen.sh` はこの順に聞く。ミラーは Maven Central のような 429 を返さないが、写しが数時間遅れるので、まだ無い物（404）は Maven Central から取る。404 のほかで落ちた取り先は、その run の間はもう聞かない。jar の sha1 が一覧と違えば、次の取り先へは進まずに止まる。`ci/gen.sh` は終わりに、取り先ごとに取った jar の数を出す。
-3. 作り直した crate を、定義と同じ commit に入れる（CI の `ci/gen.sh --check` が合うかを見る）。
+3. 作り直した crate と OpenAPI を、定義と同じ commit に入れる（CI の `ci/gen.sh --check` が合うかを見る）。
 
 ## 本の図を描き直す
 

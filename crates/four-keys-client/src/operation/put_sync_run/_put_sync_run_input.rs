@@ -15,7 +15,7 @@ pub struct PutSyncRunInput {
     pub started_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     /// 時刻（RFC 3339）。
     pub finished_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// 何件取ったか・何が落ちたか（人が読む字）。名を result にしないのは、生成した Rust の Result と重なるため。
+    /// 何件取ったか・何が落ちたか（人が読む字）。
     pub summary: ::std::option::Option<::std::string::String>,
 }
 impl PutSyncRunInput {
@@ -43,7 +43,7 @@ impl PutSyncRunInput {
     pub fn finished_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.finished_at.as_ref()
     }
-    /// 何件取ったか・何が落ちたか（人が読む字）。名を result にしないのは、生成した Rust の Result と重なるため。
+    /// 何件取ったか・何が落ちたか（人が読む字）。
     pub fn summary(&self) -> ::std::option::Option<&str> {
         self.summary.as_deref()
     }
@@ -165,18 +165,18 @@ impl PutSyncRunInputBuilder {
     pub fn get_finished_at(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
         &self.finished_at
     }
-    /// 何件取ったか・何が落ちたか（人が読む字）。名を result にしないのは、生成した Rust の Result と重なるため。
+    /// 何件取ったか・何が落ちたか（人が読む字）。
     /// This field is required.
     pub fn summary(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.summary = ::std::option::Option::Some(input.into());
         self
     }
-    /// 何件取ったか・何が落ちたか（人が読む字）。名を result にしないのは、生成した Rust の Result と重なるため。
+    /// 何件取ったか・何が落ちたか（人が読む字）。
     pub fn set_summary(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.summary = input;
         self
     }
-    /// 何件取ったか・何が落ちたか（人が読む字）。名を result にしないのは、生成した Rust の Result と重なるため。
+    /// 何件取ったか・何が落ちたか（人が読む字）。
     pub fn get_summary(&self) -> &::std::option::Option<::std::string::String> {
         &self.summary
     }
