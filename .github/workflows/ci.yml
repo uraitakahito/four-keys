@@ -40,6 +40,8 @@ jobs:
       - run: ci/test-check-migrations.sh
       # release の workflow が使う、tag と版の突き合わせ（ci/check-release-version.sh）の試験。
       - run: ci/test-check-release-version.sh
+      # release の workflow が image を置く前に使う、同じ tag が無いかの確かめ（ci/check-image-absent.sh）の試験。
+      - run: ci/test-check-image-absent.sh
       # 出した版を書き写した所（README.md・index.md・run.md）が、Cargo.toml の版と同じか（release の手順の 1）。
       - run: ci/check-docs-version.sh
       # その確かめが、古い版と書き写す所の無い file を本当に当てるか。

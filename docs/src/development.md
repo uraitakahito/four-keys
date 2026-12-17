@@ -20,6 +20,7 @@
 | 表は足すだけ | `ci/check-sql.sh`（server の source と移行の SQL に、行を書き替える・消す SQL と trigger を外す SQL が無いか）・`ci/test-check-sql.sh`（見張りが当てるか） | push の前と CI |
 | 出した移行を替えていない | `ci/check-migrations.sh`（最新の release の tag の `crates/server/migrations/` の file が今も同じ中身か。足すのはよい）・`ci/test-check-migrations.sh`（見張りが当てるか） | push の前と CI（tag を比べるので、CI は履歴をみな取る） |
 | tag とバージョンの突き合わせ | `ci/test-check-release-version.sh`（release の workflow が使う `ci/check-release-version.sh` の試験） | push の前と CI |
+| 同じ tag の image が無いかの確かめ | `ci/test-check-image-absent.sh`（release の workflow が使う `ci/check-image-absent.sh` の試験） | push の前と CI |
 | 書き写したバージョン | `ci/check-docs-version.sh`（README.md・index.md・run.md のバージョンが `Cargo.toml` のバージョンと同じか）・`ci/test-check-docs-version.sh` | push の前と CI |
 | image | `ci/check-image.sh`（中身の一覧・設定・秘密の走査）・`ci/smoke-image.sh`（空の image で起き、書いて読め、断り、起こし直せるか） | CI の job `image` と release（docker を要る。[release を出す](release.md)） |
 | 本 | `mdbook build docs` | push の前と CI |

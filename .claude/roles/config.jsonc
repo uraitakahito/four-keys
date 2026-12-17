@@ -38,6 +38,10 @@
         "run": ["ci/test-check-release-version.sh"],
       },
       {
+        "name": "check-image-absent",
+        "run": ["ci/test-check-image-absent.sh"],
+      },
+      {
         "name": "check-docs-version",
         "run": ["ci/check-docs-version.sh"],
       },
