@@ -64,12 +64,21 @@ server_error="$(debug 'not ' '*client.UnexpectedHTTPStatusError' 'received unexp
 received unexpected HTTP status: 503 Service Unavailable"
 dns='Get "https://ghcr.io/v2/": dial tcp: lookup ghcr.io on 127.0.0.53:53: server misbehaving'
 
+list="$(debug 'not ' '*errors.errorString' "$ref is a manifest list")"
+child="$(debug 'not ' errcode.Errors 'manifest unknown')
+manifest unknown"
+connect='time="2026-01-01T00:00:00Z" level=debug msg="error Get \"https://ghcr.io/v2/\": EOF with repo endpoint {}"'
+
 expect "ある" 1 1 "もうある" ある
 expect "無い（registry の標準の文）" 0 1 "まだ無い" "$unknown"
 expect "無い（registry が文を足した。docker の終わりの字は no such manifest）" 0 1 "まだ無い" "$unknown_message"
 # ここから下は「決められない」。終わりの字が「no such manifest」でも、無いとは読まない。
 expect "認証の落ち（終わりの字は no such manifest）" 3 3 "unauthorized" "$unauthorized"
 expect "読めない答え（中に manifest unknown の字がある）" 3 3 "決められない" "$unreadable"
+expect "tag は一覧を指し、中の image が 1 つ無い" 3 3 "is a manifest list" "$list
+$child"
+expect "初めは繋がらず、次に一覧の中の image が無い" 3 3 "EOF" "$connect
+$child"
 expect "元の誤りの無い no such manifest" 3 3 "決められない" "$none"
 expect "許しの落ち" 3 3 "denied" "$denied"
 expect "registry の 503" 3 3 "503" "$server_error"
