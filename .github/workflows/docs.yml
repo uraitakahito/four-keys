@@ -40,8 +40,12 @@ jobs:
           echo "$HOME/docs-tools/bin" >> "$GITHUB_PATH"
       - name: 本の図が元と合うかを見る
         run: ci/docs-figures.sh --check
+      - name: API の頁の Redoc が固めたバージョンの物かを見る
+        run: ci/docs-redoc.sh --check
       - name: 本を作る
         run: mdbook build docs
+      - name: API の頁に操作がみな出るかを見る（headless の Chrome で開く）
+        run: ci/docs-api-check.sh docs/book
       - if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

@@ -5,7 +5,8 @@
 - Rust は `rust-toolchain.toml` のバージョン（rustup が入れる）。
 - Rust の版を上げる時は、`Containerfile` の build の段の image（`rust:<版>-alpine`）の tag と digest も一緒に替える。この image は、Docker Hub でなく ECR Public（`public.ecr.aws/docker/library/rust`。Docker の公式の image の写し）から取る。digest は `docker buildx imagetools inspect public.ecr.aws/docker/library/rust:<版>-alpine` の `Digest`。
 - CI の job `advisories` の cargo-deny は、release の binary を版と checksum で固定して置く。上げる時は `.github/workflows/ci.yml` の `CARGO_DENY_VERSION` と `CARGO_DENY_SHA256` を一緒に替える（checksum は、[cargo-deny の release](https://github.com/EmbarkStudios/cargo-deny/releases) に付いている `…-x86_64-unknown-linux-musl.tar.gz.sha256` の値）。どちらも自動では上がらない（この repo は Dependabot を使っていない）。
-- 本は mdBook（`mdbook build docs`）。本の図は [Archify](https://github.com/tt-a1i/archify) で描く（下の「本の図を描き直す」）。
+- 本は mdBook（`mdbook build docs`）。本の図は [Archify](https://github.com/tt-a1i/archify) で描く（下の「本の図を描き直す」）。「API」の頁は Redoc で描く（下の「API の頁」）。
+- mdBook のバージョンは `.github/workflows/docs.yml` の `MDBOOK_VERSION` と `MDBOOK_SHA256`。上げる時は、作った本の `api-reference/index.html` が Redoc の頁のまま残るかを見る（mdBook は `api-reference/index.md` から作る頁を、同じ名の `index.html` で上書きさせて置く。0.5.4 では残る。残らなければ `ci/docs-api-check.sh` が落とす）。
 
 ## 確かめ
 
@@ -26,6 +27,8 @@
 | image | `ci/check-image.sh`（中身の一覧・設定・秘密の走査）・`ci/smoke-image.sh`（空の image で起き、書いて読め、断り、起こし直せるか） | CI の job `image` と release（docker を要る。[release を出す](release.md)） |
 | 本 | `mdbook build docs` | push の前と CI |
 | 本の図 | `ci/docs-figures.sh --check`（`docs/src/figures/` の HTML が、元の `docs/figures/` の file の今の中身から描いた物か） | push の前と CI |
+| API の頁の Redoc | `ci/docs-redoc.sh --check`（`docs/src/api-reference/redoc/` が、固めたバージョンの Redoc と同じか） | push の前と CI |
+| API の頁に操作がみな出るか | `ci/docs-api-check.sh docs/book`（作った本を 127.0.0.1 で出し、headless の Chrome で開いて、OpenAPI の操作がみな描かれたか）・`ci/test-docs-api-check.sh`（DOM を読む所の試験。Chrome は要らない） | CI（Chrome が要るので、push の前には試験だけ） |
 | 弱点と license | `cargo deny check advisories licenses` | CI（PR ごとと週に 1 度） |
 
 push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書く。
@@ -71,6 +74,20 @@ curl -s http://127.0.0.1:8807/healthz
    生成器のバージョン（`model/smithy-build.json` の `maven.dependencies`）か取り先（`maven.repositories`）を替えたら、先に `ci/gen.sh --lock` で `model/smithy-lock.json` を作り直し、一緒に commit する。
    Maven の物（pom の見出しと jar）の取り先は、`model/smithy-build.json` の `maven.repositories` の並び（1 番目が Google の Maven Central のミラー、2 番目が Maven Central）。`ci/gen.sh` はこの順に聞く。ミラーは Maven Central のような 429 を返さないが、写しが数時間遅れるので、まだ無い物（404）は Maven Central から取る。404 のほかで落ちた取り先は、その run の間はもう聞かない。jar の sha1 が一覧と違えば、次の取り先へは進まずに止まる。`ci/gen.sh` は終わりに、取り先ごとに取った jar の数を出す。
 3. 作り直した crate と OpenAPI を、定義と同じ commit に入れる（CI の `ci/gen.sh --check` が合うかを見る）。
+
+## API の頁
+
+本の「API」の頁（`docs/src/api-reference/`）は、`ci/gen.sh` が定義から作った OpenAPI（`four-keys.openapi.json`）を、[Redoc](https://github.com/Redocly/redoc) で描く。説明の文はみな定義（`model/model/four-keys.smithy` の `///` の注と `@tags`、分類の説明は `model/smithy-build.json` の `openapi` の `jsonAdd`）に書き、頁に手書きの文は持たない。定義を替えれば、`ci/gen.sh` で頁も替わる。
+
+| file | 中身 |
+|---|---|
+| `index.html` | Redoc の頁。Content-Security-Policy で、読む人の browser から外へ取りに行くのを止める |
+| `init.js`・`style.css` | Redoc を起こす設定と、上の帯 |
+| `index.md` | 目次と検索に載せるための置き字。mdBook が作る同じ名の頁は、`index.html` が上書きする |
+| `redoc/` | Redoc の standalone と許しの文（`ci/docs-redoc.sh` が置く。手で直さない） |
+
+- Redoc を上げる時は、`ci/docs-redoc.sh` の `REDOC_VERSION`・`REDOC_INTEGRITY`（npm の registry の `dist.integrity`）と 3 つの sha256 を一緒に替え、`ci/docs-redoc.sh` を流して commit する。公開から 2 日たっていない版は使わない。3.x は、読む人の browser から Redocly へ使われ方を送るので使わない。
+- 手元で `ci/docs-api-check.sh` を流す時は、Chrome を起こす命令を `DOCS_API_CHROME` で渡す（既定は `google-chrome`・`chromium`・`chromium-browser` の初めに見つかった物）。
 
 ## 本の図を描き直す
 

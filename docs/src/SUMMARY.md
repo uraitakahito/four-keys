@@ -6,6 +6,7 @@
 
 - [動かす](run.md)
 - [CLI](cli.md)
+- [API](api-reference/index.md)
 - [数え方](metrics.md)
 
 # 作る

@@ -1,6 +1,6 @@
 # CLI
 
-`four-keys` は server の API を呼ぶ。server の URL は環境変数 `FOUR_KEYS_URL`（既定 `http://127.0.0.1:8807`）か `--url`。
+`four-keys` は server の [API](api-reference/index.md) を呼ぶ。server の URL は環境変数 `FOUR_KEYS_URL`（既定 `http://127.0.0.1:8807`）か `--url`。
 
 - repo は `owner/name` か、名の最後の部分（`pagetray`。足した repo の中で 1 つに決まる時だけ）。
 - 時刻（`--at`）は RFC 3339（`2026-12-04T12:40:00Z`）か、手元の時差で読む `2026-12-04 21:40`。書かなければ、打った時（`close` は server が受けた時）。
