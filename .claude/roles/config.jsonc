@@ -77,7 +77,7 @@
   },
   "infra": {
     // Four Keys のサーバー（four-keys の container と、DB を置く volume。0.1.0 から。docs/src/run.md）。止めると、roster が送る起こし直しが
-    // 溜めに回り、callboard・heptascope の画面の数が出なくなる。起こす・止める・版を上げるのは、callboard・heptascope と同じ
+    // 溜めに回り、callboard の画面の数が出なくなる。起こす・止める・版を上げるのは、callboard・heptascope と同じ
     // 「TPM に相談」（guard: tpm。DevOps Engineer 担当だけが打てる）。volume を消すと、記した障害が戻らない。
     // container の名は four-keys.box（同じ network の container が DNS の domain box で名で引く）。volume は four-keys-data-v1。
     // roster の guard の当て方（roster の docs-site の設定のページの「環境の手続き」）のうち、要るところだけ:
