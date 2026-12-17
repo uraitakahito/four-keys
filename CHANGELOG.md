@@ -9,6 +9,10 @@
 - 定義（`model/model/four-keys.smithy`）に、server が前から返していた値の誤りの 400（`ValidationException`）を、返す操作ごとに書いた。`four_keys_client` は、その答えを型の付いた誤り（`ValidationException`。誤った値の欄の一覧を持つ）として読む。操作を「測る repo」「デプロイ」「障害」などの分類に分け、server と操作の説明を書き足した。
 - `ci/gen.sh` が、定義から OpenAPI 3.1（`four-keys.openapi.json`）も作る。400 の書き漏らしは `ci/check-api-errors.sh` が、頁に操作がみな出るかは `ci/docs-api-check.sh`（headless の Chrome で開く）が見る。
 - image の smoke の「出した版の volume を読む」段を v0.2.1 にした。
+- release の workflow は、同じ tag の image が ghcr.io に無いと確かに分かった時だけ置く（`ci/check-image-absent.sh`。あるか無いかを聞けない時も、何も置かずに止まる）。
+- build の段の Rust の image を、同じ digest のまま ECR Public から取る。cargo-deny は release の binary を checksum で固めて置く。
+- CI の job に時間の上限（`timeout-minutes`）を付けた。
+- 本の「DB の作り」の頁を、操作できる ERD と表ごとの解説（目次の「作る」の終わり）に替えた。前の `db.html` は ERD へ送る。本の字を直した（使う人向けの頁から roster の名を外す・「版」を「バージョン」にそろえる、など）。
 
 API の答えに型が足されたので、版は 2 つ目の数を上げた。image は `ghcr.io/uraitakahito/four-keys:v0.3.0`。
 
