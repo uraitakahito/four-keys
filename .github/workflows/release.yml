@@ -134,7 +134,7 @@ jobs:
           case "$GITHUB_REF_NAME" in *-rc.*) prerelease=(--prerelease) ;; esac
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag "${prerelease[@]}"
   docs:
-    # 本（run.md の「動かす」の版）は、image を置き release を書けた時だけ出す。push が落ちれば呼ばない（castlist の t-kt48 と同じ形）。
+    # 本（run.md の「動かす」の版）は、image を置き release を書けた時だけ出す。push が落ちれば呼ばない（出していない版を本が案内しないため。castlist と同じ形）。
     # 呼ばれる側の job deploy が pages・id-token を使うので、ここで渡す（呼ばれる側は、ここで渡した物より広くはなれない）。
     needs: push
     permissions:

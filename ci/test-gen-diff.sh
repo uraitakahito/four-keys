@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ci/gen.sh --diff の試験: 定義を壊す形に変えると exit 1 になり、変えなければ通るか、を見る（AI-70）。
+# ci/gen.sh --diff の試験: 定義を壊す形に変えると exit 1 になり、変えなければ通るか、を見る（前は古い定義を空と読み、壊す変わりを 1 つも止めなかった）。
 # 壊す変わりは 3 つ: 必須の項目を足す・項目の型を替える・操作を外す。それぞれ smithy diff の事の名（AddedRequiredMember など）が出るかも見る。
 # 壊しても、版の大きい数を上げていれば通すか（わざと入れる壊す変わり）、小さい数だけなら止めるかも見る。
 # repo を一時の folder に clone し、今の ci/gen.sh・model/・Cargo.toml を写して commit し、今の版の release の tag を打ってから

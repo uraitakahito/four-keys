@@ -4,7 +4,7 @@
 # CLI（crates/cli の binary four-keys）は image に入れない（手元で cargo install する。docs/src/run.md）。
 # build の段の Rust の版は rust-toolchain.toml と合わせる（合わないと、build の中で別の版を取りに行く）。
 # image は、Docker の公式の image の写し（Amazon の ECR Public）から取る。Docker Hub は、CI の runner の共用の login が断られると、
-# code と関わりなく build が落ちる（AI-92）。digest は Docker Hub の物と同じ。上げ方は docs/src/development.md の「道具」。
+# code と関わりなく build が落ちる。digest は Docker Hub の物と同じ。上げ方は docs/src/development.md の「道具」。
 FROM public.ecr.aws/docker/library/rust:1.100.0-alpine@sha256:8d0e82abfdf9a38071e07cabc5afba4ddbe077631a80e4e742a760c38beadc33 AS build
 RUN apk add --no-cache musl-dev curl
 # cargo-about（第三者の許しの文の一覧を作る道具）の release の binary。digest を確かめてから置く。

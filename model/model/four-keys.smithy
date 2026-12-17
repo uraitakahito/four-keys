@@ -632,7 +632,7 @@ structure ImageVersion {
     version: Version
 }
 
-/// digest だけで起こしたデプロイの版を足す（CLI の sync が ghcr の packages から読んで送る。AI-55・review-24）。
+/// digest だけで起こしたデプロイの版を足す（CLI の sync が ghcr の packages から読んで送る）。
 /// デプロイの行は書き換えず、読む時（数・推し量り・候補・一覧）に、版の無いデプロイの版をこの記録から引く。
 /// 同じ digest にもう違う版があれば、前の物を残して conflicts に数える。
 @http(method: "POST", uri: "/api/repos/{owner}/{name}/image-versions", code: 200)

@@ -1,5 +1,5 @@
 //! 取り込み（`four-keys sync`・`four-keys init --since`）。GitHub は手元の `gh api`（`gh` の token）で、git の履歴は
-//! repo ごとの bare clone で読み、server に送る（server は秘密を持たない。plan-2 の段 5・confirm-6 の A）。
+//! repo ごとの bare clone で読み、server に送る（server は秘密を持たない）。
 //!
 //! repo ごとに:
 //! 1. bare clone を作るか取り直す（`<git の置き場>/<owner>/<name>.git`）。

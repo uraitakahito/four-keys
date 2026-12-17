@@ -12,8 +12,8 @@ allow = ["MIT", "Apache-2.0", "Unicode-3.0", "Zlib", "BSD-3-Clause"]
 # minicbor（BlueOak-1.0.0）: server の実行の crate aws-smithy-http-server が、外せない依存の aws-smithy-cbor を通して持つ。
 # BlueOak-1.0.0 は MIT と同じく使う・変える・配るを許し、許しの文を残すことを求める（copyleft は無い）。
 # 許しの文は、image の /licenses/four-keys-server.third-party.txt に入る（cargo-about が crate の LICENSE.md を写す）。
-# castlist の deny.toml と同じ例外（castlist では AI-36 の confirm-3 の Product Manager の決め）。four-keys の分は
-# AI-55 で Product Manager が「許す」と答えた（2026-12-04）。ほかの crate がこの license で入れば、また止まる。
+# castlist の deny.toml と同じ例外（castlist でも Product Manager が決めた）。four-keys の分は
+# Product Manager が「許す」と答えた（2026-12-04）。ほかの crate がこの license で入れば、また止まる。
 [[licenses.exceptions]]
 crate = "minicbor"
 allow = ["BlueOak-1.0.0"]
