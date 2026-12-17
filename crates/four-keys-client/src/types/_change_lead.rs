@@ -19,7 +19,7 @@ pub struct ChangeLead {
     pub author: ::std::string::String,
     #[allow(missing_docs)] // documentation missing in model
     pub is_bot: bool,
-    /// 課題の Key（`AI-55`・`t-x7k2`。hexascope が AI の使用量と結ぶ）。
+    /// 課題の Key（`ABC-12`・`t-x7k2`。hexascope が AI の使用量と結ぶ）。
     pub issue_key: ::std::option::Option<::std::string::String>,
     /// 時刻（RFC 3339）。
     pub first_commit_at: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -73,7 +73,7 @@ impl ChangeLead {
     pub fn is_bot(&self) -> bool {
         self.is_bot
     }
-    /// 課題の Key（`AI-55`・`t-x7k2`。hexascope が AI の使用量と結ぶ）。
+    /// 課題の Key（`ABC-12`・`t-x7k2`。hexascope が AI の使用量と結ぶ）。
     pub fn issue_key(&self) -> ::std::option::Option<&str> {
         self.issue_key.as_deref()
     }
@@ -245,17 +245,17 @@ impl ChangeLeadBuilder {
     pub fn get_is_bot(&self) -> &::std::option::Option<bool> {
         &self.is_bot
     }
-    /// 課題の Key（`AI-55`・`t-x7k2`。hexascope が AI の使用量と結ぶ）。
+    /// 課題の Key（`ABC-12`・`t-x7k2`。hexascope が AI の使用量と結ぶ）。
     pub fn issue_key(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.issue_key = ::std::option::Option::Some(input.into());
         self
     }
-    /// 課題の Key（`AI-55`・`t-x7k2`。hexascope が AI の使用量と結ぶ）。
+    /// 課題の Key（`ABC-12`・`t-x7k2`。hexascope が AI の使用量と結ぶ）。
     pub fn set_issue_key(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.issue_key = input;
         self
     }
-    /// 課題の Key（`AI-55`・`t-x7k2`。hexascope が AI の使用量と結ぶ）。
+    /// 課題の Key（`ABC-12`・`t-x7k2`。hexascope が AI の使用量と結ぶ）。
     pub fn get_issue_key(&self) -> &::std::option::Option<::std::string::String> {
         &self.issue_key
     }

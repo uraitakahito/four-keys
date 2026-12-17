@@ -928,7 +928,7 @@ structure ChangeLead {
     @required
     isBot: Boolean
 
-    /// 課題の Key（`AI-55`・`t-x7k2`。hexascope が AI の使用量と結ぶ）。
+    /// 課題の Key（`ABC-12`・`t-x7k2`。hexascope が AI の使用量と結ぶ）。
     issueKey: String
 
     firstCommitAt: DateTime

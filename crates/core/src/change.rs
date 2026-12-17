@@ -3,8 +3,8 @@
 //! 課題の Key は、hexascope が AI の使用量（アクターの名と課題の Key）と変更を結ぶのに使う。
 
 /// branch の名か題から、課題の Key を読む。読む順:
-/// 1. branch の名の初めの `/` の前（roster の決まりの `<Key を小文字に>/<段>`。`ai-55/impl` は `AI-55`、`t-x7k2/impl` は `t-x7k2`）。
-/// 2. 題の中の Jira の Key（`AI-55`・`CAPTURE-366`。英大文字で始まる語 + `-` + 数）。
+/// 1. branch の名の初めの `/` の前（roster の決まりの `<Key を小文字に>/<段>`。`abc-12/impl` は `ABC-12`、`t-x7k2/impl` は `t-x7k2`）。
+/// 2. 題の中の Jira の Key（`ABC-12`・`DEMO-345`。英大文字で始まる語 + `-` + 数）。
 /// 3. 題の中の roster の課題の Key（`t-x7k2`。`t-` + 英小文字と数字の 4 字）。
 ///
 /// 題の 2 は、`UTF-8` のような語も Key と読む（branch が決まりの形でない時だけの手がかり）。
@@ -29,7 +29,7 @@ fn words(s: &str) -> impl Iterator<Item = &str> {
         .filter(|w| !w.is_empty())
 }
 
-/// `AI-55` の形: 英大文字で始まり英大文字と数字が続く頭・`-`・数。
+/// `ABC-12` の形: 英大文字で始まり英大文字と数字が続く頭・`-`・数。
 fn is_jira(w: &str) -> bool {
     let Some((head, n)) = w.split_once('-') else {
         return false;
@@ -59,37 +59,37 @@ mod tests {
     #[test]
     fn reads_the_branch_first_then_the_title() {
         assert_eq!(
-            issue_key("AI-55 段 3: server を置く", "ai-55/server").as_deref(),
-            Some("AI-55")
+            issue_key("ABC-12 段 3: server を置く", "abc-12/server").as_deref(),
+            Some("ABC-12")
         );
         assert_eq!(
-            issue_key("AI-55 段 3", "x/y").as_deref(),
-            Some("AI-55"),
+            issue_key("ABC-12 段 3", "x/y").as_deref(),
+            Some("ABC-12"),
             "branch が決まりの形でなければ題"
         );
         assert_eq!(
-            issue_key("roster の CAPTURE-366 を直す", "main").as_deref(),
-            Some("CAPTURE-366")
+            issue_key("roster の DEMO-345 を直す", "main").as_deref(),
+            Some("DEMO-345")
         );
         assert_eq!(
             issue_key("t-x7k2: 図を直す", "a/b").as_deref(),
             Some("t-x7k2")
         );
         assert_eq!(
-            issue_key("移行を直す", "ai-59/released").as_deref(),
-            Some("AI-59")
+            issue_key("移行を直す", "abc-34/released").as_deref(),
+            Some("ABC-34")
         );
         assert_eq!(
-            issue_key("図を直す", "t-p9s6/stage-4").as_deref(),
-            Some("t-p9s6")
+            issue_key("図を直す", "t-a1b2/stage-4").as_deref(),
+            Some("t-a1b2")
         );
         assert_eq!(
             issue_key("Bump serde from 1.0 to 1.1", "dependabot/cargo/serde-1.1").as_deref(),
             None
         );
         assert_eq!(
-            issue_key("UTF-8 を直す", "ai-60/utf8").as_deref(),
-            Some("AI-60"),
+            issue_key("UTF-8 を直す", "abc-56/utf8").as_deref(),
+            Some("ABC-56"),
             "branch が先"
         );
     }

@@ -51,7 +51,7 @@ impl Tools for Fake {
                 }
                 // 2 頁（--paginate は JSON を続けて出す）。
                 let p1 = json!({"data": {"repository": {"defaultBranchRef": {"name": "main"}, "pullRequests": {"nodes": [
-                    {"number": 2, "title": "直す", "headRefName": "ai-55/fix", "baseRefName": "main", "createdAt": "2026-12-02T10:00:00Z",
+                    {"number": 2, "title": "直す", "headRefName": "abc-12/fix", "baseRefName": "main", "createdAt": "2026-12-02T10:00:00Z",
                      "mergedAt": "2026-12-02T11:00:00Z", "author": {"__typename": "User", "login": "u"}, "mergeCommit": {"oid": M2},
                      "commits": {"nodes": [{"commit": {"authoredDate": "2026-12-02T09:00:00Z"}}]}, "reviews": {"nodes": []}},
                     {"number": 9, "title": "別の branch へ", "headRefName": "x", "baseRefName": "dev", "createdAt": "2026-12-02T10:00:00Z",
