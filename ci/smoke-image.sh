@@ -81,10 +81,10 @@ rm -f "$logs"
 docker start "$name"
 up
 read_back
-# 出した版（v0.1.2。release の本文の digest で固める）が書いた volume を、この image で開いて読めるか
+# 出した版（v0.2.1。release の本文の digest で固める）が書いた volume を、この image で開いて読めるか
 # （版を上げる時の形。出した移行の file を替えると、ここで断られる）。port は同じ物を使うので、先の container は止める。
 docker stop "$name" >/dev/null
-released=ghcr.io/uraitakahito/four-keys@sha256:28897efb06ceb2388c4c26a96ad39d91dc3a98ab32c5406d0bc577d6b76a29d0
+released=ghcr.io/uraitakahito/four-keys@sha256:cd7a18945c3b0958780e682e6d25c7054a41ec4abd20018d99047264c8595ebb
 docker run -d --name "$name-prev" -p "127.0.0.1:$port:8080" -v "$name-prev-data:/data" "$released"
 up
 test "$(code -X PUT -H "$json" --data "$repo" "$url/api/repos/smoke/one")" = 200
