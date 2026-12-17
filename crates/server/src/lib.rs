@@ -1,7 +1,7 @@
 //! four-keys の server。
 //!
 //! 定義（model/）から作った骨（crates/four-keys-sdk/）に処理（handler）を入れ、守りの層（[`guard`]）を前に掛ける。
-//! 画面は持たない（callboard と heptascope が API を読んで描く）。
+//! 画面は持たない（callboard が API を読んで描く）。
 pub mod db;
 mod deployments;
 mod errors;
