@@ -12,7 +12,8 @@
       "software.amazon.smithy:smithy-validation-model:1.74.1",
       "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.0",
       "software.amazon.smithy.rust:codegen-server:0.1.40",
-      "software.amazon.smithy.rust:codegen-client:0.1.40"
+      "software.amazon.smithy.rust:codegen-client:0.1.40",
+      "software.amazon.smithy:smithy-openapi:1.74.1"
     ]
   },
   "plugins": {
@@ -32,6 +33,22 @@
       "moduleDescription": "four-keys の定義（model/）から smithy-rs が作った呼ぶ側の crate（CLI が使う）。ci/gen.sh で作り直す。手で直さない。",
       "moduleAuthors": ["four-keys"],
       "license": "MIT"
+    },
+    "openapi": {
+      "service": "dev.fourkeys#FourKeys",
+      "protocol": "aws.protocols#restJson1",
+      "version": "3.1.0",
+      "tags": true,
+      "jsonAdd": {
+        "/tags": [
+          { "name": "測る repo", "description": "数える repo と、そのデプロイの元（container・release・merge）。" },
+          { "name": "デプロイ", "description": "デプロイを記す・並べる・取り消す。" },
+          { "name": "障害", "description": "障害を開く・閉じる・並べる・取り消す。" },
+          { "name": "数を見る", "description": "Four Keys の数、変更のリードタイム、記し忘れの候補。" },
+          { "name": "取り込み", "description": "GitHub から取った変更・release・image の版・commit を足す（CLI の four-keys sync が使う）。" },
+          { "name": "動いているか", "description": "サーバーが動いているか。" }
+        ]
+      }
     }
   }
 }

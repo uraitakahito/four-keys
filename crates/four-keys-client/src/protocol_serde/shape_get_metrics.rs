@@ -28,6 +28,19 @@ pub fn de_get_metrics_http_error(
 
     let _error_message = generic.message().map(|msg| msg.to_owned());
     Err(match error_code {
+        "ValidationException" => crate::operation::get_metrics::GetMetricsError::ValidationError({
+            #[allow(unused_mut)]
+            let mut tmp = {
+                #[allow(unused_mut)]
+                let mut output = crate::types::error::builders::ValidationErrorBuilder::default();
+                output = crate::protocol_serde::shape_validation_exception::de_validation_exception_json_err(_response_body, output).map_err(crate::operation::get_metrics::GetMetricsError::unhandled)?;
+                let output = output.meta(generic);
+                crate::serde_util::validation_exception_correct_errors(output)
+                    .build()
+                    .map_err(crate::operation::get_metrics::GetMetricsError::unhandled)?
+            };
+            tmp
+        }),
         "NotFound" => crate::operation::get_metrics::GetMetricsError::NotFound({
             #[allow(unused_mut)]
             let mut tmp = {

@@ -357,6 +357,8 @@ impl ::aws_smithy_runtime_api::client::interceptors::Intercept
 #[non_exhaustive]
 #[derive(::std::fmt::Debug)]
 pub enum PutDeploymentCommitsError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationError(crate::types::error::ValidationError),
     /// 名指した物が無い。
     NotFound(crate::types::error::NotFound),
     /// 受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。
@@ -406,6 +408,9 @@ impl PutDeploymentCommitsError {
     ///
     pub fn meta(&self) -> &::aws_smithy_types::error::ErrorMetadata {
         match self {
+            Self::ValidationError(e) => {
+                ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(e)
+            }
             Self::NotFound(e) => ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(e),
             Self::Forbidden(e) => {
                 ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(e)
@@ -421,6 +426,10 @@ impl PutDeploymentCommitsError {
             }
             Self::Unhandled(e) => &e.meta,
         }
+    }
+    /// Returns `true` if the error kind is `PutDeploymentCommitsError::ValidationError`.
+    pub fn is_validation_error(&self) -> bool {
+        matches!(self, Self::ValidationError(_))
     }
     /// Returns `true` if the error kind is `PutDeploymentCommitsError::NotFound`.
     pub fn is_not_found(&self) -> bool {
@@ -446,6 +455,7 @@ impl PutDeploymentCommitsError {
 impl ::std::error::Error for PutDeploymentCommitsError {
     fn source(&self) -> ::std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match self {
+            Self::ValidationError(_inner) => ::std::option::Option::Some(_inner),
             Self::NotFound(_inner) => ::std::option::Option::Some(_inner),
             Self::Forbidden(_inner) => ::std::option::Option::Some(_inner),
             Self::PayloadTooLarge(_inner) => ::std::option::Option::Some(_inner),
@@ -458,6 +468,7 @@ impl ::std::error::Error for PutDeploymentCommitsError {
 impl ::std::fmt::Display for PutDeploymentCommitsError {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match self {
+            Self::ValidationError(_inner) => _inner.fmt(f),
             Self::NotFound(_inner) => _inner.fmt(f),
             Self::Forbidden(_inner) => _inner.fmt(f),
             Self::PayloadTooLarge(_inner) => _inner.fmt(f),
@@ -489,6 +500,9 @@ impl ::aws_smithy_types::retry::ProvideErrorKind for PutDeploymentCommitsError {
 impl ::aws_smithy_types::error::metadata::ProvideErrorMetadata for PutDeploymentCommitsError {
     fn meta(&self) -> &::aws_smithy_types::error::ErrorMetadata {
         match self {
+            Self::ValidationError(_inner) => {
+                ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(_inner)
+            }
             Self::NotFound(_inner) => {
                 ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(_inner)
             }

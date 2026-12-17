@@ -112,6 +112,8 @@ pub(crate) mod shape_put_sync_run_input;
 
 pub(crate) mod shape_unavailable;
 
+pub(crate) mod shape_validation_exception;
+
 pub(crate) mod shape_void_deployment_input;
 
 pub(crate) mod shape_void_incident_input;
@@ -142,6 +144,8 @@ pub(crate) mod shape_repo_numbers_list;
 
 pub(crate) mod shape_sync_run_list;
 
+pub(crate) mod shape_validation_exception_field_list;
+
 pub(crate) mod shape_change_lead;
 
 pub(crate) mod shape_gap;
@@ -151,6 +155,8 @@ pub(crate) mod shape_image_aliases;
 pub(crate) mod shape_repo_numbers;
 
 pub(crate) mod shape_sync_run;
+
+pub(crate) mod shape_validation_exception_field;
 
 pub(crate) mod shape_levels;
 

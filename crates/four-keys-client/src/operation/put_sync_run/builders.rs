@@ -204,17 +204,17 @@ impl PutSyncRunFluentBuilder {
     pub fn get_finished_at(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
         self.inner.get_finished_at()
     }
-    /// 何件取ったか・何が落ちたか（人が読む字）。名を result にしないのは、生成した Rust の Result と重なるため。
+    /// 何件取ったか・何が落ちたか（人が読む字）。
     pub fn summary(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.summary(input.into());
         self
     }
-    /// 何件取ったか・何が落ちたか（人が読む字）。名を result にしないのは、生成した Rust の Result と重なるため。
+    /// 何件取ったか・何が落ちたか（人が読む字）。
     pub fn set_summary(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_summary(input);
         self
     }
-    /// 何件取ったか・何が落ちたか（人が読む字）。名を result にしないのは、生成した Rust の Result と重なるため。
+    /// 何件取ったか・何が落ちたか（人が読む字）。
     pub fn get_summary(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_summary()
     }

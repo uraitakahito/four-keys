@@ -50,6 +50,14 @@
         "run": ["ci/test-check-docs-version.sh"],
       },
       {
+        "name": "check-api-errors",
+        "run": ["ci/check-api-errors.sh"],
+      },
+      {
+        "name": "test-check-api-errors",
+        "run": ["ci/test-check-api-errors.sh"],
+      },
+      {
         "name": "docs-figures",
         "run": ["ci/docs-figures.sh", "--check"],
       },

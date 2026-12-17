@@ -22,6 +22,7 @@ impl crate::operation::list_incidents::builders::ListIncidentsInputBuilder {
 }
 /// Fluent builder constructing a request to `ListIncidents`.
 ///
+/// 記した障害を並べる。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct ListIncidentsFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,

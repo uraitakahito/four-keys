@@ -76,7 +76,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-#[allow(missing_docs)] // documentation missing in model
+/// 測る repo を並べる。
 pub struct ListRepos;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListRepos {
@@ -152,7 +152,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-#[allow(missing_docs)] // documentation missing in model
+/// 記したデプロイを並べる。
 pub struct ListDeployments;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListDeployments {
@@ -266,7 +266,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Clo
     }
 }
 
-#[allow(missing_docs)] // documentation missing in model
+/// 記した障害を並べる。
 pub struct ListIncidents;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListIncidents {

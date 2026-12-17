@@ -1,0 +1,3383 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "four-keys",
+    "version": "2026-12-04",
+    "description": "開発の Four Keys（デプロイの頻度・変更のリードタイム・変更障害率・復元時間）を数えるサーバー。\n\n- URL は `http://127.0.0.1:8807/`（起こし方は[動かす](https://uraitakahito.github.io/four-keys/run.html)）。\n- 受けるのは、`Host` が 127.0.0.1・localhost の要求だけ。`Origin` の付いた書く要求も断る（どちらも 403）。\n- 本文を読めない時は、どの操作も 400（型は `SerializationException`）。値が決まりに合わない時の 400（`ValidationException`）は、操作ごとに書いた。\n- 本文は 2 MiB まで（413）。5 秒で答えられなければ 503。\n- 誤りの答えは、header `X-Amzn-Errortype` に型の名、本文に `{\"message\": …}`。"
+  },
+  "paths": {
+    "/api/changes": {
+      "get": {
+        "description": "merge した変更を、merge した順に並べる（窓は merge の時で、`from` を含み `to` を含まない）。",
+        "operationId": "ListChanges",
+        "parameters": [
+          {
+            "name": "repo",
+            "in": "query",
+            "description": "repo の名: `<owner>/<name>`（GitHub の名と同じ字）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$",
+              "description": "repo の名: `<owner>/<name>`（GitHub の名と同じ字）。"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "時刻（RFC 3339）。",
+            "schema": {
+              "type": "string",
+              "description": "時刻（RFC 3339）。",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "時刻（RFC 3339）。",
+            "schema": {
+              "type": "string",
+              "description": "時刻（RFC 3339）。",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ListChanges 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListChangesResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "数を見る"
+        ]
+      }
+    },
+    "/api/deployments": {
+      "get": {
+        "description": "記したデプロイを並べる。",
+        "operationId": "ListDeployments",
+        "parameters": [
+          {
+            "name": "repo",
+            "in": "query",
+            "description": "repo の名: `<owner>/<name>`（GitHub の名と同じ字）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$",
+              "description": "repo の名: `<owner>/<name>`（GitHub の名と同じ字）。"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "この時より後に動き始めた物（含む）。",
+            "schema": {
+              "type": "string",
+              "description": "この時より後に動き始めた物（含む）。",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "この時より前に動き始めた物（含まない）。",
+            "schema": {
+              "type": "string",
+              "description": "この時より前に動き始めた物（含まない）。",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "maxResults",
+            "in": "query",
+            "description": "1 頁の数。",
+            "schema": {
+              "type": "number",
+              "maximum": 1000,
+              "minimum": 1,
+              "description": "1 頁の数。"
+            }
+          },
+          {
+            "name": "nextToken",
+            "in": "query",
+            "description": "次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。",
+            "schema": {
+              "type": "string",
+              "maxLength": 512,
+              "minLength": 1,
+              "description": "次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ListDeployments 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListDeploymentsResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "デプロイ"
+        ]
+      }
+    },
+    "/api/deployments/{id}": {
+      "put": {
+        "description": "デプロイを記す（roster の起こし直し・CLI の `four-keys deploy`）。同じ id で同じ中身なら何もしない（送り直しのため）。\n版・digest・sha のどれかが要る（merge をデプロイと数える repo は sha だけ）。repo は、名か、repo の image の名・前の名から引く。",
+        "operationId": "PutDeployment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutDeploymentRequestContent"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+              "description": "送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PutDeployment 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PutDeploymentResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict 409 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "デプロイ"
+        ]
+      }
+    },
+    "/api/deployments/{id}/commits": {
+      "post": {
+        "description": "デプロイに入った commit（前に動いたデプロイとの間。手元の git の履歴から）を足す。デプロイと commit で 1 件。",
+        "operationId": "PutDeploymentCommits",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutDeploymentCommitsRequestContent"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+              "description": "送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PutDeploymentCommits 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PutDeploymentCommitsResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "デプロイ"
+        ]
+      }
+    },
+    "/api/deployments/{id}/void": {
+      "post": {
+        "description": "間違えて記したデプロイを取り消す（行は消さず、取り消しの行を足す。数・一覧・候補から除く）。同じデプロイの 2 度目は 409。",
+        "operationId": "VoidDeployment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidDeploymentRequestContent"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+              "description": "送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "VoidDeployment 200 response"
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict 409 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "デプロイ"
+        ]
+      }
+    },
+    "/api/gaps": {
+      "get": {
+        "description": "記し忘れの候補（repo の記し始めた時より後の物。閉じていない障害はみな）。",
+        "operationId": "ListGaps",
+        "parameters": [
+          {
+            "name": "repo",
+            "in": "query",
+            "description": "repo の名: `<owner>/<name>`（GitHub の名と同じ字）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$",
+              "description": "repo の名: `<owner>/<name>`（GitHub の名と同じ字）。"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ListGaps 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListGapsResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "数を見る"
+        ]
+      }
+    },
+    "/api/incidents": {
+      "get": {
+        "description": "記した障害を並べる。",
+        "operationId": "ListIncidents",
+        "parameters": [
+          {
+            "name": "repo",
+            "in": "query",
+            "description": "repo の名: `<owner>/<name>`（GitHub の名と同じ字）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$",
+              "description": "repo の名: `<owner>/<name>`（GitHub の名と同じ字）。"
+            }
+          },
+          {
+            "name": "open",
+            "in": "query",
+            "description": "true なら開いている物だけ。",
+            "schema": {
+              "type": "boolean",
+              "description": "true なら開いている物だけ。"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ListIncidents 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListIncidentsResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "障害"
+        ]
+      },
+      "post": {
+        "description": "障害を開く（`four-keys incident open`）。壊したデプロイは、版を名指せばそれ、名指さなければ\n始まりより前にその repo で最後に動き始めたデプロイに結ぶ。",
+        "operationId": "OpenIncident",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenIncidentRequestContent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "OpenIncident 201 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenIncidentResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict 409 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "障害"
+        ]
+      }
+    },
+    "/api/incidents/{number}/close": {
+      "post": {
+        "description": "障害を閉じる（`four-keys incident close`）。直した版を名指せば、その版のデプロイが動き始めた時が終わり。\n名指さなければ、閉じた時が終わり。",
+        "operationId": "CloseIncident",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseIncidentRequestContent"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "description": "障害の番号（1 から。server が出す）。",
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "description": "障害の番号（1 から。server が出す）。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CloseIncident 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloseIncidentResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict 409 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "障害"
+        ]
+      }
+    },
+    "/api/incidents/{number}/void": {
+      "post": {
+        "description": "間違えて記した障害を取り消す（行は消さず、取り消しの行を足す。数・一覧・候補から除く）。同じ障害の 2 度目は 409。",
+        "operationId": "VoidIncident",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidIncidentRequestContent"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "description": "障害の番号（1 から。server が出す）。",
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "description": "障害の番号（1 から。server が出す）。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "VoidIncident 200 response"
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict 409 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "障害"
+        ]
+      }
+    },
+    "/api/metrics": {
+      "get": {
+        "description": "4 つの数を、repo ごと・週ごと（ISO の週・UTC）と窓の全体で返す。\n窓は `from` を含み `to` を含まない。書かなければ、`to` は今の週の終わり（次の月曜）、`from` はその 12 週前。\n推し量り（起こし直しの記録が無い release のデプロイ・記し始める前の直しの版の障害）は、既定で変更障害率とデプロイの頻度に入れ、\n復元時間には入れない。",
+        "operationId": "GetMetrics",
+        "parameters": [
+          {
+            "name": "repo",
+            "in": "query",
+            "description": "repo の名: `<owner>/<name>`（GitHub の名と同じ字）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$",
+              "description": "repo の名: `<owner>/<name>`（GitHub の名と同じ字）。"
+            }
+          },
+          {
+            "name": "recordedOnly",
+            "in": "query",
+            "description": "true なら推し量りをみな使わない（記した物だけで数える）。",
+            "schema": {
+              "type": "boolean",
+              "description": "true なら推し量りをみな使わない（記した物だけで数える）。"
+            }
+          },
+          {
+            "name": "withInferred",
+            "in": "query",
+            "description": "true なら推し量りの障害を復元時間にも混ぜる。",
+            "schema": {
+              "type": "boolean",
+              "description": "true なら推し量りの障害を復元時間にも混ぜる。"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "時刻（RFC 3339）。",
+            "schema": {
+              "type": "string",
+              "description": "時刻（RFC 3339）。",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "時刻（RFC 3339）。",
+            "schema": {
+              "type": "string",
+              "description": "時刻（RFC 3339）。",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "GetMetrics 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetMetricsResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "数を見る"
+        ]
+      }
+    },
+    "/api/repos": {
+      "get": {
+        "description": "測る repo を並べる。",
+        "operationId": "ListRepos",
+        "responses": {
+          "200": {
+            "description": "ListRepos 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListReposResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "測る repo"
+        ]
+      }
+    },
+    "/api/repos/{owner}/{name}": {
+      "put": {
+        "description": "測る repo を足す・替える。替えた時も行を足し、repo ごとに新しい行を読む（同じ中身なら何も足さない）。",
+        "operationId": "PutRepo",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutRepoRequestContent"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "description": "GitHub の owner。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,39}$",
+              "description": "GitHub の owner。"
+            },
+            "required": true
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "description": "GitHub の repo の名（owner を除く）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]{1,100}$",
+              "description": "GitHub の repo の名（owner を除く）。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PutRepo 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PutRepoResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "測る repo"
+        ]
+      }
+    },
+    "/api/repos/{owner}/{name}/changes": {
+      "post": {
+        "description": "merge した変更を足す。",
+        "operationId": "PutChanges",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutChangesRequestContent"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "description": "GitHub の owner。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,39}$",
+              "description": "GitHub の owner。"
+            },
+            "required": true
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "description": "GitHub の repo の名（owner を除く）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]{1,100}$",
+              "description": "GitHub の repo の名（owner を除く）。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PutChanges 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PutChangesResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "取り込み"
+        ]
+      }
+    },
+    "/api/repos/{owner}/{name}/dismissed-versions": {
+      "post": {
+        "description": "記し忘れの候補「直しの版で、記した障害に結ばれていない」（`fix-without-incident`）を、障害でないと記して外す\n（行を足す。外すのは候補だけで、デプロイの数・リードタイム・変更障害率・復元時間は変えない）。版は、その repo に\n記したデプロイのある物だけ（無ければ 404）。同じ版の 2 度目は 409。戻す手は無い（後で障害と分かれば、障害を記せば数に入る）。",
+        "operationId": "DismissGap",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissGapRequestContent"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "description": "GitHub の owner。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,39}$",
+              "description": "GitHub の owner。"
+            },
+            "required": true
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "description": "GitHub の repo の名（owner を除く）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]{1,100}$",
+              "description": "GitHub の repo の名（owner を除く）。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "DismissGap 200 response"
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict 409 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "数を見る"
+        ]
+      }
+    },
+    "/api/repos/{owner}/{name}/image-versions": {
+      "post": {
+        "description": "digest だけで起こしたデプロイの版を足す（CLI の sync が ghcr の packages から読んで送る）。\nデプロイの行は書き換えず、読む時（数・推し量り・候補・一覧）に、版の無いデプロイの版をこの記録から引く。\n同じ digest にもう違う版があれば、前の物を残して conflicts に数える。",
+        "operationId": "PutImageVersions",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutImageVersionsRequestContent"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "description": "GitHub の owner。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,39}$",
+              "description": "GitHub の owner。"
+            },
+            "required": true
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "description": "GitHub の repo の名（owner を除く）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]{1,100}$",
+              "description": "GitHub の repo の名（owner を除く）。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PutImageVersions 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PutImageVersionsResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "取り込み"
+        ]
+      }
+    },
+    "/api/repos/{owner}/{name}/releases": {
+      "post": {
+        "description": "release を足す。",
+        "operationId": "PutReleases",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutReleasesRequestContent"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "description": "GitHub の owner。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,39}$",
+              "description": "GitHub の owner。"
+            },
+            "required": true
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "description": "GitHub の repo の名（owner を除く）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]{1,100}$",
+              "description": "GitHub の repo の名（owner を除く）。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PutReleases 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PutReleasesResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "取り込み"
+        ]
+      }
+    },
+    "/api/repos/{owner}/{name}/sync-runs": {
+      "post": {
+        "description": "取り込みの 1 回を記す。次の回は、種類ごとの最後の印（cursor）から取る。",
+        "operationId": "PutSyncRun",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutSyncRunRequestContent"
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "description": "GitHub の owner。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,39}$",
+              "description": "GitHub の owner。"
+            },
+            "required": true
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "description": "GitHub の repo の名（owner を除く）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]{1,100}$",
+              "description": "GitHub の repo の名（owner を除く）。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PutSyncRun 200 response"
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "取り込み"
+        ]
+      }
+    },
+    "/api/repos/{owner}/{name}/sync-state": {
+      "get": {
+        "description": "repo の取り込みの今: 種類ごとの最後の回。",
+        "operationId": "GetSyncState",
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "description": "GitHub の owner。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,39}$",
+              "description": "GitHub の owner。"
+            },
+            "required": true
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "description": "GitHub の repo の名（owner を除く）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]{1,100}$",
+              "description": "GitHub の repo の名（owner を除く）。"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "GetSyncState 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSyncStateResponseContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException 400 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationExceptionResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound 404 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "取り込み"
+        ]
+      }
+    },
+    "/healthz": {
+      "get": {
+        "description": "動いているかと、four-keys の今の時刻。",
+        "operationId": "GetHealth",
+        "responses": {
+          "200": {
+            "description": "GetHealth 200 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetHealthResponseContent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden 403 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenResponseContent"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PayloadTooLarge 413 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadTooLargeResponseContent"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError 500 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponseContent"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable 503 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnavailableResponseContent"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "動いているか"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Change": {
+        "type": "object",
+        "description": "merge した変更（PR）。merge の後は変わらないので、repo と番号で 1 件（2 度目は数えるだけで足さない）。",
+        "properties": {
+          "number": {
+            "type": "number",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          },
+          "author": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "description": "書いた人（GitHub の login）。"
+          },
+          "isBot": {
+            "type": "boolean",
+            "description": "bot が書いた物（Dependabot など）。リードタイムから除く。"
+          },
+          "headRef": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "description": "merge した branch の名。"
+          },
+          "firstCommitAt": {
+            "type": "string",
+            "description": "最初の commit の時（書き始め）。",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "PR を開いた時。",
+            "format": "date-time"
+          },
+          "firstReviewAt": {
+            "type": "string",
+            "description": "最初の review の時。",
+            "format": "date-time"
+          },
+          "mergedAt": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          },
+          "mergeSha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "git の commit（40 字の小文字の 16 進）。"
+          }
+        },
+        "required": [
+          "author",
+          "createdAt",
+          "headRef",
+          "isBot",
+          "mergeSha",
+          "mergedAt",
+          "number",
+          "title"
+        ]
+      },
+      "ChangeLead": {
+        "type": "object",
+        "description": "merge した変更と、そのリードタイム（時間）。まだ数えたデプロイに入っていなければ、デプロイとリードタイムは空。",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$",
+            "description": "repo の名: `<owner>/<name>`（GitHub の名と同じ字）。"
+          },
+          "number": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "isBot": {
+            "type": "boolean"
+          },
+          "issueKey": {
+            "type": "string",
+            "description": "課題の Key（`ABC-12`・`t-x7k2`）。ほかの道具が、変更と課題を結ぶのに使う。"
+          },
+          "firstCommitAt": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          },
+          "mergedAt": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          },
+          "mergeSha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "git の commit（40 字の小文字の 16 進）。"
+          },
+          "deploymentId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+            "description": "送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。"
+          },
+          "deployedAt": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          },
+          "leadTimeHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "codingHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "pickupHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "reviewHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "deployHours": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "required": [
+          "author",
+          "createdAt",
+          "isBot",
+          "mergeSha",
+          "mergedAt",
+          "number",
+          "repo",
+          "title"
+        ]
+      },
+      "CloseIncidentRequestContent": {
+        "type": "object",
+        "properties": {
+          "closedAt": {
+            "type": "string",
+            "description": "閉じた時。書かなければ受けた時。",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
+            "description": "直した版。"
+          }
+        }
+      },
+      "CloseIncidentResponseContent": {
+        "type": "object",
+        "properties": {
+          "incident": {
+            "$ref": "#/components/schemas/Incident"
+          }
+        },
+        "required": [
+          "incident"
+        ]
+      },
+      "ConflictResponseContent": {
+        "type": "object",
+        "description": "同じ id の物がもうあり、中身が違う。か、閉じた障害をもう 1 度閉じる。",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "Deployment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+            "description": "送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。"
+          },
+          "repo": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$",
+            "description": "repo の名: `<owner>/<name>`（GitHub の名と同じ字）。"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
+            "description": "版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。"
+          },
+          "imageRef": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "description": "image の名指し（`ghcr.io/<owner>/<名>:v<版>` か `…@sha256:<64 字>`）。"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "description": "image の digest（`sha256:` と 64 字の小文字の 16 進）。"
+          },
+          "sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "git の commit（40 字の小文字の 16 進）。"
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^(roster|cli|release|merge)$",
+            "description": "デプロイを誰が送ったか: `roster`・`cli`・`release`・`merge`。"
+          },
+          "receivedAt": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "receivedAt",
+          "repo",
+          "source",
+          "startedAt"
+        ]
+      },
+      "DismissGapRequestContent": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
+            "description": "版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "description": "取り消しの訳。"
+          }
+        },
+        "required": [
+          "reason",
+          "version"
+        ]
+      },
+      "ForbiddenResponseContent": {
+        "type": "object",
+        "description": "受けない要求（`Host` が 127.0.0.1・localhost でない要求・browser の中のページからの書く要求）。どの操作の前でも効く。",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "Gap": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$",
+            "description": "repo の名: `<owner>/<name>`（GitHub の名と同じ字）。"
+          },
+          "kind": {
+            "type": "string",
+            "pattern": "^(fix-without-incident|open-too-long|unknown-version)$",
+            "description": "候補の種類: `fix-without-incident`（直しの版のデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても\n閉じていない障害）・`unknown-version`（版の読めないデプロイ）。"
+          },
+          "at": {
+            "type": "string",
+            "description": "デプロイが動き始めた時か、障害の始まり。",
+            "format": "date-time"
+          },
+          "deploymentId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+            "description": "送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。"
+          },
+          "what": {
+            "type": "string",
+            "description": "版（直しの版の候補）か digest（版の読めない候補）。"
+          },
+          "incident": {
+            "type": "number",
+            "minimum": 1,
+            "description": "障害の番号（閉じていない候補）。"
+          },
+          "previousVersion": {
+            "type": "string",
+            "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
+            "description": "前の版（直しの版の候補。障害を開く時に名指す版）。"
+          }
+        },
+        "required": [
+          "at",
+          "kind",
+          "repo"
+        ]
+      },
+      "GetHealthResponseContent": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "いつも `ok`。"
+          },
+          "version": {
+            "type": "string",
+            "description": "four-keys の版。"
+          },
+          "now": {
+            "type": "string",
+            "description": "four-keys の今の時刻。",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "now",
+          "status",
+          "version"
+        ]
+      },
+      "GetMetricsResponseContent": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          },
+          "repos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RepoNumbers"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "repos",
+          "to"
+        ]
+      },
+      "GetSyncStateResponseContent": {
+        "type": "object",
+        "properties": {
+          "runs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncRun"
+            }
+          }
+        },
+        "required": [
+          "runs"
+        ]
+      },
+      "ImageVersion": {
+        "type": "object",
+        "description": "image の digest の版（ghcr の packages の記録の、版と読める tag）。repo と digest で 1 件。",
+        "properties": {
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "description": "image の digest（`sha256:` と 64 字の小文字の 16 進）。"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
+            "description": "版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。"
+          }
+        },
+        "required": [
+          "digest",
+          "version"
+        ]
+      },
+      "Incident": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "number",
+            "minimum": 1,
+            "description": "障害の番号（1 から。server が出す）。"
+          },
+          "repo": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$",
+            "description": "repo の名: `<owner>/<name>`（GitHub の名と同じ字）。"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "description": "障害の短い題。"
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
+            "description": "開く時に名指した壊した版。"
+          },
+          "causedBy": {
+            "$ref": "#/components/schemas/Deployment"
+          },
+          "closedAt": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          },
+          "fixedVersion": {
+            "type": "string",
+            "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
+            "description": "閉じる時に名指した直した版。"
+          },
+          "endedAt": {
+            "type": "string",
+            "description": "終わり（直した版のデプロイの始まりか、閉じた時）。開いている間は空。",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "number",
+          "repo",
+          "startedAt",
+          "title"
+        ]
+      },
+      "InternalErrorResponseContent": {
+        "type": "object",
+        "description": "server の中で失敗した。訳は server の記録に書き、答えの `message` は決まった字にする。",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "Levels": {
+        "type": "object",
+        "description": "窓の全体の段（DORA 2023。DevLake の閾値）。",
+        "properties": {
+          "deploymentFrequency": {
+            "type": "string",
+            "pattern": "^(elite|high|medium|low)$",
+            "description": "DORA 2023 の段: `elite`・`high`・`medium`・`low`。"
+          },
+          "leadTime": {
+            "type": "string",
+            "pattern": "^(elite|high|medium|low)$",
+            "description": "DORA 2023 の段: `elite`・`high`・`medium`・`low`。"
+          },
+          "changeFailureRate": {
+            "type": "string",
+            "pattern": "^(elite|high|medium|low)$",
+            "description": "DORA 2023 の段: `elite`・`high`・`medium`・`low`。"
+          },
+          "recoveryTime": {
+            "type": "string",
+            "pattern": "^(elite|high|medium|low)$",
+            "description": "DORA 2023 の段: `elite`・`high`・`medium`・`low`。"
+          }
+        }
+      },
+      "ListChangesResponseContent": {
+        "type": "object",
+        "properties": {
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChangeLead"
+            }
+          }
+        },
+        "required": [
+          "changes"
+        ]
+      },
+      "ListDeploymentsResponseContent": {
+        "type": "object",
+        "properties": {
+          "deployments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Deployment"
+            }
+          },
+          "nextToken": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "description": "次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。"
+          }
+        },
+        "required": [
+          "deployments"
+        ]
+      },
+      "ListGapsResponseContent": {
+        "type": "object",
+        "properties": {
+          "gaps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Gap"
+            }
+          }
+        },
+        "required": [
+          "gaps"
+        ]
+      },
+      "ListIncidentsResponseContent": {
+        "type": "object",
+        "properties": {
+          "incidents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Incident"
+            }
+          }
+        },
+        "required": [
+          "incidents"
+        ]
+      },
+      "ListReposResponseContent": {
+        "type": "object",
+        "properties": {
+          "repos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Repo"
+            }
+          }
+        },
+        "required": [
+          "repos"
+        ]
+      },
+      "NotFoundResponseContent": {
+        "type": "object",
+        "description": "名指した物が無い。",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "Numbers": {
+        "type": "object",
+        "description": "数（週 1 つ、か窓の全体）。中央値は時間。元が無ければ空。",
+        "properties": {
+          "deployments": {
+            "type": "number",
+            "description": "数えたデプロイ（container の repo は、前と違う版が動き始めた時だけ）。"
+          },
+          "failedDeployments": {
+            "type": "number",
+            "description": "障害が結ばれた、数えたデプロイ（推し量りの障害も含む）。"
+          },
+          "inferredFailedDeployments": {
+            "type": "number",
+            "description": "failedDeployments のうち、推し量りの障害だけが結ばれた物。"
+          },
+          "changes": {
+            "type": "number",
+            "description": "リードタイムを数えた変更（bot を除く。数えたデプロイに入った物）。"
+          },
+          "leadTimeMedianHours": {
+            "type": "number",
+            "description": "変更のリードタイム（最初の commit → その変更を含むデプロイ）の中央値。",
+            "format": "double"
+          },
+          "codingMedianHours": {
+            "type": "number",
+            "description": "書く（最初の commit → PR）の中央値。",
+            "format": "double"
+          },
+          "pickupMedianHours": {
+            "type": "number",
+            "description": "拾う（PR → 最初の review）の中央値。",
+            "format": "double"
+          },
+          "reviewMedianHours": {
+            "type": "number",
+            "description": "見る（最初の review か PR → merge）の中央値。",
+            "format": "double"
+          },
+          "deployMedianHours": {
+            "type": "number",
+            "description": "出す（merge → デプロイ）の中央値。",
+            "format": "double"
+          },
+          "changeFailureRate": {
+            "type": "number",
+            "description": "変更障害率（0〜1）。デプロイが無ければ空。",
+            "format": "double"
+          },
+          "recoveries": {
+            "type": "number",
+            "description": "復元時間を数えた障害（閉じた物）。"
+          },
+          "recoveryMedianHours": {
+            "type": "number",
+            "description": "復元時間（障害の始まり → 終わり）の中央値。",
+            "format": "double"
+          }
+        },
+        "required": [
+          "changes",
+          "deployments",
+          "failedDeployments",
+          "inferredFailedDeployments",
+          "recoveries"
+        ]
+      },
+      "OpenIncidentRequestContent": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$",
+            "description": "repo の名: `<owner>/<name>`（GitHub の名と同じ字）。"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "description": "障害の短い題。"
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "始まり。書かなければ受けた時。",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
+            "description": "壊した版。書かなければ時刻で見立てる。"
+          },
+          "clientToken": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,64}$",
+            "description": "送り直しの印（CLI が開くたびに新しく作って付ける）。同じ印の障害がもうあれば、新しく開かずにそれを返す\n（答えが届く前に時間切れになって打ち直しても、障害を 2 件にしない）。同じ印で repo か題が違えば断る。"
+          }
+        },
+        "required": [
+          "repo",
+          "title"
+        ]
+      },
+      "OpenIncidentResponseContent": {
+        "type": "object",
+        "properties": {
+          "incident": {
+            "$ref": "#/components/schemas/Incident"
+          }
+        },
+        "required": [
+          "incident"
+        ]
+      },
+      "PayloadTooLargeResponseContent": {
+        "type": "object",
+        "description": "本文が上限より大きい。どの操作の前でも効く。",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "PutChangesRequestContent": {
+        "type": "object",
+        "properties": {
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Change"
+            },
+            "maxItems": 500,
+            "minItems": 0,
+            "description": "取り込みの 1 回で送る数の上限。"
+          }
+        },
+        "required": [
+          "changes"
+        ]
+      },
+      "PutChangesResponseContent": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "number",
+            "description": "新しく足した数。"
+          },
+          "known": {
+            "type": "number",
+            "description": "もうあった数。"
+          }
+        },
+        "required": [
+          "added",
+          "known"
+        ]
+      },
+      "PutDeploymentCommitsRequestContent": {
+        "type": "object",
+        "properties": {
+          "shas": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$",
+              "description": "git の commit（40 字の小文字の 16 進）。"
+            },
+            "maxItems": 5000,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "shas"
+        ]
+      },
+      "PutDeploymentCommitsResponseContent": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "number"
+          },
+          "known": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "added",
+          "known"
+        ]
+      },
+      "PutDeploymentRequestContent": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$",
+            "description": "repo の名。書かなければ imageRef の image の名から引く。"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
+            "description": "版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。"
+          },
+          "imageRef": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "description": "image の名指し（`ghcr.io/<owner>/<名>:v<版>` か `…@sha256:<64 字>`）。"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "description": "image の digest（`sha256:` と 64 字の小文字の 16 進）。"
+          },
+          "sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "送り手が知っている時だけ。"
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "動き始めた時。",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^(roster|cli|release|merge)$",
+            "description": "デプロイを誰が送ったか: `roster`・`cli`・`release`・`merge`。"
+          }
+        },
+        "required": [
+          "source",
+          "startedAt"
+        ]
+      },
+      "PutDeploymentResponseContent": {
+        "type": "object",
+        "properties": {
+          "deployment": {
+            "$ref": "#/components/schemas/Deployment"
+          },
+          "created": {
+            "type": "boolean",
+            "description": "新しく足したか（false は、同じ id・同じ中身の物がもうあった）。"
+          }
+        },
+        "required": [
+          "created",
+          "deployment"
+        ]
+      },
+      "PutImageVersionsRequestContent": {
+        "type": "object",
+        "properties": {
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImageVersion"
+            },
+            "maxItems": 500,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "versions"
+        ]
+      },
+      "PutImageVersionsResponseContent": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "number"
+          },
+          "known": {
+            "type": "number"
+          },
+          "conflicts": {
+            "type": "number",
+            "description": "同じ digest に、もう違う版があった数。"
+          }
+        },
+        "required": [
+          "added",
+          "conflicts",
+          "known"
+        ]
+      },
+      "PutReleasesRequestContent": {
+        "type": "object",
+        "properties": {
+          "releases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Release"
+            },
+            "maxItems": 500,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "releases"
+        ]
+      },
+      "PutReleasesResponseContent": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "number"
+          },
+          "known": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "added",
+          "known"
+        ]
+      },
+      "PutRepoRequestContent": {
+        "type": "object",
+        "properties": {
+          "deployFrom": {
+            "type": "string",
+            "pattern": "^(container|release|merge)$",
+            "description": "何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。"
+          },
+          "image": {
+            "type": "string",
+            "description": "container の repo の image の名（`ghcr.io/<owner>/<名>`。tag と digest を除く）。"
+          },
+          "imageAliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]{1,100}$",
+              "description": "GitHub の repo の名（owner を除く）。"
+            },
+            "description": "前の image の名（`usagescope` など）。この名で来たデプロイも、この repo の物とする。"
+          },
+          "recordingSince": {
+            "type": "string",
+            "description": "記し始めた時。これより前の直しの版は、推し量りで障害とする。",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "deployFrom"
+        ]
+      },
+      "PutRepoResponseContent": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "$ref": "#/components/schemas/Repo"
+          }
+        },
+        "required": [
+          "repo"
+        ]
+      },
+      "PutSyncRunRequestContent": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "pattern": "^(changes|releases|commits)$",
+            "description": "取り込みの種類: `changes`（merge した変更）・`releases`・`commits`（デプロイの間の commit）。"
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "description": "次の回の印（changes は取れた中で最も新しい merge の時）。"
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "description": "何件取ったか・何が落ちたか（人が読む字）。"
+          }
+        },
+        "required": [
+          "finishedAt",
+          "kind",
+          "startedAt",
+          "summary"
+        ]
+      },
+      "Release": {
+        "type": "object",
+        "description": "release（下書きでも pre-release でもない物）。repo と tag で 1 件。",
+        "properties": {
+          "tag": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1
+          },
+          "sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "tag の指す commit。"
+          },
+          "publishedAt": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "publishedAt",
+          "sha",
+          "tag"
+        ]
+      },
+      "Repo": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$",
+            "description": "repo の名: `<owner>/<name>`（GitHub の名と同じ字）。"
+          },
+          "deployFrom": {
+            "type": "string",
+            "pattern": "^(container|release|merge)$",
+            "description": "何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。"
+          },
+          "image": {
+            "type": "string"
+          },
+          "imageAliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]{1,100}$",
+              "description": "GitHub の repo の名（owner を除く）。"
+            }
+          },
+          "recordingSince": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "この中身の行を足した時。",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "deployFrom",
+          "name",
+          "updatedAt"
+        ]
+      },
+      "RepoNumbers": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$",
+            "description": "repo の名: `<owner>/<name>`（GitHub の名と同じ字）。"
+          },
+          "deployFrom": {
+            "type": "string",
+            "pattern": "^(container|release|merge)$",
+            "description": "何がデプロイを数える元か: `container`（手元で動き始めた時。roster か CLI が送る）・`release`（release の公開）・`merge`（main への merge）。"
+          },
+          "weeks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeekNumbers"
+            }
+          },
+          "total": {
+            "$ref": "#/components/schemas/Numbers"
+          },
+          "levels": {
+            "$ref": "#/components/schemas/Levels"
+          }
+        },
+        "required": [
+          "deployFrom",
+          "levels",
+          "repo",
+          "total",
+          "weeks"
+        ]
+      },
+      "SyncRun": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "pattern": "^(changes|releases|commits)$",
+            "description": "取り込みの種類: `changes`（merge した変更）・`releases`・`commits`（デプロイの間の commit）。"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": "string",
+            "description": "時刻（RFC 3339）。",
+            "format": "date-time"
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "finishedAt",
+          "kind",
+          "startedAt",
+          "summary"
+        ]
+      },
+      "UnavailableResponseContent": {
+        "type": "object",
+        "description": "混んでいる・時間がかかりすぎた。少し待って送り直す。",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "ValidationExceptionField": {
+        "type": "object",
+        "description": "Describes one specific validation failure for an input member.",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "A JSONPointer expression to the structure member whose value failed to satisfy the modeled constraints."
+          },
+          "message": {
+            "type": "string",
+            "description": "A detailed description of the validation failure."
+          }
+        },
+        "required": [
+          "message",
+          "path"
+        ]
+      },
+      "ValidationExceptionResponseContent": {
+        "type": "object",
+        "description": "A standard error for input validation failures.\nThis should be thrown by services when a member of the input structure\nfalls outside of the modeled or documented constraints.",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "A summary of the validation failure."
+          },
+          "fieldList": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationExceptionField"
+            },
+            "description": "A list of specific failures encountered while validating the input.\nA member can appear in this list more than once if it failed to satisfy multiple constraints."
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "VoidDeploymentRequestContent": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "description": "取り消しの訳。"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "VoidIncidentRequestContent": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "description": "取り消しの訳。"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "WeekNumbers": {
+        "type": "object",
+        "properties": {
+          "week": {
+            "type": "string",
+            "description": "ISO の週（`2026-W49`。UTC）。"
+          },
+          "monday": {
+            "type": "string",
+            "description": "週の初めの月曜（`2026-11-30`）。"
+          },
+          "numbers": {
+            "$ref": "#/components/schemas/Numbers"
+          }
+        },
+        "required": [
+          "monday",
+          "numbers",
+          "week"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "測る repo",
+      "description": "数える repo と、そのデプロイの元（container・release・merge）。"
+    },
+    {
+      "name": "デプロイ",
+      "description": "デプロイを記す・並べる・取り消す。"
+    },
+    {
+      "name": "障害",
+      "description": "障害を開く・閉じる・並べる・取り消す。"
+    },
+    {
+      "name": "数を見る",
+      "description": "Four Keys の数、変更のリードタイム、記し忘れの候補。"
+    },
+    {
+      "name": "取り込み",
+      "description": "GitHub から取った変更・release・image の版・commit を足す（CLI の four-keys sync が使う）。"
+    },
+    {
+      "name": "動いているか",
+      "description": "サーバーが動いているか。"
+    }
+  ]
+}

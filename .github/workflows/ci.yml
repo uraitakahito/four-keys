@@ -46,6 +46,10 @@ jobs:
       - run: ci/check-docs-version.sh
       # その確かめが、古い版と書き写す所の無い file を本当に当てるか。
       - run: ci/test-check-docs-version.sh
+      # 値の誤りの 400 を返す操作に、定義（と OpenAPI）がみな 400 を書いているか（生成した骨の error.rs と比べる）。
+      - run: ci/check-api-errors.sh
+      # その確かめが、書き漏らし・余り・読み方の外れを本当に当てるか。
+      - run: ci/test-check-api-errors.sh
       # 定義の例（@httpRequestTests・@httpResponseTests）から作った、生成した骨の中の試験（protocol の試験）。
       - run: cargo test --locked -p four_keys_sdk
       # 呼ぶ側の crate が build できるか（既定の member の外なので、名指す）。

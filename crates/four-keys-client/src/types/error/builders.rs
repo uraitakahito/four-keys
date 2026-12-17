@@ -7,6 +7,8 @@ pub use crate::types::error::_internal_error::InternalErrorBuilder;
 
 pub use crate::types::error::_unavailable::UnavailableBuilder;
 
+pub use crate::types::error::_validation_exception::ValidationErrorBuilder;
+
 pub use crate::types::error::_not_found::NotFoundBuilder;
 
 pub use crate::types::error::_conflict::ConflictBuilder;

@@ -22,6 +22,7 @@ impl crate::operation::list_deployments::builders::ListDeploymentsInputBuilder {
 }
 /// Fluent builder constructing a request to `ListDeployments`.
 ///
+/// 記したデプロイを並べる。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct ListDeploymentsFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,

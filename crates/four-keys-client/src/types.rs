@@ -5,6 +5,8 @@ pub use crate::types::_deployment::Deployment;
 
 pub use crate::types::_incident::Incident;
 
+pub use crate::types::_validation_exception_field::ValidationExceptionField;
+
 pub use crate::types::_change::Change;
 
 pub use crate::types::_release::Release;
@@ -48,6 +50,8 @@ mod _repo;
 mod _repo_numbers;
 
 mod _sync_run;
+
+mod _validation_exception_field;
 
 mod _week_numbers;
 

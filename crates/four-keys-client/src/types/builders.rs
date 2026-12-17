@@ -5,6 +5,8 @@ pub use crate::types::_deployment::DeploymentBuilder;
 
 pub use crate::types::_incident::IncidentBuilder;
 
+pub use crate::types::_validation_exception_field::ValidationExceptionFieldBuilder;
+
 pub use crate::types::_change::ChangeBuilder;
 
 pub use crate::types::_release::ReleaseBuilder;
