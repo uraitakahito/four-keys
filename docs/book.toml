@@ -14,6 +14,8 @@ edit-url-template = "https://github.com/uraitakahito/four-keys/edit/main/docs/{p
 site-url = "/four-keys/"
 # 目次に、Archify で描いた ERD（figures/erd.html）への link を足す（中身は docs/sidebar-figures.js）。
 additional-js = ["sidebar-figures.js"]
+# 表の 1 列目の名を、語の途中で折り返さない（中身は docs/table.css）。
+additional-css = ["table.css"]
 
 # 前の「DB の作り」の頁（db.html）は、操作できる ERD に移した。前の URL から開いた人を移す。
 [output.html.redirect]
