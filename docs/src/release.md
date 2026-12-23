@@ -3,10 +3,10 @@
 image は public で、だれでも取って中を見られる。**出すのは release の workflow（`.github/workflows/release.yml`）だけ**で、手元から `push` しない（手元の build には、commit していない file と、自分の home の path が入りうる）。CLI（`four-keys`）は image に入れず、release に file も付けない（使う環境で `cargo install` する。[動かす](run.md) の「CLI を入れる」）。
 
 1. `Cargo.toml` の `[workspace.package]` の `version` を上げ、`CHANGELOG.md` に `## <version>` の節を足す PR を merge する。同じ PR で、出すバージョンを書き写した所も新しいバージョンにする（rc の時は替えない。下の「rc」）:
-   - `README.md` と [概要](index.md) の「`v<version> を出した`（image は `ghcr.io/uraitakahito/four-keys:v<version>`。…）」の 1 文（バージョンと、どういうバージョンかの一言）
+   - `README.md` の「`v<version> を出した`（image は `ghcr.io/uraitakahito/four-keys:v<version>`。…）」の 1 文（バージョンと、どういうバージョンかの一言）
    - [動かす](run.md) の「初めて起こす」の `container image pull`・`container image inspect`・`container run` の 3 行の image のバージョン
 
-   書き写し忘れは、CI（job `test`）と push の前の確かめの `ci/check-docs-version.sh` が落とす（`four-keys:v<バージョン>` と、行の頭の `v<バージョン> を出した` のバージョンが、みな `Cargo.toml` のバージョンと同じか・README.md と index.md に `v<バージョン> を出した` の 1 文が在るか。`v<version>` のような置き字は見ない）。本（GitHub Pages）は release の workflow が image を置けた時にだけ公開する（下の 6）ので、merge から tag までの間、公開した本は前のバージョンを指したまま（README.md は merge の時から新しいバージョンを書く）。
+   書き写し忘れは、CI（job `test`）と push の前の確かめの `ci/check-docs-version.sh` が落とす（`four-keys:v<バージョン>` と、行の頭の `v<バージョン> を出した` のバージョンが、みな `Cargo.toml` のバージョンと同じか・README.md に `v<バージョン> を出した` の 1 文が在るか。`v<version>` のような置き字は見ない）。本（GitHub Pages）は release の workflow が image を置けた時にだけ公開する（下の 6）ので、merge から tag までの間、公開した本は前のバージョンを指したまま（README.md は merge の時から新しいバージョンを書く）。
 
    出した移行の SQL（前の release の tag の `crates/server/migrations/` の file）を替えていないかは、CI（job `test`）と push の前の確かめの `ci/check-migrations.sh` が見る。sqlx は当てた移行の checksum を DB に残すので、出した移行を替えると、共有の環境の DB が新しいバージョンで開けなくなる。直す時は、新しい移行の file を足す。
 2. main のその commit に tag を打って push する: `git tag v<version>` を打ち、tag の commit が origin の main に在るのを確かめてから、別の回に `git push origin v<version>` で push する（担当は素の `git push` を打たず、担当の push の手順で push する。その手順は、tag の commit が origin の main に在る時だけ push する）。
@@ -23,7 +23,7 @@ image は public で、だれでも取って中を見られる。**出すのは 
 7. 動かしている four-keys を新しいバージョンにする（[動かす](run.md) の、初めてなら「初めて起こす」、2 度目からは「バージョンを上げる」）。
 
 - 出した tag は打ち直さない（digest が変わり、書き留めた値と合わなくなる）。直す時は、次のバージョンを出す。
-- **rc**: tag に `-rc.` の付く物（`v<バージョン>-rc.<n>`。`Cargo.toml` のバージョンも `CHANGELOG.md` の節も `<バージョン>-rc.<n>`）は、GitHub の pre-release にする。作り方と確かめは、ほかの tag と同じ。README.md・index.md・run.md のバージョンは替えない（起こすのに使う、前に出したバージョンを指したままにする。`Cargo.toml` のバージョンが pre-release の間、`ci/check-docs-version.sh` は、書き写したバージョンがみな同じで、pre-release でも、これから出すバージョンでもないことを見る）。rc の tag は、`ci/check-migrations.sh` の比べる元にもならない（rc で足した移行は、次の rc かバージョンで替えてよい。rc の image で共有の環境を起こさない）。
+- **rc**: tag に `-rc.` の付く物（`v<バージョン>-rc.<n>`。`Cargo.toml` のバージョンも `CHANGELOG.md` の節も `<バージョン>-rc.<n>`）は、GitHub の pre-release にする。作り方と確かめは、ほかの tag と同じ。README.md・run.md のバージョンは替えない（起こすのに使う、前に出したバージョンを指したままにする。`Cargo.toml` のバージョンが pre-release の間、`ci/check-docs-version.sh` は、書き写したバージョンがみな同じで、pre-release でも、これから出すバージョンでもないことを見る）。rc の tag は、`ci/check-migrations.sh` の比べる元にもならない（rc で足した移行は、次の rc かバージョンで替えてよい。rc の image で共有の環境を起こさない）。
 - image は `Containerfile` で作る（server の crate `crates/server`（package `four-keys`）の binary `four-keys-server` を `/four-keys-server` に置く）。確かめは `ci/smoke-image.sh <image>`。
 - **機微な物が出てしまった時**: GitHub の package の画面で、そのバージョンを消す。秘密なら、すぐ替える（消しても、pull した人の手元には残る前提で動く）。直して次のバージョンを出し、`ci/` の決まりに、同じ物を止める形を足す。
 - **置いた時から public**: この repo は public で、image に repo を指す label を付けて置くので、package は初めの release から、だれでも pull できる。人が見られるのは、tag を打つ前だけ。だから、3 の確かめを push の前に置いてあり、決まりを緩める PR（`ci/` の file・`.dockerignore`・`Containerfile`）は、よく見てから merge する。
