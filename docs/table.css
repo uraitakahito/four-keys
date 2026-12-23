@@ -18,3 +18,38 @@
         padding-inline: 8px;
     }
 }
+
+/* 長い文の入った表は、電話の幅では列が 3 字から 10 字ほどまで縮むか、横にはみ出す。1 行を 1 つの箱にし、欄を縦に積む。
+   印（.stack）と列の名（data-label）は docs/table-stack.js が付ける（JavaScript が動かなければ、ただの表のまま）。 */
+@media screen and (max-width: 600px) {
+    .content table.stack,
+    .content table.stack :is(tbody, tr, td) {
+        display: block;
+    }
+    .content table.stack thead {
+        display: none;
+    }
+    .content table.stack tr {
+        border: 1px var(--table-border-color) solid;
+    }
+    .content table.stack tr + tr {
+        margin-block-start: 12px;
+    }
+    .content table.stack td {
+        border: none;
+        padding: 6px 12px;
+        overflow-wrap: anywhere;
+    }
+    .content table.stack td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.8em;
+        font-weight: normal;
+        opacity: 0.75;
+    }
+    .content table.stack tr > td:first-child {
+        max-width: none;
+        font-weight: bold;
+        background: var(--table-header-bg);
+    }
+}
