@@ -3,8 +3,8 @@
 ## 道具
 
 - Rust は `rust-toolchain.toml` のバージョン（rustup が入れる）。
-- Rust の版を上げる時は、`Containerfile` の build の段の image（`rust:<版>-alpine`）の tag と digest も一緒に替える。この image は、Docker Hub でなく ECR Public（`public.ecr.aws/docker/library/rust`。Docker の公式の image の写し）から取る。digest は `docker buildx imagetools inspect public.ecr.aws/docker/library/rust:<版>-alpine` の `Digest`。
-- CI の job `advisories` の cargo-deny は、release の binary を版と checksum で固定して置く。上げる時は `.github/workflows/ci.yml` の `CARGO_DENY_VERSION` と `CARGO_DENY_SHA256` を一緒に替える（checksum は、[cargo-deny の release](https://github.com/EmbarkStudios/cargo-deny/releases) に付いている `…-x86_64-unknown-linux-musl.tar.gz.sha256` の値）。どちらも自動では上がらない（この repo は Dependabot を使っていない）。
+- Rust のバージョンを上げる時は、`Containerfile` の build の段の image（`rust:<バージョン>-alpine`）の tag と digest も一緒に替える。この image は、Docker Hub でなく ECR Public（`public.ecr.aws/docker/library/rust`。Docker の公式の image の写し）から取る。digest は `docker buildx imagetools inspect public.ecr.aws/docker/library/rust:<バージョン>-alpine` の `Digest`。
+- CI の job `advisories` の cargo-deny は、release の binary をバージョンと checksum で固定して置く。上げる時は `.github/workflows/ci.yml` の `CARGO_DENY_VERSION` と `CARGO_DENY_SHA256` を一緒に替える（checksum は、[cargo-deny の release](https://github.com/EmbarkStudios/cargo-deny/releases) に付いている `…-x86_64-unknown-linux-musl.tar.gz.sha256` の値）。どちらも自動では上がらない（この repo は Dependabot を使っていない）。
 - 本は mdBook（`mdbook build docs`）。本の図は [Archify](https://github.com/tt-a1i/archify) で描く（下の「本の図を描き直す」）。「API」の頁は Redoc で描く（下の「API の頁」）。
 - mdBook のバージョンは `.github/workflows/docs.yml` の `MDBOOK_VERSION` と `MDBOOK_SHA256`。上げる時は、作った本の `api-reference/index.html` が Redoc の頁のまま残るかを見る（mdBook は `api-reference/index.md` から作る頁を、同じ名の `index.html` で上書きさせて置く。0.5.4 では残る。残らなければ `ci/docs-api-check.sh` が落とす）。
 
@@ -86,7 +86,7 @@ curl -s http://127.0.0.1:8807/healthz
 | `index.md` | 目次と検索に載せるための置き字。mdBook が作る同じ名の頁は、`index.html` が上書きする |
 | `redoc/` | Redoc の standalone と許しの文（`ci/docs-redoc.sh` が置く。手で直さない） |
 
-- Redoc を上げる時は、`ci/docs-redoc.sh` の `REDOC_VERSION`・`REDOC_INTEGRITY`（npm の registry の `dist.integrity`）と 3 つの sha256 を一緒に替え、`ci/docs-redoc.sh` を流して commit する。公開から 2 日たっていない版は使わない。3.x は、読む人の browser から Redocly へ使われ方を送るので使わない。
+- Redoc を上げる時は、`ci/docs-redoc.sh` の `REDOC_VERSION`・`REDOC_INTEGRITY`（npm の registry の `dist.integrity`）と 3 つの sha256 を一緒に替え、`ci/docs-redoc.sh` を流して commit する。公開から 2 日たっていないバージョンは使わない。3.x は、読む人の browser から Redocly へ使われ方を送るので使わない。
 - 手元で `ci/docs-api-check.sh` を流す時は、Chrome を起こす命令を `DOCS_API_CHROME` で渡す（既定は `google-chrome`・`chromium`・`chromium-browser` の初めに見つかった物）。
 
 ## 本の図を描き直す
