@@ -825,11 +825,11 @@ structure Numbers {
     @required
     deployments: Integer
 
-    /// 障害が結ばれた、数えたデプロイ（推し量りの障害も含む）。
+    /// 障害の原因になった、数えたデプロイ（推し量りの障害も含む）。
     @required
     failedDeployments: Integer
 
-    /// failedDeployments のうち、推し量りの障害だけが結ばれた物。
+    /// failedDeployments のうち、その障害が推し量りの物だけのデプロイ。
     @required
     inferredFailedDeployments: Integer
 

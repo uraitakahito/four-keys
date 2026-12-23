@@ -2426,9 +2426,9 @@ impl Gap {
 pub struct Numbers {
     /// 数えたデプロイ（container の repo は、前と違う版が動き始めた時だけ）。
     pub deployments: i32,
-    /// 障害が結ばれた、数えたデプロイ（推し量りの障害も含む）。
+    /// 障害の原因になった、数えたデプロイ（推し量りの障害も含む）。
     pub failed_deployments: i32,
-    /// failedDeployments のうち、推し量りの障害だけが結ばれた物。
+    /// failedDeployments のうち、その障害が推し量りの物だけのデプロイ。
     pub inferred_failed_deployments: i32,
     /// リードタイムを数えた変更（bot を除く。数えたデプロイに入った物）。
     pub changes: i32,
@@ -2454,11 +2454,11 @@ impl Numbers {
     pub fn deployments(&self) -> i32 {
         self.deployments
     }
-    /// 障害が結ばれた、数えたデプロイ（推し量りの障害も含む）。
+    /// 障害の原因になった、数えたデプロイ（推し量りの障害も含む）。
     pub fn failed_deployments(&self) -> i32 {
         self.failed_deployments
     }
-    /// failedDeployments のうち、推し量りの障害だけが結ばれた物。
+    /// failedDeployments のうち、その障害が推し量りの物だけのデプロイ。
     pub fn inferred_failed_deployments(&self) -> i32 {
         self.inferred_failed_deployments
     }
@@ -6196,12 +6196,12 @@ pub mod numbers {
             self.deployments = Some(input);
             self
         }
-        /// 障害が結ばれた、数えたデプロイ（推し量りの障害も含む）。
+        /// 障害の原因になった、数えたデプロイ（推し量りの障害も含む）。
         pub fn failed_deployments(mut self, input: i32) -> Self {
             self.failed_deployments = Some(input);
             self
         }
-        /// failedDeployments のうち、推し量りの障害だけが結ばれた物。
+        /// failedDeployments のうち、その障害が推し量りの物だけのデプロイ。
         pub fn inferred_failed_deployments(mut self, input: i32) -> Self {
             self.inferred_failed_deployments = Some(input);
             self
