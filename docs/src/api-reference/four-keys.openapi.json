@@ -2729,11 +2729,11 @@
           },
           "failedDeployments": {
             "type": "number",
-            "description": "障害が結ばれた、数えたデプロイ（推し量りの障害も含む）。"
+            "description": "障害の原因になった、数えたデプロイ（推し量りの障害も含む）。"
           },
           "inferredFailedDeployments": {
             "type": "number",
-            "description": "failedDeployments のうち、推し量りの障害だけが結ばれた物。"
+            "description": "failedDeployments のうち、その障害が推し量りの物だけのデプロイ。"
           },
           "changes": {
             "type": "number",
