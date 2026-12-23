@@ -34,11 +34,11 @@ image は外に出す物なので、入ってよい物を決めてあり、CI（
 
 | 見る物 | 決まり | 書いてある所 |
 |---|---|---|
-| build の中に入る物 | 名指した source だけ（履歴・CI の設定・試験・手元の file は入れない） | `.dockerignore` |
+| build&nbsp;の中に<wbr>入る物 | 名指した source だけ（履歴・CI の設定・試験・手元の file は入れない） | `.dockerignore` |
 | image の file | binary 1 つ（`four-keys-server`）・空の `/data`・許しの文の `/licenses`（file 5 つ）だけ。layer は 3 枚。CLI は入れない | `ci/image-contents.txt` |
 | 許しの文（`/licenses`） | 第三者の crate の一覧 `four-keys-server.third-party.txt`（cargo-about が build の段で `Cargo.lock` から作る）・Rust の std とその依存の `rust-std-COPYRIGHT.html`（toolchain の `COPYRIGHT-library.html`）・static に入る musl libc の `musl-COPYRIGHT`・LICENSE の file も authors も持たない crate の著作権の行の `third-party-holders.txt`・four-keys の `four-keys-LICENSE`。型どおりの文の crate が、みな authors か著作権の行を持つ | `about.toml`・`about.hbs`・`licenses/`・`ci/check-licenses.sh` |
 | 設定 | 環境変数は DB の path と待ち受けの 2 つだけ。label は `org.opencontainers.image.source`・`version`・`revision` だけ。開ける port は 8080 だけ | `ci/check-image.sh` の頭 |
-| binary の中の字 | home の path・mail の形・秘密の鍵や token の頭が無い。gitleaks も掛ける（source にも） | `ci/scan-binary.sh`・`ci/strings-deny.txt`・`ci/strings-allow.txt` |
+| binary&nbsp;の中の字 | home の path・mail の形・秘密の鍵や token の頭が無い。gitleaks も掛ける（source にも） | `ci/scan-binary.sh`・`ci/strings-deny.txt`・`ci/strings-allow.txt` |
 | 動くか | 空の image の中で起き、外の Host（container の名で来た物も）と browser からの書き込みを断り（断る答えは restJson1 の形）、API（`/api`）で repo を書いて読み返し、止める合図で自分から終わり、同じ volume で起こし直した後も書いた物が読め、出したバージョン（release の digest で名指す）が書いた volume をこの image で開いて読める | `ci/smoke-image.sh <image>` |
 
 - 許しの文の一覧は、build の段で `cargo about generate --frozen --fail` が作る（cargo-about は release の binary を digest で確かめて取る）。許しの式を読めない crate・`about.toml` の clarify の checksum と違う file があれば、build が落ちる。`ci/check-licenses.sh` が落ちたら、その crate の LICENSE の file が crate の中に在れば `about.toml` に clarify を足し、無ければ upstream の LICENSE の著作権の行を `licenses/third-party-holders.txt` に足す。`deny.toml` に許しを足したら、`about.toml` の `accepted` にも足す。
