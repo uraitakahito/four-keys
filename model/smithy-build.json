@@ -45,7 +45,7 @@
           { "name": "デプロイ", "description": "デプロイを記す・並べる・取り消す。" },
           { "name": "障害", "description": "障害を開く・閉じる・並べる・取り消す。" },
           { "name": "数を見る", "description": "Four Keys の数、変更のリードタイム、記し忘れの候補。" },
-          { "name": "取り込み", "description": "GitHub から取った変更・release・image の版・commit を足す（CLI の four-keys sync が使う）。" },
+          { "name": "取り込み", "description": "GitHub から取った変更・release・image のバージョン・commit を足す（CLI の four-keys sync が使う）。" },
           { "name": "動いているか", "description": "サーバーが動いているか。" }
         ]
       }

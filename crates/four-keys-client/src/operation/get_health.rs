@@ -299,7 +299,7 @@ mod get_health_test {
         ::pretty_assertions::assert_eq!(uri.path(), "/healthz", "path was incorrect");
     }
 
-    /// 状態・版・今の時刻を返す
+    /// 状態・バージョン・今の時刻を返す
     /// Test ID: FourKeysGetHealthResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]

@@ -114,7 +114,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Lis
     }
 }
 
-/// デプロイを記す（container を起こし直した側の知らせ・CLI の `four-keys deploy`）。同じ id で同じ中身なら何もしない（送り直しのため）。 版・digest・sha のどれかが要る（merge をデプロイと数える repo は sha だけ）。repo は、名か、repo の image の名・前の名から引く。
+/// デプロイを記す（container を起こし直した側の知らせ・CLI の `four-keys deploy`）。同じ id で同じ中身なら何もしない（送り直しのため）。 バージョン・digest・sha のどれかが要る（merge をデプロイと数える repo は sha だけ）。repo は、名か、repo の image の名・前の名から引く。
 pub struct PutDeployment;
 
 impl ::aws_smithy_http_server::operation::OperationShape for PutDeployment {
@@ -190,7 +190,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Lis
     }
 }
 
-/// 障害を開く（`four-keys incident open`）。壊したデプロイは、版を名指せばそれ、名指さなければ 始まりより前にその repo で最後に動き始めたデプロイに結ぶ。
+/// 障害を開く（`four-keys incident open`）。壊したデプロイは、バージョンを名指せばそれ、名指さなければ 始まりより前にその repo で最後に動き始めたデプロイに結ぶ。
 pub struct OpenIncident;
 
 impl ::aws_smithy_http_server::operation::OperationShape for OpenIncident {
@@ -228,7 +228,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Ope
     }
 }
 
-/// 障害を閉じる（`four-keys incident close`）。直した版を名指せば、その版のデプロイが動き始めた時が終わり。 名指さなければ、閉じた時が終わり。
+/// 障害を閉じる（`four-keys incident close`）。直したバージョンを名指せば、そのバージョンのデプロイが動き始めた時が終わり。 名指さなければ、閉じた時が終わり。
 pub struct CloseIncident;
 
 impl ::aws_smithy_http_server::operation::OperationShape for CloseIncident {
@@ -380,7 +380,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-/// digest だけで起こしたデプロイの版を足す（CLI の sync が ghcr の packages から読んで送る）。 デプロイの行は書き換えず、読む時（数・推し量り・候補・一覧）に、版の無いデプロイの版をこの記録から引く。 同じ digest にもう違う版があれば、前の物を残して conflicts に数える。
+/// digest だけで起こしたデプロイのバージョンを足す（CLI の sync が ghcr の packages から読んで送る）。 デプロイの行は書き換えず、読む時（数・推し量り・候補・一覧）に、バージョンの無いデプロイのバージョンをこの記録から引く。 同じ digest にもう違うバージョンがあれば、前の物を残して conflicts に数える。
 pub struct PutImageVersions;
 
 impl ::aws_smithy_http_server::operation::OperationShape for PutImageVersions {
@@ -532,7 +532,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Get
     }
 }
 
-/// 4 つの数を、repo ごと・週ごと（ISO の週・UTC）と窓の全体で返す。 窓は `from` を含み `to` を含まない。書かなければ、`to` は今の週の終わり（次の月曜）、`from` はその 12 週前。 推し量り（起こし直しの記録が無い release のデプロイ・記し始める前の直しの版の障害）は、既定で変更障害率とデプロイの頻度に入れ、 復元時間には入れない。
+/// 4 つの数を、repo ごと・週ごと（ISO の週・UTC）と窓の全体で返す。 窓は `from` を含み `to` を含まない。書かなければ、`to` は今の週の終わり（次の月曜）、`from` はその 12 週前。 推し量り（起こし直しの記録が無い release のデプロイ・記し始める前の直しのバージョンの障害）は、既定で変更障害率とデプロイの頻度に入れ、 復元時間には入れない。
 pub struct GetMetrics;
 
 impl ::aws_smithy_http_server::operation::OperationShape for GetMetrics {
@@ -722,7 +722,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Voi
     }
 }
 
-/// 記し忘れの候補「直しの版で、記した障害に結ばれていない」（`fix-without-incident`）を、障害でないと記して外す （行を足す。外すのは候補だけで、デプロイの数・リードタイム・変更障害率・復元時間は変えない）。版は、その repo に 記したデプロイのある物だけ（無ければ 404）。同じ版の 2 度目は 409。戻す手は無い（後で障害と分かれば、障害を記せば数に入る）。
+/// 記し忘れの候補「直しのバージョンで、記した障害に結ばれていない」（`fix-without-incident`）を、障害でないと記して外す （行を足す。外すのは候補だけで、デプロイの数・リードタイム・変更障害率・復元時間は変えない）。バージョンは、その repo に 記したデプロイのある物だけ（無ければ 404）。同じバージョンの 2 度目は 409。戻す手は無い（後で障害と分かれば、障害を記せば数に入る）。
 pub struct DismissGap;
 
 impl ::aws_smithy_http_server::operation::OperationShape for DismissGap {

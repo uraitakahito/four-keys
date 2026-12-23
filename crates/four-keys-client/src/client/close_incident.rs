@@ -5,7 +5,7 @@ impl super::Client {
     /// - The fluent builder is configurable:
     ///   - [`number(i64)`](crate::operation::close_incident::builders::CloseIncidentFluentBuilder::number) / [`set_number(Option<i64>)`](crate::operation::close_incident::builders::CloseIncidentFluentBuilder::set_number):<br>required: **true**<br>障害の番号（1 から。server が出す）。<br>
     ///   - [`closed_at(DateTime)`](crate::operation::close_incident::builders::CloseIncidentFluentBuilder::closed_at) / [`set_closed_at(Option<DateTime>)`](crate::operation::close_incident::builders::CloseIncidentFluentBuilder::set_closed_at):<br>required: **false**<br>閉じた時。書かなければ受けた時。<br>
-    ///   - [`version(impl Into<String>)`](crate::operation::close_incident::builders::CloseIncidentFluentBuilder::version) / [`set_version(Option<String>)`](crate::operation::close_incident::builders::CloseIncidentFluentBuilder::set_version):<br>required: **false**<br>直した版。<br>
+    ///   - [`version(impl Into<String>)`](crate::operation::close_incident::builders::CloseIncidentFluentBuilder::version) / [`set_version(Option<String>)`](crate::operation::close_incident::builders::CloseIncidentFluentBuilder::set_version):<br>required: **false**<br>直したバージョン。<br>
     /// - On success, responds with [`CloseIncidentOutput`](crate::operation::close_incident::CloseIncidentOutput) with field(s):
     ///   - [`incident(Incident)`](crate::operation::close_incident::CloseIncidentOutput::incident): (undocumented)
     /// - On failure, responds with [`SdkError<CloseIncidentError>`](crate::operation::close_incident::CloseIncidentError)

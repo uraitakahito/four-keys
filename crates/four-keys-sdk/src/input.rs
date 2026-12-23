@@ -31,7 +31,7 @@ pub struct PutRepoInput {
     pub image: ::std::option::Option<::std::string::String>,
     /// 前の image の名（`usagescope` など）。この名で来たデプロイも、この repo の物とする。
     pub image_aliases: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
-    /// 記し始めた時。これより前の直しの版は、推し量りで障害とする。
+    /// 記し始めた時。これより前の直しのバージョンは、推し量りで障害とする。
     pub recording_since: ::std::option::Option<::aws_smithy_types::DateTime>,
 }
 impl PutRepoInput {
@@ -60,7 +60,7 @@ impl PutRepoInput {
     pub fn image_aliases(&self) -> ::std::option::Option<&[::std::string::String]> {
         self.image_aliases.as_deref()
     }
-    /// 記し始めた時。これより前の直しの版は、推し量りで障害とする。
+    /// 記し始めた時。これより前の直しのバージョンは、推し量りで障害とする。
     pub fn recording_since(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.recording_since.as_ref()
     }
@@ -99,10 +99,10 @@ pub struct PutDeploymentInput {
     pub id: ::std::string::String,
     /// repo の名。書かなければ imageRef の image の名から引く。
     pub repo: ::std::option::Option<::std::string::String>,
-    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
     pub version: ::std::option::Option<::std::string::String>,
     /// image の名指し（`ghcr.io/<owner>
-    /// /&lt;名&gt;:v&lt;版&gt;` か `…@sha256:&lt;64 字&gt;`）。
+    /// /&lt;名&gt;:v&lt;バージョン&gt;` か `…@sha256:&lt;64 字&gt;`）。
     /// </owner>
     pub image_ref: ::std::option::Option<::std::string::String>,
     /// image の digest（`sha256:` と 64 字の小文字の 16 進）。
@@ -124,12 +124,12 @@ impl PutDeploymentInput {
     pub fn repo(&self) -> ::std::option::Option<&str> {
         self.repo.as_deref()
     }
-    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
     pub fn version(&self) -> ::std::option::Option<&str> {
         self.version.as_deref()
     }
     /// image の名指し（`ghcr.io/<owner>
-    /// /&lt;名&gt;:v&lt;版&gt;` か `…@sha256:&lt;64 字&gt;`）。
+    /// /&lt;名&gt;:v&lt;バージョン&gt;` か `…@sha256:&lt;64 字&gt;`）。
     /// </owner>
     pub fn image_ref(&self) -> ::std::option::Option<&str> {
         self.image_ref.as_deref()
@@ -236,7 +236,7 @@ pub struct OpenIncidentInput {
     pub title: ::std::string::String,
     /// 始まり。書かなければ受けた時。
     pub started_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// 壊した版。書かなければ時刻で見立てる。
+    /// 壊したバージョン。書かなければ時刻で見立てる。
     pub version: ::std::option::Option<::std::string::String>,
     /// 送り直しの印（CLI が開くたびに新しく作って付ける）。同じ印の障害がもうあれば、新しく開かずにそれを返す （答えが届く前に時間切れになって打ち直しても、障害を 2 件にしない）。同じ印で repo か題が違えば断る。
     pub client_token: ::std::option::Option<::std::string::String>,
@@ -261,7 +261,7 @@ impl OpenIncidentInput {
     pub fn started_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.started_at.as_ref()
     }
-    /// 壊した版。書かなければ時刻で見立てる。
+    /// 壊したバージョン。書かなければ時刻で見立てる。
     pub fn version(&self) -> ::std::option::Option<&str> {
         self.version.as_deref()
     }
@@ -289,7 +289,7 @@ pub struct CloseIncidentInput {
     pub number: i64,
     /// 閉じた時。書かなければ受けた時。
     pub closed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// 直した版。
+    /// 直したバージョン。
     pub version: ::std::option::Option<::std::string::String>,
 }
 impl CloseIncidentInput {
@@ -301,7 +301,7 @@ impl CloseIncidentInput {
     pub fn closed_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.closed_at.as_ref()
     }
-    /// 直した版。
+    /// 直したバージョン。
     pub fn version(&self) -> ::std::option::Option<&str> {
         self.version.as_deref()
     }
@@ -811,7 +811,7 @@ pub struct DismissGapInput {
     pub owner: ::std::string::String,
     /// GitHub の repo の名（owner を除く）。
     pub name: ::std::string::String,
-    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
     pub version: ::std::string::String,
     /// 取り消しの訳。
     pub reason: ::std::string::String,
@@ -827,7 +827,7 @@ impl DismissGapInput {
         use std::ops::Deref;
         self.name.deref()
     }
-    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
     pub fn version(&self) -> &str {
         use std::ops::Deref;
         self.version.deref()
@@ -1057,7 +1057,7 @@ pub(crate) mod put_repo_input_internal {
             self.image_aliases = input.map(|v| v.into());
             self
         }
-        /// 記し始めた時。これより前の直しの版は、推し量りで障害とする。
+        /// 記し始めた時。これより前の直しのバージョンは、推し量りで障害とする。
         pub(crate) fn set_recording_since(
             mut self,
             input: Option<impl ::std::convert::Into<::aws_smithy_types::DateTime>>,
@@ -1196,7 +1196,7 @@ pub mod put_repo_input {
             self.image_aliases = input;
             self
         }
-        /// 記し始めた時。これより前の直しの版は、推し量りで障害とする。
+        /// 記し始めた時。これより前の直しのバージョンは、推し量りで障害とする。
         pub fn recording_since(
             mut self,
             input: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -1424,7 +1424,7 @@ pub(crate) mod put_deployment_input_internal {
             self.repo = input.map(|v| v.into());
             self
         }
-        /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+        /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
         pub(crate) fn set_version(
             mut self,
             input: Option<
@@ -1435,7 +1435,7 @@ pub(crate) mod put_deployment_input_internal {
             self
         }
         /// image の名指し（`ghcr.io/<owner>
-        /// /&lt;名&gt;:v&lt;版&gt;` か `…@sha256:&lt;64 字&gt;`）。
+        /// /&lt;名&gt;:v&lt;バージョン&gt;` か `…@sha256:&lt;64 字&gt;`）。
         /// </owner>
         pub(crate) fn set_image_ref(
             mut self,
@@ -1622,13 +1622,13 @@ pub mod put_deployment_input {
             self.repo = input;
             self
         }
-        /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+        /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
         pub fn version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.version = input;
             self
         }
         /// image の名指し（`ghcr.io/<owner>
-        /// /&lt;名&gt;:v&lt;版&gt;` か `…@sha256:&lt;64 字&gt;`）。
+        /// /&lt;名&gt;:v&lt;バージョン&gt;` か `…@sha256:&lt;64 字&gt;`）。
         /// </owner>
         pub fn image_ref(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.image_ref = input;
@@ -2086,7 +2086,7 @@ pub(crate) mod open_incident_input_internal {
             self.started_at = input.map(|v| v.into());
             self
         }
-        /// 壊した版。書かなければ時刻で見立てる。
+        /// 壊したバージョン。書かなければ時刻で見立てる。
         pub(crate) fn set_version(
             mut self,
             input: Option<
@@ -2230,7 +2230,7 @@ pub mod open_incident_input {
             self.started_at = input;
             self
         }
-        /// 壊した版。書かなければ時刻で見立てる。
+        /// 壊したバージョン。書かなければ時刻で見立てる。
         pub fn version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.version = input;
             self
@@ -2364,7 +2364,7 @@ pub(crate) mod close_incident_input_internal {
             self.closed_at = input.map(|v| v.into());
             self
         }
-        /// 直した版。
+        /// 直したバージョン。
         pub(crate) fn set_version(
             mut self,
             input: Option<
@@ -2456,7 +2456,7 @@ pub mod close_incident_input {
             self.closed_at = input;
             self
         }
-        /// 直した版。
+        /// 直したバージョン。
         pub fn version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.version = input;
             self
@@ -5557,7 +5557,7 @@ pub(crate) mod dismiss_gap_input_internal {
             self.name = Some(input.into());
             self
         }
-        /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+        /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
         pub(crate) fn set_version(
             mut self,
             input: impl ::std::convert::Into<
@@ -5698,7 +5698,7 @@ pub mod dismiss_gap_input {
             self.name = Some(input);
             self
         }
-        /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+        /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
         pub fn version(mut self, input: ::std::string::String) -> Self {
             self.version = Some(input);
             self

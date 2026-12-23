@@ -22,7 +22,7 @@ impl crate::operation::put_deployment::builders::PutDeploymentInputBuilder {
 }
 /// Fluent builder constructing a request to `PutDeployment`.
 ///
-/// デプロイを記す（container を起こし直した側の知らせ・CLI の `four-keys deploy`）。同じ id で同じ中身なら何もしない（送り直しのため）。 版・digest・sha のどれかが要る（merge をデプロイと数える repo は sha だけ）。repo は、名か、repo の image の名・前の名から引く。
+/// デプロイを記す（container を起こし直した側の知らせ・CLI の `four-keys deploy`）。同じ id で同じ中身なら何もしない（送り直しのため）。 バージョン・digest・sha のどれかが要る（merge をデプロイと数える repo は sha だけ）。repo は、名か、repo の image の名・前の名から引く。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct PutDeploymentFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -145,36 +145,36 @@ impl PutDeploymentFluentBuilder {
     pub fn get_repo(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_repo()
     }
-    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
     pub fn version(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.version(input.into());
         self
     }
-    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
     pub fn set_version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_version(input);
         self
     }
-    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
     pub fn get_version(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_version()
     }
     /// image の名指し（`ghcr.io/<owner>
-    /// /&lt;名&gt;:v&lt;版&gt;` か `…@sha256:&lt;64 字&gt;`）。
+    /// /&lt;名&gt;:v&lt;バージョン&gt;` か `…@sha256:&lt;64 字&gt;`）。
     /// </owner>
     pub fn image_ref(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.image_ref(input.into());
         self
     }
     /// image の名指し（`ghcr.io/<owner>
-    /// /&lt;名&gt;:v&lt;版&gt;` か `…@sha256:&lt;64 字&gt;`）。
+    /// /&lt;名&gt;:v&lt;バージョン&gt;` か `…@sha256:&lt;64 字&gt;`）。
     /// </owner>
     pub fn set_image_ref(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_image_ref(input);
         self
     }
     /// image の名指し（`ghcr.io/<owner>
-    /// /&lt;名&gt;:v&lt;版&gt;` か `…@sha256:&lt;64 字&gt;`）。
+    /// /&lt;名&gt;:v&lt;バージョン&gt;` か `…@sha256:&lt;64 字&gt;`）。
     /// </owner>
     pub fn get_image_ref(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_image_ref()

@@ -14,7 +14,7 @@ pub struct OpenIncidentInput {
     pub title: ::std::option::Option<::std::string::String>,
     /// 始まり。書かなければ受けた時。
     pub started_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// 壊した版。書かなければ時刻で見立てる。
+    /// 壊したバージョン。書かなければ時刻で見立てる。
     pub version: ::std::option::Option<::std::string::String>,
     /// 送り直しの印（CLI が開くたびに新しく作って付ける）。同じ印の障害がもうあれば、新しく開かずにそれを返す （答えが届く前に時間切れになって打ち直しても、障害を 2 件にしない）。同じ印で repo か題が違えば断る。
     pub client_token: ::std::option::Option<::std::string::String>,
@@ -37,7 +37,7 @@ impl OpenIncidentInput {
     pub fn started_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.started_at.as_ref()
     }
-    /// 壊した版。書かなければ時刻で見立てる。
+    /// 壊したバージョン。書かなければ時刻で見立てる。
     pub fn version(&self) -> ::std::option::Option<&str> {
         self.version.as_deref()
     }
@@ -128,17 +128,17 @@ impl OpenIncidentInputBuilder {
     pub fn get_started_at(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
         &self.started_at
     }
-    /// 壊した版。書かなければ時刻で見立てる。
+    /// 壊したバージョン。書かなければ時刻で見立てる。
     pub fn version(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.version = ::std::option::Option::Some(input.into());
         self
     }
-    /// 壊した版。書かなければ時刻で見立てる。
+    /// 壊したバージョン。書かなければ時刻で見立てる。
     pub fn set_version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.version = input;
         self
     }
-    /// 壊した版。書かなければ時刻で見立てる。
+    /// 壊したバージョン。書かなければ時刻で見立てる。
     pub fn get_version(&self) -> &::std::option::Option<::std::string::String> {
         &self.version
     }

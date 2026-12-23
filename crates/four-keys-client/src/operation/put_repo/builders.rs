@@ -203,12 +203,12 @@ impl PutRepoFluentBuilder {
     ) -> &::std::option::Option<::std::vec::Vec<::std::string::String>> {
         self.inner.get_image_aliases()
     }
-    /// 記し始めた時。これより前の直しの版は、推し量りで障害とする。
+    /// 記し始めた時。これより前の直しのバージョンは、推し量りで障害とする。
     pub fn recording_since(mut self, input: ::aws_smithy_types::DateTime) -> Self {
         self.inner = self.inner.recording_since(input);
         self
     }
-    /// 記し始めた時。これより前の直しの版は、推し量りで障害とする。
+    /// 記し始めた時。これより前の直しのバージョンは、推し量りで障害とする。
     pub fn set_recording_since(
         mut self,
         input: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -216,7 +216,7 @@ impl PutRepoFluentBuilder {
         self.inner = self.inner.set_recording_since(input);
         self
     }
-    /// 記し始めた時。これより前の直しの版は、推し量りで障害とする。
+    /// 記し始めた時。これより前の直しのバージョンは、推し量りで障害とする。
     pub fn get_recording_since(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
         self.inner.get_recording_since()
     }

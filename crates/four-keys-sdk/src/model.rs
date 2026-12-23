@@ -552,7 +552,7 @@ mod test_repo_name {
     }
 }
 
-/// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+/// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`Version::try_from`] to construct values of this type.
@@ -649,7 +649,7 @@ mod test_version {
 }
 
 /// image の名指し（`ghcr.io/<owner>
-/// /&lt;名&gt;:v&lt;版&gt;` か `…@sha256:&lt;64 字&gt;`）。
+/// /&lt;名&gt;:v&lt;バージョン&gt;` か `…@sha256:&lt;64 字&gt;`）。
 /// </owner>
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
@@ -1029,10 +1029,10 @@ pub struct Deployment {
     /// </name>
     /// </owner>
     pub repo: ::std::string::String,
-    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
     pub version: ::std::option::Option<::std::string::String>,
     /// image の名指し（`ghcr.io/<owner>
-    /// /&lt;名&gt;:v&lt;版&gt;` か `…@sha256:&lt;64 字&gt;`）。
+    /// /&lt;名&gt;:v&lt;バージョン&gt;` か `…@sha256:&lt;64 字&gt;`）。
     /// </owner>
     pub image_ref: ::std::option::Option<::std::string::String>,
     /// image の digest（`sha256:` と 64 字の小文字の 16 進）。
@@ -1062,12 +1062,12 @@ impl Deployment {
         use std::ops::Deref;
         self.repo.deref()
     }
-    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
     pub fn version(&self) -> ::std::option::Option<&str> {
         self.version.as_deref()
     }
     /// image の名指し（`ghcr.io/<owner>
-    /// /&lt;名&gt;:v&lt;版&gt;` か `…@sha256:&lt;64 字&gt;`）。
+    /// /&lt;名&gt;:v&lt;バージョン&gt;` か `…@sha256:&lt;64 字&gt;`）。
     /// </owner>
     pub fn image_ref(&self) -> ::std::option::Option<&str> {
         self.image_ref.as_deref()
@@ -1432,15 +1432,15 @@ pub struct Incident {
     pub title: ::std::string::String,
     /// 時刻（RFC 3339）。
     pub started_at: ::aws_smithy_types::DateTime,
-    /// 開く時に名指した壊した版。
+    /// 開く時に名指した壊したバージョン。
     pub version: ::std::option::Option<::std::string::String>,
-    /// 壊したデプロイの見立て（名指した版のデプロイか、始まりより前の最後のデプロイ。無ければ空）。
+    /// 壊したデプロイの見立て（名指したバージョンのデプロイか、始まりより前の最後のデプロイ。無ければ空）。
     pub caused_by: ::std::option::Option<crate::model::Deployment>,
     /// 時刻（RFC 3339）。
     pub closed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// 閉じる時に名指した直した版。
+    /// 閉じる時に名指した直したバージョン。
     pub fixed_version: ::std::option::Option<::std::string::String>,
-    /// 終わり（直した版のデプロイの始まりか、閉じた時）。開いている間は空。
+    /// 終わり（直したバージョンのデプロイの始まりか、閉じた時）。開いている間は空。
     pub ended_at: ::std::option::Option<::aws_smithy_types::DateTime>,
 }
 impl Incident {
@@ -1467,11 +1467,11 @@ impl Incident {
     pub fn started_at(&self) -> &::aws_smithy_types::DateTime {
         &self.started_at
     }
-    /// 開く時に名指した壊した版。
+    /// 開く時に名指した壊したバージョン。
     pub fn version(&self) -> ::std::option::Option<&str> {
         self.version.as_deref()
     }
-    /// 壊したデプロイの見立て（名指した版のデプロイか、始まりより前の最後のデプロイ。無ければ空）。
+    /// 壊したデプロイの見立て（名指したバージョンのデプロイか、始まりより前の最後のデプロイ。無ければ空）。
     pub fn caused_by(&self) -> ::std::option::Option<&crate::model::Deployment> {
         self.caused_by.as_ref()
     }
@@ -1479,11 +1479,11 @@ impl Incident {
     pub fn closed_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.closed_at.as_ref()
     }
-    /// 閉じる時に名指した直した版。
+    /// 閉じる時に名指した直したバージョン。
     pub fn fixed_version(&self) -> ::std::option::Option<&str> {
         self.fixed_version.as_deref()
     }
-    /// 終わり（直した版のデプロイの始まりか、閉じた時）。開いている間は空。
+    /// 終わり（直したバージョンのデプロイの始まりか、閉じた時）。開いている間は空。
     pub fn ended_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.ended_at.as_ref()
     }
@@ -2088,14 +2088,14 @@ impl Release {
     }
 }
 
-/// image の digest の版（ghcr の packages の記録の、版と読める tag）。repo と digest で 1 件。
+/// image の digest のバージョン（ghcr の packages の記録の、バージョンと読める tag）。repo と digest で 1 件。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct ImageVersion {
     /// image の digest（`sha256:` と 64 字の小文字の 16 進）。
     pub digest: ::std::string::String,
-    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
     pub version: ::std::string::String,
 }
 impl ImageVersion {
@@ -2104,7 +2104,7 @@ impl ImageVersion {
         use std::ops::Deref;
         self.digest.deref()
     }
-    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
     pub fn version(&self) -> &str {
         use std::ops::Deref;
         self.version.deref()
@@ -2364,17 +2364,17 @@ pub struct Gap {
     /// </name>
     /// </owner>
     pub repo: ::std::string::String,
-    /// 候補の種類: `fix-without-incident`（直しの版のデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（版の読めないデプロイ）。
+    /// 候補の種類: `fix-without-incident`（直しのバージョンのデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（バージョンの読めないデプロイ）。
     pub kind: ::std::string::String,
     /// デプロイが動き始めた時か、障害の始まり。
     pub at: ::aws_smithy_types::DateTime,
     /// 送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。
     pub deployment_id: ::std::option::Option<::std::string::String>,
-    /// 版（直しの版の候補）か digest（版の読めない候補）。
+    /// バージョン（直しのバージョンの候補）か digest（バージョンの読めない候補）。
     pub what: ::std::option::Option<::std::string::String>,
     /// 障害の番号（閉じていない候補）。
     pub incident: ::std::option::Option<i64>,
-    /// 前の版（直しの版の候補。障害を開く時に名指す版）。
+    /// 前のバージョン（直しのバージョンの候補。障害を開く時に名指すバージョン）。
     pub previous_version: ::std::option::Option<::std::string::String>,
 }
 impl Gap {
@@ -2388,7 +2388,7 @@ impl Gap {
         use std::ops::Deref;
         self.repo.deref()
     }
-    /// 候補の種類: `fix-without-incident`（直しの版のデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（版の読めないデプロイ）。
+    /// 候補の種類: `fix-without-incident`（直しのバージョンのデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（バージョンの読めないデプロイ）。
     pub fn kind(&self) -> &str {
         use std::ops::Deref;
         self.kind.deref()
@@ -2401,7 +2401,7 @@ impl Gap {
     pub fn deployment_id(&self) -> ::std::option::Option<&str> {
         self.deployment_id.as_deref()
     }
-    /// 版（直しの版の候補）か digest（版の読めない候補）。
+    /// バージョン（直しのバージョンの候補）か digest（バージョンの読めない候補）。
     pub fn what(&self) -> ::std::option::Option<&str> {
         self.what.as_deref()
     }
@@ -2409,7 +2409,7 @@ impl Gap {
     pub fn incident(&self) -> ::std::option::Option<i64> {
         self.incident
     }
-    /// 前の版（直しの版の候補。障害を開く時に名指す版）。
+    /// 前のバージョン（直しのバージョンの候補。障害を開く時に名指すバージョン）。
     pub fn previous_version(&self) -> ::std::option::Option<&str> {
         self.previous_version.as_deref()
     }
@@ -2424,7 +2424,7 @@ impl Gap {
 /// 数（週 1 つ、か窓の全体）。中央値は時間。元が無ければ空。
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct Numbers {
-    /// 数えたデプロイ（container の repo は、前と違う版が動き始めた時だけ）。
+    /// 数えたデプロイ（container の repo は、前と違うバージョンが動き始めた時だけ）。
     pub deployments: i32,
     /// 障害の原因になった、数えたデプロイ（推し量りの障害も含む）。
     pub failed_deployments: i32,
@@ -2450,7 +2450,7 @@ pub struct Numbers {
     pub recovery_median_hours: ::std::option::Option<f64>,
 }
 impl Numbers {
-    /// 数えたデプロイ（container の repo は、前と違う版が動き始めた時だけ）。
+    /// 数えたデプロイ（container の repo は、前と違うバージョンが動き始めた時だけ）。
     pub fn deployments(&self) -> i32 {
         self.deployments
     }
@@ -2545,7 +2545,7 @@ impl Levels {
     }
 }
 
-/// 候補の種類: `fix-without-incident`（直しの版のデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（版の読めないデプロイ）。
+/// 候補の種類: `fix-without-incident`（直しのバージョンのデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（バージョンの読めないデプロイ）。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`GapKindName::try_from`] to construct values of this type.
@@ -3389,13 +3389,13 @@ pub mod deployment {
             self.repo = Some(input);
             self
         }
-        /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+        /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
         pub fn version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.version = input;
             self
         }
         /// image の名指し（`ghcr.io/<owner>
-        /// /&lt;名&gt;:v&lt;版&gt;` か `…@sha256:&lt;64 字&gt;`）。
+        /// /&lt;名&gt;:v&lt;バージョン&gt;` か `…@sha256:&lt;64 字&gt;`）。
         /// </owner>
         pub fn image_ref(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.image_ref = input;
@@ -3674,12 +3674,12 @@ pub mod incident {
             self.started_at = Some(input);
             self
         }
-        /// 開く時に名指した壊した版。
+        /// 開く時に名指した壊したバージョン。
         pub fn version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.version = input;
             self
         }
-        /// 壊したデプロイの見立て（名指した版のデプロイか、始まりより前の最後のデプロイ。無ければ空）。
+        /// 壊したデプロイの見立て（名指したバージョンのデプロイか、始まりより前の最後のデプロイ。無ければ空）。
         pub fn caused_by(mut self, input: ::std::option::Option<crate::model::Deployment>) -> Self {
             self.caused_by = input;
             self
@@ -3692,7 +3692,7 @@ pub mod incident {
             self.closed_at = input;
             self
         }
-        /// 閉じる時に名指した直した版。
+        /// 閉じる時に名指した直したバージョン。
         pub fn fixed_version(
             mut self,
             input: ::std::option::Option<::std::string::String>,
@@ -3700,7 +3700,7 @@ pub mod incident {
             self.fixed_version = input;
             self
         }
-        /// 終わり（直した版のデプロイの始まりか、閉じた時）。開いている間は空。
+        /// 終わり（直したバージョンのデプロイの始まりか、閉じた時）。開いている間は空。
         pub fn ended_at(
             mut self,
             input: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -5459,7 +5459,7 @@ pub(crate) mod image_version_internal {
             self.digest = Some(input.into());
             self
         }
-        /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+        /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
         pub(crate) fn set_version(
             mut self,
             input: impl ::std::convert::Into<
@@ -5551,7 +5551,7 @@ pub mod image_version {
             self.digest = Some(input);
             self
         }
-        /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+        /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
         pub fn version(mut self, input: ::std::string::String) -> Self {
             self.version = Some(input);
             self
@@ -6079,7 +6079,7 @@ pub mod gap {
             self.repo = Some(input);
             self
         }
-        /// 候補の種類: `fix-without-incident`（直しの版のデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（版の読めないデプロイ）。
+        /// 候補の種類: `fix-without-incident`（直しのバージョンのデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（バージョンの読めないデプロイ）。
         pub fn kind(mut self, input: ::std::string::String) -> Self {
             self.kind = Some(input);
             self
@@ -6097,7 +6097,7 @@ pub mod gap {
             self.deployment_id = input;
             self
         }
-        /// 版（直しの版の候補）か digest（版の読めない候補）。
+        /// バージョン（直しのバージョンの候補）か digest（バージョンの読めない候補）。
         pub fn what(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.what = input;
             self
@@ -6107,7 +6107,7 @@ pub mod gap {
             self.incident = input;
             self
         }
-        /// 前の版（直しの版の候補。障害を開く時に名指す版）。
+        /// 前のバージョン（直しのバージョンの候補。障害を開く時に名指すバージョン）。
         pub fn previous_version(
             mut self,
             input: ::std::option::Option<::std::string::String>,
@@ -6191,7 +6191,7 @@ pub mod numbers {
         pub(crate) recovery_median_hours: ::std::option::Option<f64>,
     }
     impl Builder {
-        /// 数えたデプロイ（container の repo は、前と違う版が動き始めた時だけ）。
+        /// 数えたデプロイ（container の repo は、前と違うバージョンが動き始めた時だけ）。
         pub fn deployments(mut self, input: i32) -> Self {
             self.deployments = Some(input);
             self

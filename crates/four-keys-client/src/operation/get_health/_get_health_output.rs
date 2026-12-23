@@ -5,7 +5,7 @@
 pub struct GetHealthOutput {
     /// いつも `ok`。
     pub status: ::std::string::String,
-    /// four-keys の版。
+    /// four-keys のバージョン。
     pub version: ::std::string::String,
     /// four-keys の今の時刻。
     pub now: ::aws_smithy_types::DateTime,
@@ -16,7 +16,7 @@ impl GetHealthOutput {
         use std::ops::Deref;
         self.status.deref()
     }
-    /// four-keys の版。
+    /// four-keys のバージョン。
     pub fn version(&self) -> &str {
         use std::ops::Deref;
         self.version.deref()
@@ -59,18 +59,18 @@ impl GetHealthOutputBuilder {
     pub fn get_status(&self) -> &::std::option::Option<::std::string::String> {
         &self.status
     }
-    /// four-keys の版。
+    /// four-keys のバージョン。
     /// This field is required.
     pub fn version(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.version = ::std::option::Option::Some(input.into());
         self
     }
-    /// four-keys の版。
+    /// four-keys のバージョン。
     pub fn set_version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.version = input;
         self
     }
-    /// four-keys の版。
+    /// four-keys のバージョン。
     pub fn get_version(&self) -> &::std::option::Option<::std::string::String> {
         &self.version
     }

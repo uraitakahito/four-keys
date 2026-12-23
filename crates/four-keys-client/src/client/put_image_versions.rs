@@ -9,7 +9,7 @@ impl super::Client {
     /// - On success, responds with [`PutImageVersionsOutput`](crate::operation::put_image_versions::PutImageVersionsOutput) with field(s):
     ///   - [`added(i32)`](crate::operation::put_image_versions::PutImageVersionsOutput::added): (undocumented)
     ///   - [`known(i32)`](crate::operation::put_image_versions::PutImageVersionsOutput::known): (undocumented)
-    ///   - [`conflicts(i32)`](crate::operation::put_image_versions::PutImageVersionsOutput::conflicts): 同じ digest に、もう違う版があった数。
+    ///   - [`conflicts(i32)`](crate::operation::put_image_versions::PutImageVersionsOutput::conflicts): 同じ digest に、もう違うバージョンがあった数。
     /// - On failure, responds with [`SdkError<PutImageVersionsError>`](crate::operation::put_image_versions::PutImageVersionsError)
     pub fn put_image_versions(
         &self,

@@ -10,17 +10,17 @@ pub struct Gap {
     /// </name>
     /// </owner>
     pub repo: ::std::string::String,
-    /// 候補の種類: `fix-without-incident`（直しの版のデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（版の読めないデプロイ）。
+    /// 候補の種類: `fix-without-incident`（直しのバージョンのデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（バージョンの読めないデプロイ）。
     pub kind: ::std::string::String,
     /// デプロイが動き始めた時か、障害の始まり。
     pub at: ::aws_smithy_types::DateTime,
     /// 送り手が決めるデプロイの id（2 度送っても 1 件にするため）。英数字・`-`・`.`・`_`・`:` で 128 字まで。
     pub deployment_id: ::std::option::Option<::std::string::String>,
-    /// 版（直しの版の候補）か digest（版の読めない候補）。
+    /// バージョン（直しのバージョンの候補）か digest（バージョンの読めない候補）。
     pub what: ::std::option::Option<::std::string::String>,
     /// 障害の番号（閉じていない候補）。
     pub incident: ::std::option::Option<i64>,
-    /// 前の版（直しの版の候補。障害を開く時に名指す版）。
+    /// 前のバージョン（直しのバージョンの候補。障害を開く時に名指すバージョン）。
     pub previous_version: ::std::option::Option<::std::string::String>,
 }
 impl Gap {
@@ -34,7 +34,7 @@ impl Gap {
         use std::ops::Deref;
         self.repo.deref()
     }
-    /// 候補の種類: `fix-without-incident`（直しの版のデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（版の読めないデプロイ）。
+    /// 候補の種類: `fix-without-incident`（直しのバージョンのデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（バージョンの読めないデプロイ）。
     pub fn kind(&self) -> &str {
         use std::ops::Deref;
         self.kind.deref()
@@ -47,7 +47,7 @@ impl Gap {
     pub fn deployment_id(&self) -> ::std::option::Option<&str> {
         self.deployment_id.as_deref()
     }
-    /// 版（直しの版の候補）か digest（版の読めない候補）。
+    /// バージョン（直しのバージョンの候補）か digest（バージョンの読めない候補）。
     pub fn what(&self) -> ::std::option::Option<&str> {
         self.what.as_deref()
     }
@@ -55,7 +55,7 @@ impl Gap {
     pub fn incident(&self) -> ::std::option::Option<i64> {
         self.incident
     }
-    /// 前の版（直しの版の候補。障害を開く時に名指す版）。
+    /// 前のバージョン（直しのバージョンの候補。障害を開く時に名指すバージョン）。
     pub fn previous_version(&self) -> ::std::option::Option<&str> {
         self.previous_version.as_deref()
     }
@@ -112,18 +112,18 @@ impl GapBuilder {
     pub fn get_repo(&self) -> &::std::option::Option<::std::string::String> {
         &self.repo
     }
-    /// 候補の種類: `fix-without-incident`（直しの版のデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（版の読めないデプロイ）。
+    /// 候補の種類: `fix-without-incident`（直しのバージョンのデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（バージョンの読めないデプロイ）。
     /// This field is required.
     pub fn kind(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.kind = ::std::option::Option::Some(input.into());
         self
     }
-    /// 候補の種類: `fix-without-incident`（直しの版のデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（版の読めないデプロイ）。
+    /// 候補の種類: `fix-without-incident`（直しのバージョンのデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（バージョンの読めないデプロイ）。
     pub fn set_kind(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.kind = input;
         self
     }
-    /// 候補の種類: `fix-without-incident`（直しの版のデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（版の読めないデプロイ）。
+    /// 候補の種類: `fix-without-incident`（直しのバージョンのデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても 閉じていない障害）・`unknown-version`（バージョンの読めないデプロイ）。
     pub fn get_kind(&self) -> &::std::option::Option<::std::string::String> {
         &self.kind
     }
@@ -162,17 +162,17 @@ impl GapBuilder {
     pub fn get_deployment_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.deployment_id
     }
-    /// 版（直しの版の候補）か digest（版の読めない候補）。
+    /// バージョン（直しのバージョンの候補）か digest（バージョンの読めない候補）。
     pub fn what(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.what = ::std::option::Option::Some(input.into());
         self
     }
-    /// 版（直しの版の候補）か digest（版の読めない候補）。
+    /// バージョン（直しのバージョンの候補）か digest（バージョンの読めない候補）。
     pub fn set_what(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.what = input;
         self
     }
-    /// 版（直しの版の候補）か digest（版の読めない候補）。
+    /// バージョン（直しのバージョンの候補）か digest（バージョンの読めない候補）。
     pub fn get_what(&self) -> &::std::option::Option<::std::string::String> {
         &self.what
     }
@@ -190,7 +190,7 @@ impl GapBuilder {
     pub fn get_incident(&self) -> &::std::option::Option<i64> {
         &self.incident
     }
-    /// 前の版（直しの版の候補。障害を開く時に名指す版）。
+    /// 前のバージョン（直しのバージョンの候補。障害を開く時に名指すバージョン）。
     pub fn previous_version(
         mut self,
         input: impl ::std::convert::Into<::std::string::String>,
@@ -198,7 +198,7 @@ impl GapBuilder {
         self.previous_version = ::std::option::Option::Some(input.into());
         self
     }
-    /// 前の版（直しの版の候補。障害を開く時に名指す版）。
+    /// 前のバージョン（直しのバージョンの候補。障害を開く時に名指すバージョン）。
     pub fn set_previous_version(
         mut self,
         input: ::std::option::Option<::std::string::String>,
@@ -206,7 +206,7 @@ impl GapBuilder {
         self.previous_version = input;
         self
     }
-    /// 前の版（直しの版の候補。障害を開く時に名指す版）。
+    /// 前のバージョン（直しのバージョンの候補。障害を開く時に名指すバージョン）。
     pub fn get_previous_version(&self) -> &::std::option::Option<::std::string::String> {
         &self.previous_version
     }

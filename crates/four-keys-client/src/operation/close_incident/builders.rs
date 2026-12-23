@@ -22,7 +22,7 @@ impl crate::operation::close_incident::builders::CloseIncidentInputBuilder {
 }
 /// Fluent builder constructing a request to `CloseIncident`.
 ///
-/// 障害を閉じる（`four-keys incident close`）。直した版を名指せば、その版のデプロイが動き始めた時が終わり。 名指さなければ、閉じた時が終わり。
+/// 障害を閉じる（`four-keys incident close`）。直したバージョンを名指せば、そのバージョンのデプロイが動き始めた時が終わり。 名指さなければ、閉じた時が終わり。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct CloseIncidentFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -148,17 +148,17 @@ impl CloseIncidentFluentBuilder {
     pub fn get_closed_at(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
         self.inner.get_closed_at()
     }
-    /// 直した版。
+    /// 直したバージョン。
     pub fn version(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.version(input.into());
         self
     }
-    /// 直した版。
+    /// 直したバージョン。
     pub fn set_version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_version(input);
         self
     }
-    /// 直した版。
+    /// 直したバージョン。
     pub fn get_version(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_version()
     }

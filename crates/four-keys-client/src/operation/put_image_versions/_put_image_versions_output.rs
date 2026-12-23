@@ -7,7 +7,7 @@ pub struct PutImageVersionsOutput {
     pub added: i32,
     #[allow(missing_docs)] // documentation missing in model
     pub known: i32,
-    /// 同じ digest に、もう違う版があった数。
+    /// 同じ digest に、もう違うバージョンがあった数。
     pub conflicts: i32,
 }
 impl PutImageVersionsOutput {
@@ -19,7 +19,7 @@ impl PutImageVersionsOutput {
     pub fn known(&self) -> i32 {
         self.known
     }
-    /// 同じ digest に、もう違う版があった数。
+    /// 同じ digest に、もう違うバージョンがあった数。
     pub fn conflicts(&self) -> i32 {
         self.conflicts
     }
@@ -73,18 +73,18 @@ impl PutImageVersionsOutputBuilder {
     pub fn get_known(&self) -> &::std::option::Option<i32> {
         &self.known
     }
-    /// 同じ digest に、もう違う版があった数。
+    /// 同じ digest に、もう違うバージョンがあった数。
     /// This field is required.
     pub fn conflicts(mut self, input: i32) -> Self {
         self.conflicts = ::std::option::Option::Some(input);
         self
     }
-    /// 同じ digest に、もう違う版があった数。
+    /// 同じ digest に、もう違うバージョンがあった数。
     pub fn set_conflicts(mut self, input: ::std::option::Option<i32>) -> Self {
         self.conflicts = input;
         self
     }
-    /// 同じ digest に、もう違う版があった数。
+    /// 同じ digest に、もう違うバージョンがあった数。
     pub fn get_conflicts(&self) -> &::std::option::Option<i32> {
         &self.conflicts
     }
