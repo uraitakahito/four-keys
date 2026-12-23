@@ -1,0 +1,18 @@
+/* 本の表の見え方。docs/book.toml の additional-css。 */
+
+/* 1 列目（「変更のリードタイム」などの短い名）を、語の途中で折り返さない。何もしないと、browser は隣の列の長い文に幅を回し、
+   日本語はどの字の間でも折れるので、1 列目が 5 字ほどまで縮む。
+   長い 1 列目（文に近い物）が隣の列を狭めすぎないよう、10 字の幅で止める（止めた物は、読点か、無ければ字の間で折る）。
+   code の入った 1 列目（命令・file の名）は、mdBook の既定のまま。 */
+.content table tr > :first-child:not(:has(code)) {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    max-width: 10em;
+}
+
+/* 狭い画面（電話）では、欄の左右の空きを詰めて、字に幅を回す（mdBook の既定は 20px）。 */
+@media (max-width: 600px) {
+    .content table :is(th, td) {
+        padding-inline: 8px;
+    }
+}
