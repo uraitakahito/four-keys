@@ -15,20 +15,20 @@
 | 書き方 | `cargo fmt --all --check` | push の前と CI |
 | lint | `cargo clippy --locked --all-targets -- -D warnings` | push の前と CI |
 | 試験 | `cargo test --locked` | push の前と CI |
-| 骨の protocol の試験 | `cargo test --locked -p four_keys_sdk` | CI |
-| 定義と生成物が合うか | `ci/gen.sh --check` | CI（Smithy の CLI と生成器の jar を取るので、push の前には流さない） |
-| 定義が壊す形に変わっていないか | `ci/gen.sh --diff`（tag の `model/` を取り出して比べる）・`ci/test-gen-diff.sh`（必須の項目を足す・型を替える・操作を外すを止めるか）。わざと壊す時は、同じ PR で `Cargo.toml` のバージョンの大きい数（0.x の間は 2 つ目の数）を上げる（上げていれば比べずに通す） | CI（release の tag が出てから効く） |
+| 骨の protocol&nbsp;の<wbr>試験 | `cargo test --locked -p four_keys_sdk` | CI |
+| 定義と生成物が<wbr>合うか | `ci/gen.sh --check` | CI（Smithy の CLI と生成器の jar を取るので、push の前には流さない） |
+| 定義が壊す形に<wbr>変わっていないか | `ci/gen.sh --diff`（tag の `model/` を取り出して比べる）・`ci/test-gen-diff.sh`（必須の項目を足す・型を替える・操作を外すを止めるか）。わざと壊す時は、同じ PR で `Cargo.toml` のバージョンの大きい数（0.x の間は 2 つ目の数）を上げる（上げていれば比べずに通す） | CI（release の tag が出てから効く） |
 | 表は足すだけ | `ci/check-sql.sh`（server の source と移行の SQL に、行を書き替える・消す SQL と trigger を外す SQL が無いか）・`ci/test-check-sql.sh`（見張りが当てるか） | push の前と CI |
-| 出した移行を替えていない | `ci/check-migrations.sh`（最新の release の tag の `crates/server/migrations/` の file が今も同じ中身か。足すのはよい）・`ci/test-check-migrations.sh`（見張りが当てるか） | push の前と CI（tag を比べるので、CI は履歴をみな取る） |
-| tag とバージョンの突き合わせ | `ci/test-check-release-version.sh`（release の workflow が使う `ci/check-release-version.sh` の試験） | push の前と CI |
-| 同じ tag の image が無いかの確かめ | `ci/test-check-image-absent.sh`（release の workflow が使う `ci/check-image-absent.sh` の試験） | push の前と CI |
+| 出した移行を<wbr>替えていない | `ci/check-migrations.sh`（最新の release の tag の `crates/server/migrations/` の file が今も同じ中身か。足すのはよい）・`ci/test-check-migrations.sh`（見張りが当てるか） | push の前と CI（tag を比べるので、CI は履歴をみな取る） |
+| tag&nbsp;とバージョンの<wbr>突き合わせ | `ci/test-check-release-version.sh`（release の workflow が使う `ci/check-release-version.sh` の試験） | push の前と CI |
+| 同じ tag の image&nbsp;が<wbr>無いかの確かめ | `ci/test-check-image-absent.sh`（release の workflow が使う `ci/check-image-absent.sh` の試験） | push の前と CI |
 | 400 の書き漏れ | `ci/check-api-errors.sh`（生成した骨が値の誤りの 400 を返す操作と、OpenAPI で 400 を持つ操作が同じか）・`ci/test-check-api-errors.sh` | push の前と CI |
-| 書き写したバージョン | `ci/check-docs-version.sh`（README.md・index.md・run.md のバージョンが `Cargo.toml` のバージョンと同じか）・`ci/test-check-docs-version.sh` | push の前と CI |
+| 書き写した<wbr>バージョン | `ci/check-docs-version.sh`（README.md・index.md・run.md のバージョンが `Cargo.toml` のバージョンと同じか）・`ci/test-check-docs-version.sh` | push の前と CI |
 | image | `ci/check-image.sh`（中身の一覧・設定・秘密の走査）・`ci/smoke-image.sh`（空の image で起き、書いて読め、断り、起こし直せるか） | CI の job `image` と release（docker を要る。[release を出す](release.md)） |
 | 本 | `mdbook build docs` | push の前と CI |
 | 本の図 | `ci/docs-figures.sh --check`（`docs/src/figures/` の HTML が、元の `docs/figures/` の file の今の中身から描いた物か） | push の前と CI |
 | API の頁の Redoc | `ci/docs-redoc.sh --check`（`docs/src/api-reference/redoc/` が、固めたバージョンの Redoc と同じか） | push の前と CI |
-| API の頁に操作がみな出るか | `ci/docs-api-check.sh docs/book`（作った本を 127.0.0.1 で出し、headless の Chrome で開いて、OpenAPI の操作がみな描かれたか）・`ci/test-docs-api-check.sh`（DOM を読む所の試験。Chrome は要らない） | CI（Chrome が要るので、push の前には試験だけ） |
+| API&nbsp;の頁に<wbr>操作がみな出るか | `ci/docs-api-check.sh docs/book`（作った本を 127.0.0.1 で出し、headless の Chrome で開いて、OpenAPI の操作がみな描かれたか）・`ci/test-docs-api-check.sh`（DOM を読む所の試験。Chrome は要らない） | CI（Chrome が要るので、push の前には試験だけ） |
 | 弱点と license | `cargo deny check advisories licenses` | CI（PR ごとと週に 1 度） |
 
 push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書く。
