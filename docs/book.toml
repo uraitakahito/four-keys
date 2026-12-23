@@ -13,8 +13,9 @@ git-repository-url = "https://github.com/uraitakahito/four-keys"
 edit-url-template = "https://github.com/uraitakahito/four-keys/edit/main/docs/{path}"
 site-url = "/four-keys/"
 # 目次に、Archify で描いた ERD（figures/erd.html）への link を足す（中身は docs/sidebar-figures.js）。
-additional-js = ["sidebar-figures.js"]
-# 表の 1 列目の名を、語の途中で折り返さない（中身は docs/table.css）。
+# 電話の幅で縦に積む表に、印を付ける（中身は docs/table-stack.js）。
+additional-js = ["sidebar-figures.js", "table-stack.js"]
+# 表の 1 列目の名を語の途中で折り返さず、長い文の入った表は電話の幅で縦に積む（中身は docs/table.css）。
 additional-css = ["table.css"]
 
 # 前の「DB の作り」の頁（db.html）は、操作できる ERD に移した。前の URL から開いた人を移す。
