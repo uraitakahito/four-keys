@@ -7,7 +7,7 @@ pub struct CloseIncidentInput {
     pub number: ::std::option::Option<i64>,
     /// 閉じた時。書かなければ受けた時。
     pub closed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// 直した版。
+    /// 直したバージョン。
     pub version: ::std::option::Option<::std::string::String>,
 }
 impl CloseIncidentInput {
@@ -19,7 +19,7 @@ impl CloseIncidentInput {
     pub fn closed_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.closed_at.as_ref()
     }
-    /// 直した版。
+    /// 直したバージョン。
     pub fn version(&self) -> ::std::option::Option<&str> {
         self.version.as_deref()
     }
@@ -74,17 +74,17 @@ impl CloseIncidentInputBuilder {
     pub fn get_closed_at(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
         &self.closed_at
     }
-    /// 直した版。
+    /// 直したバージョン。
     pub fn version(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.version = ::std::option::Option::Some(input.into());
         self
     }
-    /// 直した版。
+    /// 直したバージョン。
     pub fn set_version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.version = input;
         self
     }
-    /// 直した版。
+    /// 直したバージョン。
     pub fn get_version(&self) -> &::std::option::Option<::std::string::String> {
         &self.version
     }

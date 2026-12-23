@@ -16,15 +16,15 @@ pub struct Incident {
     pub title: ::std::string::String,
     /// 時刻（RFC 3339）。
     pub started_at: ::aws_smithy_types::DateTime,
-    /// 開く時に名指した壊した版。
+    /// 開く時に名指した壊したバージョン。
     pub version: ::std::option::Option<::std::string::String>,
-    /// 壊したデプロイの見立て（名指した版のデプロイか、始まりより前の最後のデプロイ。無ければ空）。
+    /// 壊したデプロイの見立て（名指したバージョンのデプロイか、始まりより前の最後のデプロイ。無ければ空）。
     pub caused_by: ::std::option::Option<crate::types::Deployment>,
     /// 時刻（RFC 3339）。
     pub closed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// 閉じる時に名指した直した版。
+    /// 閉じる時に名指した直したバージョン。
     pub fixed_version: ::std::option::Option<::std::string::String>,
-    /// 終わり（直した版のデプロイの始まりか、閉じた時）。開いている間は空。
+    /// 終わり（直したバージョンのデプロイの始まりか、閉じた時）。開いている間は空。
     pub ended_at: ::std::option::Option<::aws_smithy_types::DateTime>,
 }
 impl Incident {
@@ -51,11 +51,11 @@ impl Incident {
     pub fn started_at(&self) -> &::aws_smithy_types::DateTime {
         &self.started_at
     }
-    /// 開く時に名指した壊した版。
+    /// 開く時に名指した壊したバージョン。
     pub fn version(&self) -> ::std::option::Option<&str> {
         self.version.as_deref()
     }
-    /// 壊したデプロイの見立て（名指した版のデプロイか、始まりより前の最後のデプロイ。無ければ空）。
+    /// 壊したデプロイの見立て（名指したバージョンのデプロイか、始まりより前の最後のデプロイ。無ければ空）。
     pub fn caused_by(&self) -> ::std::option::Option<&crate::types::Deployment> {
         self.caused_by.as_ref()
     }
@@ -63,11 +63,11 @@ impl Incident {
     pub fn closed_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.closed_at.as_ref()
     }
-    /// 閉じる時に名指した直した版。
+    /// 閉じる時に名指した直したバージョン。
     pub fn fixed_version(&self) -> ::std::option::Option<&str> {
         self.fixed_version.as_deref()
     }
-    /// 終わり（直した版のデプロイの始まりか、閉じた時）。開いている間は空。
+    /// 終わり（直したバージョンのデプロイの始まりか、閉じた時）。開いている間は空。
     pub fn ended_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.ended_at.as_ref()
     }
@@ -174,31 +174,31 @@ impl IncidentBuilder {
     pub fn get_started_at(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
         &self.started_at
     }
-    /// 開く時に名指した壊した版。
+    /// 開く時に名指した壊したバージョン。
     pub fn version(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.version = ::std::option::Option::Some(input.into());
         self
     }
-    /// 開く時に名指した壊した版。
+    /// 開く時に名指した壊したバージョン。
     pub fn set_version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.version = input;
         self
     }
-    /// 開く時に名指した壊した版。
+    /// 開く時に名指した壊したバージョン。
     pub fn get_version(&self) -> &::std::option::Option<::std::string::String> {
         &self.version
     }
-    /// 壊したデプロイの見立て（名指した版のデプロイか、始まりより前の最後のデプロイ。無ければ空）。
+    /// 壊したデプロイの見立て（名指したバージョンのデプロイか、始まりより前の最後のデプロイ。無ければ空）。
     pub fn caused_by(mut self, input: crate::types::Deployment) -> Self {
         self.caused_by = ::std::option::Option::Some(input);
         self
     }
-    /// 壊したデプロイの見立て（名指した版のデプロイか、始まりより前の最後のデプロイ。無ければ空）。
+    /// 壊したデプロイの見立て（名指したバージョンのデプロイか、始まりより前の最後のデプロイ。無ければ空）。
     pub fn set_caused_by(mut self, input: ::std::option::Option<crate::types::Deployment>) -> Self {
         self.caused_by = input;
         self
     }
-    /// 壊したデプロイの見立て（名指した版のデプロイか、始まりより前の最後のデプロイ。無ければ空）。
+    /// 壊したデプロイの見立て（名指したバージョンのデプロイか、始まりより前の最後のデプロイ。無ければ空）。
     pub fn get_caused_by(&self) -> &::std::option::Option<crate::types::Deployment> {
         &self.caused_by
     }
@@ -219,7 +219,7 @@ impl IncidentBuilder {
     pub fn get_closed_at(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
         &self.closed_at
     }
-    /// 閉じる時に名指した直した版。
+    /// 閉じる時に名指した直したバージョン。
     pub fn fixed_version(
         mut self,
         input: impl ::std::convert::Into<::std::string::String>,
@@ -227,7 +227,7 @@ impl IncidentBuilder {
         self.fixed_version = ::std::option::Option::Some(input.into());
         self
     }
-    /// 閉じる時に名指した直した版。
+    /// 閉じる時に名指した直したバージョン。
     pub fn set_fixed_version(
         mut self,
         input: ::std::option::Option<::std::string::String>,
@@ -235,16 +235,16 @@ impl IncidentBuilder {
         self.fixed_version = input;
         self
     }
-    /// 閉じる時に名指した直した版。
+    /// 閉じる時に名指した直したバージョン。
     pub fn get_fixed_version(&self) -> &::std::option::Option<::std::string::String> {
         &self.fixed_version
     }
-    /// 終わり（直した版のデプロイの始まりか、閉じた時）。開いている間は空。
+    /// 終わり（直したバージョンのデプロイの始まりか、閉じた時）。開いている間は空。
     pub fn ended_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
         self.ended_at = ::std::option::Option::Some(input);
         self
     }
-    /// 終わり（直した版のデプロイの始まりか、閉じた時）。開いている間は空。
+    /// 終わり（直したバージョンのデプロイの始まりか、閉じた時）。開いている間は空。
     pub fn set_ended_at(
         mut self,
         input: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -252,7 +252,7 @@ impl IncidentBuilder {
         self.ended_at = input;
         self
     }
-    /// 終わり（直した版のデプロイの始まりか、閉じた時）。開いている間は空。
+    /// 終わり（直したバージョンのデプロイの始まりか、閉じた時）。開いている間は空。
     pub fn get_ended_at(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
         &self.ended_at
     }

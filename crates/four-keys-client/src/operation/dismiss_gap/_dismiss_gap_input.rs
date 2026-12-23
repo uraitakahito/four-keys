@@ -7,7 +7,7 @@ pub struct DismissGapInput {
     pub owner: ::std::option::Option<::std::string::String>,
     /// GitHub の repo の名（owner を除く）。
     pub name: ::std::option::Option<::std::string::String>,
-    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
     pub version: ::std::option::Option<::std::string::String>,
     /// 取り消しの訳。
     pub reason: ::std::option::Option<::std::string::String>,
@@ -21,7 +21,7 @@ impl DismissGapInput {
     pub fn name(&self) -> ::std::option::Option<&str> {
         self.name.as_deref()
     }
-    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
     pub fn version(&self) -> ::std::option::Option<&str> {
         self.version.as_deref()
     }
@@ -79,18 +79,18 @@ impl DismissGapInputBuilder {
     pub fn get_name(&self) -> &::std::option::Option<::std::string::String> {
         &self.name
     }
-    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
     /// This field is required.
     pub fn version(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.version = ::std::option::Option::Some(input.into());
         self
     }
-    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
     pub fn set_version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.version = input;
         self
     }
-    /// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+    /// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
     pub fn get_version(&self) -> &::std::option::Option<::std::string::String> {
         &self.version
     }

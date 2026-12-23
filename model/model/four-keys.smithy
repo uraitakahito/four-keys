@@ -76,11 +76,11 @@ string Owner
 @pattern("^[A-Za-z0-9._-]{1,100}$")
 string Name
 
-/// 版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
+/// バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。
 @pattern("^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$")
 string Version
 
-/// image の名指し（`ghcr.io/<owner>/<名>:v<版>` か `…@sha256:<64 字>`）。
+/// image の名指し（`ghcr.io/<owner>/<名>:v<バージョン>` か `…@sha256:<64 字>`）。
 @length(min: 1, max: 512)
 string ImageRef
 
@@ -191,7 +191,7 @@ structure Unavailable {
 @httpResponseTests([
     {
         id: "FourKeysGetHealthResponse"
-        documentation: "状態・版・今の時刻を返す"
+        documentation: "状態・バージョン・今の時刻を返す"
         protocol: restJson1
         code: 200
         headers: { "Content-Type": "application/json" }
@@ -210,7 +210,7 @@ operation GetHealth {
         @required
         status: String
 
-        /// four-keys の版。
+        /// four-keys のバージョン。
         @required
         version: String
 
@@ -245,7 +245,7 @@ operation PutRepo {
         /// 前の image の名（`usagescope` など）。この名で来たデプロイも、この repo の物とする。
         imageAliases: ImageAliases
 
-        /// 記し始めた時。これより前の直しの版は、推し量りで障害とする。
+        /// 記し始めた時。これより前の直しのバージョンは、推し量りで障害とする。
         recordingSince: DateTime
     }
     output := {
@@ -293,7 +293,7 @@ list RepoList {
 // ---- デプロイ ----
 
 /// デプロイを記す（container を起こし直した側の知らせ・CLI の `four-keys deploy`）。同じ id で同じ中身なら何もしない（送り直しのため）。
-/// 版・digest・sha のどれかが要る（merge をデプロイと数える repo は sha だけ）。repo は、名か、repo の image の名・前の名から引く。
+/// バージョン・digest・sha のどれかが要る（merge をデプロイと数える repo は sha だけ）。repo は、名か、repo の image の名・前の名から引く。
 @idempotent
 @http(method: "PUT", uri: "/api/deployments/{id}", code: 200)
 @tags(["デプロイ"])
@@ -403,7 +403,7 @@ list DeploymentList {
 
 // ---- 障害 ----
 
-/// 障害を開く（`four-keys incident open`）。壊したデプロイは、版を名指せばそれ、名指さなければ
+/// 障害を開く（`four-keys incident open`）。壊したデプロイは、バージョンを名指せばそれ、名指さなければ
 /// 始まりより前にその repo で最後に動き始めたデプロイに結ぶ。
 @http(method: "POST", uri: "/api/incidents", code: 201)
 @tags(["障害"])
@@ -418,7 +418,7 @@ operation OpenIncident {
         /// 始まり。書かなければ受けた時。
         startedAt: DateTime
 
-        /// 壊した版。書かなければ時刻で見立てる。
+        /// 壊したバージョン。書かなければ時刻で見立てる。
         version: Version
 
         /// 送り直しの印（CLI が開くたびに新しく作って付ける）。同じ印の障害がもうあれば、新しく開かずにそれを返す
@@ -437,7 +437,7 @@ operation OpenIncident {
     ]
 }
 
-/// 障害を閉じる（`four-keys incident close`）。直した版を名指せば、その版のデプロイが動き始めた時が終わり。
+/// 障害を閉じる（`four-keys incident close`）。直したバージョンを名指せば、そのバージョンのデプロイが動き始めた時が終わり。
 /// 名指さなければ、閉じた時が終わり。
 @http(method: "POST", uri: "/api/incidents/{number}/close", code: 200)
 @tags(["障害"])
@@ -450,7 +450,7 @@ operation CloseIncident {
         /// 閉じた時。書かなければ受けた時。
         closedAt: DateTime
 
-        /// 直した版。
+        /// 直したバージョン。
         version: Version
     }
     output := {
@@ -500,18 +500,18 @@ structure Incident {
     @required
     startedAt: DateTime
 
-    /// 開く時に名指した壊した版。
+    /// 開く時に名指した壊したバージョン。
     version: Version
 
-    /// 壊したデプロイの見立て（名指した版のデプロイか、始まりより前の最後のデプロイ。無ければ空）。
+    /// 壊したデプロイの見立て（名指したバージョンのデプロイか、始まりより前の最後のデプロイ。無ければ空）。
     causedBy: Deployment
 
     closedAt: DateTime
 
-    /// 閉じる時に名指した直した版。
+    /// 閉じる時に名指した直したバージョン。
     fixedVersion: Version
 
-    /// 終わり（直した版のデプロイの始まりか、閉じた時）。開いている間は空。
+    /// 終わり（直したバージョンのデプロイの始まりか、閉じた時）。開いている間は空。
     endedAt: DateTime
 }
 
@@ -652,7 +652,7 @@ list ImageVersionList {
     member: ImageVersion
 }
 
-/// image の digest の版（ghcr の packages の記録の、版と読める tag）。repo と digest で 1 件。
+/// image の digest のバージョン（ghcr の packages の記録の、バージョンと読める tag）。repo と digest で 1 件。
 structure ImageVersion {
     @required
     digest: Digest
@@ -661,9 +661,9 @@ structure ImageVersion {
     version: Version
 }
 
-/// digest だけで起こしたデプロイの版を足す（CLI の sync が ghcr の packages から読んで送る）。
-/// デプロイの行は書き換えず、読む時（数・推し量り・候補・一覧）に、版の無いデプロイの版をこの記録から引く。
-/// 同じ digest にもう違う版があれば、前の物を残して conflicts に数える。
+/// digest だけで起こしたデプロイのバージョンを足す（CLI の sync が ghcr の packages から読んで送る）。
+/// デプロイの行は書き換えず、読む時（数・推し量り・候補・一覧）に、バージョンの無いデプロイのバージョンをこの記録から引く。
+/// 同じ digest にもう違うバージョンがあれば、前の物を残して conflicts に数える。
 @http(method: "POST", uri: "/api/repos/{owner}/{name}/image-versions", code: 200)
 @tags(["取り込み"])
 operation PutImageVersions {
@@ -686,7 +686,7 @@ operation PutImageVersions {
         @required
         known: Integer
 
-        /// 同じ digest に、もう違う版があった数。
+        /// 同じ digest に、もう違うバージョンがあった数。
         @required
         conflicts: Integer
     }
@@ -821,7 +821,7 @@ string LevelName
 
 /// 数（週 1 つ、か窓の全体）。中央値は時間。元が無ければ空。
 structure Numbers {
-    /// 数えたデプロイ（container の repo は、前と違う版が動き始めた時だけ）。
+    /// 数えたデプロイ（container の repo は、前と違うバージョンが動き始めた時だけ）。
     @required
     deployments: Integer
 
@@ -911,7 +911,7 @@ list RepoNumbersList {
 
 /// 4 つの数を、repo ごと・週ごと（ISO の週・UTC）と窓の全体で返す。
 /// 窓は `from` を含み `to` を含まない。書かなければ、`to` は今の週の終わり（次の月曜）、`from` はその 12 週前。
-/// 推し量り（起こし直しの記録が無い release のデプロイ・記し始める前の直しの版の障害）は、既定で変更障害率とデプロイの頻度に入れ、
+/// 推し量り（起こし直しの記録が無い release のデプロイ・記し始める前の直しのバージョンの障害）は、既定で変更障害率とデプロイの頻度に入れ、
 /// 復元時間には入れない。
 @readonly
 @http(method: "GET", uri: "/api/metrics", code: 200)
@@ -1028,8 +1028,8 @@ operation ListChanges {
 
 // ---- 記し忘れの候補と取り消し（段 7） ----
 
-/// 候補の種類: `fix-without-incident`（直しの版のデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても
-/// 閉じていない障害）・`unknown-version`（版の読めないデプロイ）。
+/// 候補の種類: `fix-without-incident`（直しのバージョンのデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても
+/// 閉じていない障害）・`unknown-version`（バージョンの読めないデプロイ）。
 @pattern("^(fix-without-incident|open-too-long|unknown-version)$")
 string GapKindName
 
@@ -1046,13 +1046,13 @@ structure Gap {
 
     deploymentId: DeploymentId
 
-    /// 版（直しの版の候補）か digest（版の読めない候補）。
+    /// バージョン（直しのバージョンの候補）か digest（バージョンの読めない候補）。
     what: String
 
     /// 障害の番号（閉じていない候補）。
     incident: IncidentNumber
 
-    /// 前の版（直しの版の候補。障害を開く時に名指す版）。
+    /// 前のバージョン（直しのバージョンの候補。障害を開く時に名指すバージョン）。
     previousVersion: Version
 }
 
@@ -1123,9 +1123,9 @@ operation VoidDeployment {
     ]
 }
 
-/// 記し忘れの候補「直しの版で、記した障害に結ばれていない」（`fix-without-incident`）を、障害でないと記して外す
-/// （行を足す。外すのは候補だけで、デプロイの数・リードタイム・変更障害率・復元時間は変えない）。版は、その repo に
-/// 記したデプロイのある物だけ（無ければ 404）。同じ版の 2 度目は 409。戻す手は無い（後で障害と分かれば、障害を記せば数に入る）。
+/// 記し忘れの候補「直しのバージョンで、記した障害に結ばれていない」（`fix-without-incident`）を、障害でないと記して外す
+/// （行を足す。外すのは候補だけで、デプロイの数・リードタイム・変更障害率・復元時間は変えない）。バージョンは、その repo に
+/// 記したデプロイのある物だけ（無ければ 404）。同じバージョンの 2 度目は 409。戻す手は無い（後で障害と分かれば、障害を記せば数に入る）。
 @http(method: "POST", uri: "/api/repos/{owner}/{name}/dismissed-versions", code: 200)
 @tags(["数を見る"])
 operation DismissGap {

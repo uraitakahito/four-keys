@@ -4,7 +4,7 @@
 #[non_exhaustive]
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct Numbers {
-    /// 数えたデプロイ（container の repo は、前と違う版が動き始めた時だけ）。
+    /// 数えたデプロイ（container の repo は、前と違うバージョンが動き始めた時だけ）。
     pub deployments: i32,
     /// 障害の原因になった、数えたデプロイ（推し量りの障害も含む）。
     pub failed_deployments: i32,
@@ -30,7 +30,7 @@ pub struct Numbers {
     pub recovery_median_hours: ::std::option::Option<f64>,
 }
 impl Numbers {
-    /// 数えたデプロイ（container の repo は、前と違う版が動き始めた時だけ）。
+    /// 数えたデプロイ（container の repo は、前と違うバージョンが動き始めた時だけ）。
     pub fn deployments(&self) -> i32 {
         self.deployments
     }
@@ -106,18 +106,18 @@ pub struct NumbersBuilder {
     pub(crate) recovery_median_hours: ::std::option::Option<f64>,
 }
 impl NumbersBuilder {
-    /// 数えたデプロイ（container の repo は、前と違う版が動き始めた時だけ）。
+    /// 数えたデプロイ（container の repo は、前と違うバージョンが動き始めた時だけ）。
     /// This field is required.
     pub fn deployments(mut self, input: i32) -> Self {
         self.deployments = ::std::option::Option::Some(input);
         self
     }
-    /// 数えたデプロイ（container の repo は、前と違う版が動き始めた時だけ）。
+    /// 数えたデプロイ（container の repo は、前と違うバージョンが動き始めた時だけ）。
     pub fn set_deployments(mut self, input: ::std::option::Option<i32>) -> Self {
         self.deployments = input;
         self
     }
-    /// 数えたデプロイ（container の repo は、前と違う版が動き始めた時だけ）。
+    /// 数えたデプロイ（container の repo は、前と違うバージョンが動き始めた時だけ）。
     pub fn get_deployments(&self) -> &::std::option::Option<i32> {
         &self.deployments
     }

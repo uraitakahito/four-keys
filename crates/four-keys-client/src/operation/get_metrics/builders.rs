@@ -22,7 +22,7 @@ impl crate::operation::get_metrics::builders::GetMetricsInputBuilder {
 }
 /// Fluent builder constructing a request to `GetMetrics`.
 ///
-/// 4 つの数を、repo ごと・週ごと（ISO の週・UTC）と窓の全体で返す。 窓は `from` を含み `to` を含まない。書かなければ、`to` は今の週の終わり（次の月曜）、`from` はその 12 週前。 推し量り（起こし直しの記録が無い release のデプロイ・記し始める前の直しの版の障害）は、既定で変更障害率とデプロイの頻度に入れ、 復元時間には入れない。
+/// 4 つの数を、repo ごと・週ごと（ISO の週・UTC）と窓の全体で返す。 窓は `from` を含み `to` を含まない。書かなければ、`to` は今の週の終わり（次の月曜）、`from` はその 12 週前。 推し量り（起こし直しの記録が無い release のデプロイ・記し始める前の直しのバージョンの障害）は、既定で変更障害率とデプロイの頻度に入れ、 復元時間には入れない。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct GetMetricsFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,

@@ -5,7 +5,7 @@ impl super::Client {
     /// - The fluent builder is configurable:
     ///   - [`owner(impl Into<String>)`](crate::operation::dismiss_gap::builders::DismissGapFluentBuilder::owner) / [`set_owner(Option<String>)`](crate::operation::dismiss_gap::builders::DismissGapFluentBuilder::set_owner):<br>required: **true**<br>GitHub の owner。<br>
     ///   - [`name(impl Into<String>)`](crate::operation::dismiss_gap::builders::DismissGapFluentBuilder::name) / [`set_name(Option<String>)`](crate::operation::dismiss_gap::builders::DismissGapFluentBuilder::set_name):<br>required: **true**<br>GitHub の repo の名（owner を除く）。<br>
-    ///   - [`version(impl Into<String>)`](crate::operation::dismiss_gap::builders::DismissGapFluentBuilder::version) / [`set_version(Option<String>)`](crate::operation::dismiss_gap::builders::DismissGapFluentBuilder::set_version):<br>required: **true**<br>版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。<br>
+    ///   - [`version(impl Into<String>)`](crate::operation::dismiss_gap::builders::DismissGapFluentBuilder::version) / [`set_version(Option<String>)`](crate::operation::dismiss_gap::builders::DismissGapFluentBuilder::set_version):<br>required: **true**<br>バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。<br>
     ///   - [`reason(impl Into<String>)`](crate::operation::dismiss_gap::builders::DismissGapFluentBuilder::reason) / [`set_reason(Option<String>)`](crate::operation::dismiss_gap::builders::DismissGapFluentBuilder::set_reason):<br>required: **true**<br>取り消しの訳。<br>
     /// - On success, responds with [`DismissGapOutput`](crate::operation::dismiss_gap::DismissGapOutput)
     /// - On failure, responds with [`SdkError<DismissGapError>`](crate::operation::dismiss_gap::DismissGapError)

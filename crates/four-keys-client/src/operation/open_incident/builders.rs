@@ -22,7 +22,7 @@ impl crate::operation::open_incident::builders::OpenIncidentInputBuilder {
 }
 /// Fluent builder constructing a request to `OpenIncident`.
 ///
-/// 障害を開く（`four-keys incident open`）。壊したデプロイは、版を名指せばそれ、名指さなければ 始まりより前にその repo で最後に動き始めたデプロイに結ぶ。
+/// 障害を開く（`four-keys incident open`）。壊したデプロイは、バージョンを名指せばそれ、名指さなければ 始まりより前にその repo で最後に動き始めたデプロイに結ぶ。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct OpenIncidentFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -175,17 +175,17 @@ impl OpenIncidentFluentBuilder {
     pub fn get_started_at(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
         self.inner.get_started_at()
     }
-    /// 壊した版。書かなければ時刻で見立てる。
+    /// 壊したバージョン。書かなければ時刻で見立てる。
     pub fn version(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.version(input.into());
         self
     }
-    /// 壊した版。書かなければ時刻で見立てる。
+    /// 壊したバージョン。書かなければ時刻で見立てる。
     pub fn set_version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_version(input);
         self
     }
-    /// 壊した版。書かなければ時刻で見立てる。
+    /// 壊したバージョン。書かなければ時刻で見立てる。
     pub fn get_version(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_version()
     }

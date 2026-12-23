@@ -15,7 +15,7 @@ pub struct PutRepoInput {
     pub image: ::std::option::Option<::std::string::String>,
     /// 前の image の名（`usagescope` など）。この名で来たデプロイも、この repo の物とする。
     pub image_aliases: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
-    /// 記し始めた時。これより前の直しの版は、推し量りで障害とする。
+    /// 記し始めた時。これより前の直しのバージョンは、推し量りで障害とする。
     pub recording_since: ::std::option::Option<::aws_smithy_types::DateTime>,
 }
 impl PutRepoInput {
@@ -43,7 +43,7 @@ impl PutRepoInput {
     pub fn image_aliases(&self) -> &[::std::string::String] {
         self.image_aliases.as_deref().unwrap_or_default()
     }
-    /// 記し始めた時。これより前の直しの版は、推し量りで障害とする。
+    /// 記し始めた時。これより前の直しのバージョンは、推し量りで障害とする。
     pub fn recording_since(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.recording_since.as_ref()
     }
@@ -162,12 +162,12 @@ impl PutRepoInputBuilder {
     ) -> &::std::option::Option<::std::vec::Vec<::std::string::String>> {
         &self.image_aliases
     }
-    /// 記し始めた時。これより前の直しの版は、推し量りで障害とする。
+    /// 記し始めた時。これより前の直しのバージョンは、推し量りで障害とする。
     pub fn recording_since(mut self, input: ::aws_smithy_types::DateTime) -> Self {
         self.recording_since = ::std::option::Option::Some(input);
         self
     }
-    /// 記し始めた時。これより前の直しの版は、推し量りで障害とする。
+    /// 記し始めた時。これより前の直しのバージョンは、推し量りで障害とする。
     pub fn set_recording_since(
         mut self,
         input: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -175,7 +175,7 @@ impl PutRepoInputBuilder {
         self.recording_since = input;
         self
     }
-    /// 記し始めた時。これより前の直しの版は、推し量りで障害とする。
+    /// 記し始めた時。これより前の直しのバージョンは、推し量りで障害とする。
     pub fn get_recording_since(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
         &self.recording_since
     }

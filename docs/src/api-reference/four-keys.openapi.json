@@ -256,7 +256,7 @@
     },
     "/api/deployments/{id}": {
       "put": {
-        "description": "デプロイを記す（container を起こし直した側の知らせ・CLI の `four-keys deploy`）。同じ id で同じ中身なら何もしない（送り直しのため）。\n版・digest・sha のどれかが要る（merge をデプロイと数える repo は sha だけ）。repo は、名か、repo の image の名・前の名から引く。",
+        "description": "デプロイを記す（container を起こし直した側の知らせ・CLI の `four-keys deploy`）。同じ id で同じ中身なら何もしない（送り直しのため）。\nバージョン・digest・sha のどれかが要る（merge をデプロイと数える repo は sha だけ）。repo は、名か、repo の image の名・前の名から引く。",
         "operationId": "PutDeployment",
         "requestBody": {
           "content": {
@@ -774,7 +774,7 @@
         ]
       },
       "post": {
-        "description": "障害を開く（`four-keys incident open`）。壊したデプロイは、版を名指せばそれ、名指さなければ\n始まりより前にその repo で最後に動き始めたデプロイに結ぶ。",
+        "description": "障害を開く（`four-keys incident open`）。壊したデプロイは、バージョンを名指せばそれ、名指さなければ\n始まりより前にその repo で最後に動き始めたデプロイに結ぶ。",
         "operationId": "OpenIncident",
         "requestBody": {
           "content": {
@@ -875,7 +875,7 @@
     },
     "/api/incidents/{number}/close": {
       "post": {
-        "description": "障害を閉じる（`four-keys incident close`）。直した版を名指せば、その版のデプロイが動き始めた時が終わり。\n名指さなければ、閉じた時が終わり。",
+        "description": "障害を閉じる（`four-keys incident close`）。直したバージョンを名指せば、そのバージョンのデプロイが動き始めた時が終わり。\n名指さなければ、閉じた時が終わり。",
         "operationId": "CloseIncident",
         "requestBody": {
           "content": {
@@ -1095,7 +1095,7 @@
     },
     "/api/metrics": {
       "get": {
-        "description": "4 つの数を、repo ごと・週ごと（ISO の週・UTC）と窓の全体で返す。\n窓は `from` を含み `to` を含まない。書かなければ、`to` は今の週の終わり（次の月曜）、`from` はその 12 週前。\n推し量り（起こし直しの記録が無い release のデプロイ・記し始める前の直しの版の障害）は、既定で変更障害率とデプロイの頻度に入れ、\n復元時間には入れない。",
+        "description": "4 つの数を、repo ごと・週ごと（ISO の週・UTC）と窓の全体で返す。\n窓は `from` を含み `to` を含まない。書かなければ、`to` は今の週の終わり（次の月曜）、`from` はその 12 週前。\n推し量り（起こし直しの記録が無い release のデプロイ・記し始める前の直しのバージョンの障害）は、既定で変更障害率とデプロイの頻度に入れ、\n復元時間には入れない。",
         "operationId": "GetMetrics",
         "parameters": [
           {
@@ -1507,7 +1507,7 @@
     },
     "/api/repos/{owner}/{name}/dismissed-versions": {
       "post": {
-        "description": "記し忘れの候補「直しの版で、記した障害に結ばれていない」（`fix-without-incident`）を、障害でないと記して外す\n（行を足す。外すのは候補だけで、デプロイの数・リードタイム・変更障害率・復元時間は変えない）。版は、その repo に\n記したデプロイのある物だけ（無ければ 404）。同じ版の 2 度目は 409。戻す手は無い（後で障害と分かれば、障害を記せば数に入る）。",
+        "description": "記し忘れの候補「直しのバージョンで、記した障害に結ばれていない」（`fix-without-incident`）を、障害でないと記して外す\n（行を足す。外すのは候補だけで、デプロイの数・リードタイム・変更障害率・復元時間は変えない）。バージョンは、その repo に\n記したデプロイのある物だけ（無ければ 404）。同じバージョンの 2 度目は 409。戻す手は無い（後で障害と分かれば、障害を記せば数に入る）。",
         "operationId": "DismissGap",
         "requestBody": {
           "content": {
@@ -1625,7 +1625,7 @@
     },
     "/api/repos/{owner}/{name}/image-versions": {
       "post": {
-        "description": "digest だけで起こしたデプロイの版を足す（CLI の sync が ghcr の packages から読んで送る）。\nデプロイの行は書き換えず、読む時（数・推し量り・候補・一覧）に、版の無いデプロイの版をこの記録から引く。\n同じ digest にもう違う版があれば、前の物を残して conflicts に数える。",
+        "description": "digest だけで起こしたデプロイのバージョンを足す（CLI の sync が ghcr の packages から読んで送る）。\nデプロイの行は書き換えず、読む時（数・推し量り・候補・一覧）に、バージョンの無いデプロイのバージョンをこの記録から引く。\n同じ digest にもう違うバージョンがあれば、前の物を残して conflicts に数える。",
         "operationId": "PutImageVersions",
         "requestBody": {
           "content": {
@@ -2294,7 +2294,7 @@
           "version": {
             "type": "string",
             "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
-            "description": "直した版。"
+            "description": "直したバージョン。"
           }
         }
       },
@@ -2337,13 +2337,13 @@
           "version": {
             "type": "string",
             "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
-            "description": "版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。"
+            "description": "バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。"
           },
           "imageRef": {
             "type": "string",
             "maxLength": 512,
             "minLength": 1,
-            "description": "image の名指し（`ghcr.io/<owner>/<名>:v<版>` か `…@sha256:<64 字>`）。"
+            "description": "image の名指し（`ghcr.io/<owner>/<名>:v<バージョン>` か `…@sha256:<64 字>`）。"
           },
           "digest": {
             "type": "string",
@@ -2385,7 +2385,7 @@
           "version": {
             "type": "string",
             "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
-            "description": "版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。"
+            "description": "バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。"
           },
           "reason": {
             "type": "string",
@@ -2422,7 +2422,7 @@
           "kind": {
             "type": "string",
             "pattern": "^(fix-without-incident|open-too-long|unknown-version)$",
-            "description": "候補の種類: `fix-without-incident`（直しの版のデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても\n閉じていない障害）・`unknown-version`（版の読めないデプロイ）。"
+            "description": "候補の種類: `fix-without-incident`（直しのバージョンのデプロイで、記した障害に結ばれていない）・`open-too-long`（7 日を過ぎても\n閉じていない障害）・`unknown-version`（バージョンの読めないデプロイ）。"
           },
           "at": {
             "type": "string",
@@ -2436,7 +2436,7 @@
           },
           "what": {
             "type": "string",
-            "description": "版（直しの版の候補）か digest（版の読めない候補）。"
+            "description": "バージョン（直しのバージョンの候補）か digest（バージョンの読めない候補）。"
           },
           "incident": {
             "type": "number",
@@ -2446,7 +2446,7 @@
           "previousVersion": {
             "type": "string",
             "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
-            "description": "前の版（直しの版の候補。障害を開く時に名指す版）。"
+            "description": "前のバージョン（直しのバージョンの候補。障害を開く時に名指すバージョン）。"
           }
         },
         "required": [
@@ -2464,7 +2464,7 @@
           },
           "version": {
             "type": "string",
-            "description": "four-keys の版。"
+            "description": "four-keys のバージョン。"
           },
           "now": {
             "type": "string",
@@ -2520,7 +2520,7 @@
       },
       "ImageVersion": {
         "type": "object",
-        "description": "image の digest の版（ghcr の packages の記録の、版と読める tag）。repo と digest で 1 件。",
+        "description": "image の digest のバージョン（ghcr の packages の記録の、バージョンと読める tag）。repo と digest で 1 件。",
         "properties": {
           "digest": {
             "type": "string",
@@ -2530,7 +2530,7 @@
           "version": {
             "type": "string",
             "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
-            "description": "版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。"
+            "description": "バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。"
           }
         },
         "required": [
@@ -2565,7 +2565,7 @@
           "version": {
             "type": "string",
             "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
-            "description": "開く時に名指した壊した版。"
+            "description": "開く時に名指した壊したバージョン。"
           },
           "causedBy": {
             "$ref": "#/components/schemas/Deployment"
@@ -2578,11 +2578,11 @@
           "fixedVersion": {
             "type": "string",
             "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
-            "description": "閉じる時に名指した直した版。"
+            "description": "閉じる時に名指した直したバージョン。"
           },
           "endedAt": {
             "type": "string",
-            "description": "終わり（直した版のデプロイの始まりか、閉じた時）。開いている間は空。",
+            "description": "終わり（直したバージョンのデプロイの始まりか、閉じた時）。開いている間は空。",
             "format": "date-time"
           }
         },
@@ -2725,7 +2725,7 @@
         "properties": {
           "deployments": {
             "type": "number",
-            "description": "数えたデプロイ（container の repo は、前と違う版が動き始めた時だけ）。"
+            "description": "数えたデプロイ（container の repo は、前と違うバージョンが動き始めた時だけ）。"
           },
           "failedDeployments": {
             "type": "number",
@@ -2809,7 +2809,7 @@
           "version": {
             "type": "string",
             "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
-            "description": "壊した版。書かなければ時刻で見立てる。"
+            "description": "壊したバージョン。書かなければ時刻で見立てる。"
           },
           "clientToken": {
             "type": "string",
@@ -2923,13 +2923,13 @@
           "version": {
             "type": "string",
             "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
-            "description": "版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。"
+            "description": "バージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）。"
           },
           "imageRef": {
             "type": "string",
             "maxLength": 512,
             "minLength": 1,
-            "description": "image の名指し（`ghcr.io/<owner>/<名>:v<版>` か `…@sha256:<64 字>`）。"
+            "description": "image の名指し（`ghcr.io/<owner>/<名>:v<バージョン>` か `…@sha256:<64 字>`）。"
           },
           "digest": {
             "type": "string",
@@ -3000,7 +3000,7 @@
           },
           "conflicts": {
             "type": "number",
-            "description": "同じ digest に、もう違う版があった数。"
+            "description": "同じ digest に、もう違うバージョンがあった数。"
           }
         },
         "required": [
@@ -3063,7 +3063,7 @@
           },
           "recordingSince": {
             "type": "string",
-            "description": "記し始めた時。これより前の直しの版は、推し量りで障害とする。",
+            "description": "記し始めた時。これより前の直しのバージョンは、推し量りで障害とする。",
             "format": "date-time"
           }
         },
@@ -3373,7 +3373,7 @@
     },
     {
       "name": "取り込み",
-      "description": "GitHub から取った変更・release・image の版・commit を足す（CLI の four-keys sync が使う）。"
+      "description": "GitHub から取った変更・release・image のバージョン・commit を足す（CLI の four-keys sync が使う）。"
     },
     {
       "name": "動いているか",

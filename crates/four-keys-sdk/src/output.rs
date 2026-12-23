@@ -6,7 +6,7 @@
 pub struct GetHealthOutput {
     /// いつも `ok`。
     pub status: ::std::string::String,
-    /// four-keys の版。
+    /// four-keys のバージョン。
     pub version: ::std::string::String,
     /// four-keys の今の時刻。
     pub now: ::aws_smithy_types::DateTime,
@@ -17,7 +17,7 @@ impl GetHealthOutput {
         use std::ops::Deref;
         self.status.deref()
     }
-    /// four-keys の版。
+    /// four-keys のバージョン。
     pub fn version(&self) -> &str {
         use std::ops::Deref;
         self.version.deref()
@@ -259,7 +259,7 @@ pub struct PutImageVersionsOutput {
     pub added: i32,
     #[allow(missing_docs)] // documentation missing in model
     pub known: i32,
-    /// 同じ digest に、もう違う版があった数。
+    /// 同じ digest に、もう違うバージョンがあった数。
     pub conflicts: i32,
 }
 impl PutImageVersionsOutput {
@@ -271,7 +271,7 @@ impl PutImageVersionsOutput {
     pub fn known(&self) -> i32 {
         self.known
     }
-    /// 同じ digest に、もう違う版があった数。
+    /// 同じ digest に、もう違うバージョンがあった数。
     pub fn conflicts(&self) -> i32 {
         self.conflicts
     }
@@ -506,7 +506,7 @@ pub mod get_health_output {
             self.status = Some(input);
             self
         }
-        /// four-keys の版。
+        /// four-keys のバージョン。
         pub fn version(mut self, input: ::std::string::String) -> Self {
             self.version = Some(input);
             self
@@ -1112,7 +1112,7 @@ pub mod put_image_versions_output {
             self.known = Some(input);
             self
         }
-        /// 同じ digest に、もう違う版があった数。
+        /// 同じ digest に、もう違うバージョンがあった数。
         pub fn conflicts(mut self, input: i32) -> Self {
             self.conflicts = Some(input);
             self
