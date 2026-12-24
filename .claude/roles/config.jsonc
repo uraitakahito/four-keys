@@ -84,6 +84,17 @@
     // - 項目は命令の語で当て、末尾に * の語は前方一致（four-keys-data* は volume の four-keys-data-v1 と、-v の値 four-keys-data-v1:/data に当たる）。
     // - 名を宣言した container（--name の項目）と volume（-v の項目）を的にする container の命令は、ここに書いていない動詞
     //   （exec・cp・commit・export など）でも止まる。読むだけの logs・inspect・stats・ls（volume は inspect・ls）は通る。
+    // Docker と Podman の項目（docs/src/run.md は、頭の語を docker・podman に替えて打つ書き方）:
+    // - 上の 2 つ目の当て方と、旗の書き方をそろえる読み方は、container の語がある命令（docker container … も）にだけ効く。
+    //   docker stop … のような短い形には効かないので、止める動詞をここに並べる。
+    // - 語は順に在れば当たる（間に何が挟まってもよい）。docker create four-keys-data-* は docker volume create four-keys-data-v1 と、
+    //   docker create -v four-keys-data-v1:/data に、docker run four-keys-data-* は --volume four-keys-data-v1:/data にも当たる。
+    // - 終わりの語が宣言した名（four-keys.box・four-keys-data*）の項目は、名を書かない形（docker stop $(docker ps -q)・podman rm -a）も止める。
+    //   run・create・exec・commit・export は、そうするとほかの container への命令まで止まる（引数の path や image の字を、名を書かない的と読む）
+    //   ので、終わりの語を four-keys.bo*・four-keys-data-* と書いて外す。
+    // - 当てられない形: docker・podman の短い形の --name=four-keys.box・--volume=four-keys-data-v1:/data・-vfour-keys-data-v1:/data のように、
+    //   旗と値を 1 語にした物（項目の語は「旗 値」の 2 語にそろえられ、命令の側はそろえられない）と、--mount の値で type=volume と source（src）の間に
+    //   ほかの字を挟んだ物と、名を変数で渡す run・create。
     "four-keys": {
       "guard": "tpm",
       "match": [
@@ -98,6 +109,59 @@
         "-v four-keys-data*",
         "container v delete four-keys-data*",
         "container v rm four-keys-data*",
+        "docker --name four-keys.box",
+        "docker start four-keys.box",
+        "docker stop four-keys.box",
+        "docker restart four-keys.box",
+        "docker kill four-keys.box",
+        "docker rm four-keys.box",
+        "docker pause four-keys.box",
+        "docker unpause four-keys.box",
+        "docker rename four-keys.box",
+        "docker update four-keys.box",
+        "docker attach four-keys.box",
+        "docker exec four-keys.bo*",
+        "docker commit four-keys.bo*",
+        "docker export four-keys.bo*",
+        "docker cp four-keys.box:*",
+        "docker run four-keys-data-*",
+        "docker create four-keys-data-*",
+        "docker source=four-keys-data-*",
+        "docker src=four-keys-data-*",
+        "docker type=volume,source=four-keys-data-*",
+        "docker type=volume,src=four-keys-data-*",
+        "docker volume rm four-keys-data*",
+        "docker volume remove four-keys-data*",
+        "docker volume prune",
+        "docker system prune",
+        "podman --name four-keys.box",
+        "podman start four-keys.box",
+        "podman stop four-keys.box",
+        "podman restart four-keys.box",
+        "podman kill four-keys.box",
+        "podman rm four-keys.box",
+        "podman pause four-keys.box",
+        "podman unpause four-keys.box",
+        "podman rename four-keys.box",
+        "podman update four-keys.box",
+        "podman attach four-keys.box",
+        "podman exec four-keys.bo*",
+        "podman commit four-keys.bo*",
+        "podman export four-keys.bo*",
+        "podman cp four-keys.box:*",
+        "podman run four-keys-data-*",
+        "podman create four-keys-data-*",
+        "podman source=four-keys-data-*",
+        "podman src=four-keys-data-*",
+        "podman type=volume,source=four-keys-data-*",
+        "podman type=volume,src=four-keys-data-*",
+        "podman volume rm four-keys-data*",
+        "podman volume remove four-keys-data*",
+        "podman volume import four-keys-data-*",
+        "podman volume export four-keys-data-*",
+        "podman volume prune",
+        "podman system prune",
+        "podman system reset",
       ],
       // host を起こし直した後に、Product Manager の roster setup が起こす container と、起こした後に確かめる URL
       // （roster の docs-site の運用のページの「設定が宣言した container（段 8）」）。
