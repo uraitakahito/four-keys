@@ -1,24 +1,33 @@
 # 動かす
 
-Apple Container（`container` CLI）で、release の image を動かす。host（four-keys を動かす環境）の `127.0.0.1` だけに出し、LAN にもインターネットにも開かない。CLI（`four-keys`）は image に入れず、使う環境に入れる（下の「CLI を入れる」）。
+release の image を、host（four-keys を動かす環境）の container の道具で動かす。道具は、OCI の image を動かせる物ならよい（Apple Container・Docker・Podman など。下の「container の道具」）。host の `127.0.0.1` だけに出し、LAN にもインターネットにも開かない。CLI（`four-keys`）は image に入れず、使う環境に入れる（下の「CLI を入れる」）。
 
 > [!WARNING]
-> four-keys の container を起こす・止める・バージョンを上げる・消すのと、data の volume（`four-keys-data-v1`）に触るのは、**決まった担当だけ**がする。repo の `.claude/roles/config.jsonc` の環境 `four-keys` で、`--name four-keys.box`・`container start four-keys.box`・`container stop four-keys.box`・`-v four-keys-data…` などに当たる命令は、ほかの担当には断られる。
+> four-keys の container を起こす・止める・バージョンを上げる・消すのと、data の volume（`four-keys-data-v1`）に触るのは、**決まった担当だけ**がする。repo の `.claude/roles/config.jsonc` の環境 `four-keys` で、`--name four-keys.box`・`container start four-keys.box`・`container stop four-keys.box`・`-v four-keys-data…` などに当たる命令は、ほかの担当には断られる。そこに書いてあるのは Apple Container の命令だが、ほかの道具で動かす時も、決まりは同じ。
 >
 > 止めると、起こし直しを送る側の記録が溜めに回り、API を読む側の画面の数が出なくなる。volume を消すと、記した障害が戻らない。
 
 | 物 | 値 |
 |---|---|
-| image | `ghcr.io/uraitakahito/four-keys:v<version>`（[release](https://github.com/uraitakahito/four-keys/releases) に digest がある。arm64） |
-| container | `four-keys.box`（`127.0.0.1:8807` → 中の 8080。メモリは Apple Container の下限の 200 MiB、CPU は 1） |
+| image | `ghcr.io/uraitakahito/four-keys:v<version>`（[release](https://github.com/uraitakahito/four-keys/releases) に digest がある。arm64 だけなので、arm64 の host で動かす） |
+| container | `four-keys.box`（`127.0.0.1:8807` → 中の 8080。メモリは 200 MiB（Apple Container で付けられる下限）、CPU は 1） |
 | URL | host の CLI と、host で API を呼ぶ側からは `http://127.0.0.1:8807/`（API は `/api/`。操作は [API](api-reference/index.md) のページ。CLI の既定の `FOUR_KEYS_URL` もこれ）。同じ network の container からは `http://four-keys.box:8080/` に `Host: 127.0.0.1` を付けて |
 | DB | 名前つきの volume `four-keys-data-v1`（中の `/data/four-keys.db`）。host の folder は mount しない |
 | 設定 | 環境変数 `FOUR_KEYS_DB`（既定 `/data/four-keys.db`）・`FOUR_KEYS_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい |
 
+## container の道具
+
+このページの命令は、Apple Container の `container` で書く。Docker と Podman では、頭の `container` を `docker`・`podman` に替えて打つ。替えるだけでは通らないのは、次の 2 つ:
+
+- `container list`: Docker・Podman では、`docker ps`・`podman ps`。
+- `container system …`: Apple Container だけの命令。Docker・Podman では打たない（道具は、それぞれの起こし方で起こす。名前で引くための用意は、下の「container の名前と DNS」）。
+
 ## container の名前と DNS
 
-- 名前は `four-keys.box`。Apple Container は、名前の `.` の後ろ（`box`）を DNS の domain として、同じ network（`default`）の container に名前で答える。API を読む container と同じ network に置き、名前で引かせる。IP アドレスは起こし直すと替わりうるので、IP アドレスでは書かない。
-- domain `box` は、host に前からある物を使う（`container system dns list` に出る）。無い host では、`sudo container system dns create box` で作る（管理者のパスワードが要る）。
+名前は `four-keys.box`。API を読む container と同じ network に置き、名前で引かせる。IP アドレスは起こし直すと替わりうるので、IP アドレスでは書かない。名前で引くための用意は、道具で違う:
+
+- **Apple Container**: 名前の `.` の後ろ（`box`）を DNS の domain として、同じ network（`default`）の container に名前で答える。domain `box` は、host に前からある物を使う（`container system dns list` に出る）。無い host では、`sudo container system dns create box` で作る（管理者のパスワードが要る）。
+- **Docker・Podman**: 名前で引けるのは、自分で作った network の中だけ（初めからある network では引けない）。`docker network create <network>` で作り、four-keys と、API を読む container の両方の `run` に `--network <network>` を足す（バージョンを上げる時の `run` にも）。host からだけ読むなら、要らない。
 
 ### 同じ network の container からは、Host を付け替えて読む
 
@@ -29,14 +38,14 @@ four-keys が受けるのは、`Host` が `127.0.0.1`・`localhost` の要求だ
 ## 初めて起こす
 
 ```sh
-container system dns list                    # domain box が出るか（出なければ、上の「container の名前と DNS」）
+container system dns list                    # Apple Container だけ。domain box が出るか（出なければ、上の節）
 container image pull ghcr.io/uraitakahito/four-keys:v0.3.0
-container image inspect ghcr.io/uraitakahito/four-keys:v0.3.0 | grep -o '"digest" *: *"sha256:[0-9a-f]*"'   # release の digest がこの中にあるか
+container image inspect ghcr.io/uraitakahito/four-keys:v0.3.0 | grep -o 'sha256:[0-9a-f]*'   # release の digest がこの中にあるか
 container volume create four-keys-data-v1
-container run -d --name four-keys.box -p 127.0.0.1:8807:8080 -v four-keys-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/four-keys:v0.3.0
+container run -d --name four-keys.box -p 127.0.0.1:8807:8080 -v four-keys-data-v1:/data -m 200M --cpus 1 ghcr.io/uraitakahito/four-keys:v0.3.0
 ```
 
-- digest の見方: `container image list` に出る digest は、Apple Container が付ける別の値。release の digest は、`container image inspect` の `variants` の中の `digest` に出る。
+- digest の見方: `container image inspect` の行が出す値のどれかが、release の digest と同じならよい（ほかは、image の層などの digest）。Apple Container の `container image list` に出る digest は、Apple Container が付ける別の値なので、比べるのに使わない。
 - `container volume create` は初めての時だけ。2 度目からは、volume はもうある。
 - 起きる時に、まだ当てていない移行の SQL（`crates/server/migrations/`）を DB に当てる。
 - 起こした後、測る repo を CLI で足す（[CLI](cli.md) の「repo」）。
@@ -52,13 +61,13 @@ container start four-keys.box
 ```
 
 - 止める合図（SIGTERM）で、走っている問い合わせを終えてから閉じる。
-- host を起こし直すと止まったままになる。`container system start` の後に `container start four-keys.box` を打ち、「確かめる」をする。
+- host を起こし直すと止まったままになる。道具を起こした（Apple Container は `container system start`）後に `container start four-keys.box` を打ち、「確かめる」をする。
 
 ## 確かめる
 
-1. `container list` で `four-keys.box` が `running`。
+1. `container list` で `four-keys.box` が `running`（Docker・Podman は `docker ps`・`podman ps` で `Up …`）。
 2. `curl -s http://127.0.0.1:8807/healthz` が `{"status":"ok","version":"<version>","now":"…"}` を返す（`version` が起こしたバージョン）。
-3. `lsof -nP -iTCP:8807 -sTCP:LISTEN` が `127.0.0.1:8807` だけを出す（`*:` で始まる行があれば LAN に開いている）。
+3. `lsof -nP -iTCP:8807 -sTCP:LISTEN` が `127.0.0.1:8807` だけを出す（`*:` で始まる行があれば LAN に開いている）。何も出ない時は `sudo` を付ける（Linux の Docker のように、root の process が待ち受ける道具では、付けないと出ない）。
 4. `container logs four-keys.box` に、`four-keys <version> listen=0.0.0.0:8080 db=/data/four-keys.db` の行がある。
 5. `four-keys repo list`（CLI）か `curl -s http://127.0.0.1:8807/api/repos` が、足した repo を返す。
 
@@ -78,7 +87,7 @@ four-keys repo list            # 既定の FOUR_KEYS_URL（http://127.0.0.1:8807
 
 ## DB を写して残す
 
-**バージョンを上げる前と、volume に触る前**に取る。four-keys に写しを返す API は無いので、止めてから、volume を別の container に付けて写す（volume は、動いている container と同時には付けられない）。
+**バージョンを上げる前と、volume に触る前**に取る。four-keys に写しを返す API は無いので、止めてから、volume を別の container に付けて写す（動いている間に写すと、書きかけの DB を写しうる。Apple Container では、volume を動いている container と同時に付けることもできない）。
 
 ```sh
 container stop four-keys.box
@@ -86,24 +95,25 @@ container run --rm -v four-keys-data-v1:/data -v "<写しの folder>:/out" docke
 container start four-keys.box
 ```
 
+- `<写しの folder>` は絶対 path で書く（名前だけを書くと、folder でなく、その名の volume と読む道具がある）。
 - 動かす image は空で `cp` も無いので、写す時だけ、shell のある image を借りる（上は `Containerfile` の build の段と同じ物。何でもよい）。
 - 写しには、記した障害・デプロイ・取り込んだ履歴のすべてが入る。この repo にも CI にも置かない（`.gitignore` と `.dockerignore` が `*.db` を外す）。
 
 ## バージョンを上げる
 
 1. [CHANGELOG.md](https://github.com/uraitakahito/four-keys/blob/main/CHANGELOG.md) で、API と移行の SQL が変わるかを見る（移行が足されたバージョンは、当てた後に前のバージョンへ戻せない。前のバージョンは、知らない移行の当たった DB を開かない）。
-2. 新しいバージョンの image を pull し、digest を release の値と見比べる（「初めて起こす」の初めの 2 行のバージョンを替えて打つ）。
+2. 新しいバージョンの image を pull し、digest を release の値と見比べる（「初めて起こす」の `container image pull` と `container image inspect` の行のバージョンを替えて打つ）。
 3. 「DB を写して残す」をする。
 4. 止めて、container を消し、新しいバージョンで起こす。volume はそのまま付くので、data は残る。
 
    ```sh
    container stop four-keys.box
    container rm four-keys.box
-   container run -d --name four-keys.box -p 127.0.0.1:8807:8080 -v four-keys-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/four-keys:v<新しいバージョン>
+   container run -d --name four-keys.box -p 127.0.0.1:8807:8080 -v four-keys-data-v1:/data -m 200M --cpus 1 ghcr.io/uraitakahito/four-keys:v<新しいバージョン>
    ```
 
 5. 「確かめる」をする。駄目なら、`container stop four-keys.box`・`container rm four-keys.box` の後、前のバージョンで `container run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、3 の写しを戻す）。
-6. 古い image は `container image delete` で消す。CLI も新しいバージョンで入れ直す（「CLI を入れる」）。
+6. 古い image は `container image rm` で消す。CLI も新しいバージョンで入れ直す（「CLI を入れる」）。
 
 ## 写しを戻す
 
@@ -120,6 +130,6 @@ container start four-keys.box
 ## volume を消す
 
 > [!CAUTION]
-> `container volume delete four-keys-data-v1` は、**記した障害・デプロイ・取り込んだ履歴のすべてを消す**。GitHub と git から取り込んだ物は `four-keys sync` で取り直せるが、人と担当が記した障害と、送られた起こし直しの記録は戻らない。戻せるのは、前に取った写しからだけ。
+> `container volume rm four-keys-data-v1` は、**記した障害・デプロイ・取り込んだ履歴のすべてを消す**。GitHub と git から取り込んだ物は `four-keys sync` で取り直せるが、人と担当が記した障害と、送られた起こし直しの記録は戻らない。戻せるのは、前に取った写しからだけ。
 >
 > 消す前に、「DB を写して残す」をする。
