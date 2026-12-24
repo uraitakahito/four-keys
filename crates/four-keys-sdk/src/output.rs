@@ -111,7 +111,7 @@ impl PutDeploymentOutput {
 pub struct ListDeploymentsOutput {
     #[allow(missing_docs)] // documentation missing in model
     pub deployments: ::std::vec::Vec<crate::model::Deployment>,
-    /// 次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。
+    /// 次のページの印。中は読まず、前の答えの `nextToken` をそのまま渡す。
     pub next_token: ::std::option::Option<::std::string::String>,
 }
 impl ListDeploymentsOutput {
@@ -120,7 +120,7 @@ impl ListDeploymentsOutput {
         use std::ops::Deref;
         self.deployments.deref()
     }
-    /// 次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。
+    /// 次のページの印。中は読まず、前の答えの `nextToken` をそのまま渡す。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
     }
@@ -745,7 +745,7 @@ pub mod list_deployments_output {
             self.deployments = Some(input);
             self
         }
-        /// 次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。
+        /// 次のページの印。中は読まず、前の答えの `nextToken` をそのまま渡す。
         pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.next_token = input;
             self

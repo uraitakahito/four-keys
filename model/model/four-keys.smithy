@@ -56,11 +56,11 @@ service FourKeys {
 @timestampFormat("date-time")
 timestamp DateTime
 
-/// 次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。
+/// 次のページの印。中は読まず、前の答えの `nextToken` をそのまま渡す。
 @length(min: 1, max: 512)
 string NextToken
 
-/// 1 頁の数。
+/// 1 ページの数。
 @range(min: 1, max: 1000)
 integer MaxResults
 

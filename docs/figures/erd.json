@@ -522,7 +522,7 @@
       "dot": "emerald",
       "title": "表ごとの解説",
       "items": [
-        "列の型と意味、行を足す時は、[表ごとの解説の頁](tables.html)にある。表の名から、その表の欄へ飛ぶ。",
+        "列の型と意味、行を足す時は、[表ごとの解説のページ](tables.html)にある。表の名から、その表の欄へ飛ぶ。",
         "[repos](tables.html#repos): 測る repo",
         "[deployments](tables.html#deployments): デプロイ",
         "[deployment_commits](tables.html#deployment-commits): デプロイに入った commit",

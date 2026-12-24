@@ -1101,7 +1101,7 @@ impl Deployment {
     }
 }
 
-/// 1 頁の数。
+/// 1 ページの数。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`MaxResults::try_from`] to construct values of this type.
@@ -1168,7 +1168,7 @@ impl ::std::convert::TryFrom<i32> for MaxResults {
     }
 }
 
-/// 次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。
+/// 次のページの印。中は読まず、前の答えの `nextToken` をそのまま渡す。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`NextToken::try_from`] to construct values of this type.
