@@ -48,7 +48,7 @@ container run -d --name four-keys.box -p 127.0.0.1:8807:8080 -v four-keys-data-v
 - digest の見方: `container image inspect` の行が出す値のどれかが、release の digest と同じならよい（ほかは、image の層などの digest）。Apple Container の `container image list` に出る digest は、Apple Container が付ける別の値なので、比べるのに使わない。
 - `container volume create` は初めての時だけ。2 度目からは、volume はもうある。
 - 起きる時に、まだ当てていない移行の SQL（`crates/server/migrations/`）を DB に当てる。
-- 起こした後、測る repo を CLI で足す（[CLI](cli.md) の「repo」）。
+- 起こした後、計測対象のリポジトリを CLI で足す（[CLI](cli.md) の「repo」）。
 
 > [!WARNING]
 > `-p` には必ず `127.0.0.1:` を書く。`-p 8807:8080` と書くと LAN に開く。
