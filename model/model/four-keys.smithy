@@ -222,10 +222,10 @@ operation GetHealth {
 
 // ---- repo ----
 
-/// 測る repo を足す・替える。替えた時も行を足し、repo ごとに新しい行を読む（同じ中身なら何も足さない）。
+/// 計測対象のリポジトリを足す・替える。替えた時も行を足し、repo ごとに新しい行を読む（同じ中身なら何も足さない）。
 @idempotent
 @http(method: "PUT", uri: "/api/repos/{owner}/{name}", code: 200)
-@tags(["測る repo"])
+@tags(["計測対象のリポジトリ"])
 operation PutRepo {
     input := {
         @required
@@ -257,10 +257,10 @@ operation PutRepo {
     ]
 }
 
-/// 測る repo を並べる。
+/// 計測対象のリポジトリを並べる。
 @readonly
 @http(method: "GET", uri: "/api/repos", code: 200)
-@tags(["測る repo"])
+@tags(["計測対象のリポジトリ"])
 operation ListRepos {
     output := {
         @required
