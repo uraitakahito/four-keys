@@ -11,7 +11,7 @@ Apple Container（`container` CLI）で、release の image を動かす。host�
 |---|---|
 | image | `ghcr.io/uraitakahito/four-keys:v<version>`（[release](https://github.com/uraitakahito/four-keys/releases) に digest がある。arm64） |
 | container | `four-keys.box`（`127.0.0.1:8807` → 中の 8080。メモリは Apple Container の下限の 200 MiB、CPU は 1） |
-| URL | host の CLI と、host で API を呼ぶ側からは `http://127.0.0.1:8807/`（API は `/api/`。操作は [API](api-reference/index.md) の頁。CLI の既定の `FOUR_KEYS_URL` もこれ）。同じ network の container からは `http://four-keys.box:8080/` に `Host: 127.0.0.1` を付けて |
+| URL | host の CLI と、host で API を呼ぶ側からは `http://127.0.0.1:8807/`（API は `/api/`。操作は [API](api-reference/index.md) のページ。CLI の既定の `FOUR_KEYS_URL` もこれ）。同じ network の container からは `http://four-keys.box:8080/` に `Host: 127.0.0.1` を付けて |
 | DB | 名前つきの volume `four-keys-data-v1`（中の `/data/four-keys.db`）。host の folder は mount しない |
 | 設定 | 環境変数 `FOUR_KEYS_DB`（既定 `/data/four-keys.db`）・`FOUR_KEYS_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい |
 

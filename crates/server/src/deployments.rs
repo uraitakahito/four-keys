@@ -11,7 +11,7 @@ use four_keys_sdk::output::{ListDeploymentsOutput, PutDeploymentOutput, VoidDepl
 use crate::db::{Db, DeploymentFilter, DeploymentRow, NewDeployment};
 use crate::errors::Failure;
 
-/// 1 頁の既定の数。
+/// 1 ページの既定の数。
 const PAGE: i32 = 100;
 
 pub async fn put_deployment(

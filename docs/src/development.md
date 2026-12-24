@@ -5,8 +5,8 @@
 - Rust は `rust-toolchain.toml` のバージョン（rustup が入れる）。
 - Rust のバージョンを上げる時は、`Containerfile` の build の段の image（`rust:<バージョン>-alpine`）の tag と digest も一緒に替える。この image は、Docker Hub でなく ECR Public（`public.ecr.aws/docker/library/rust`。Docker の公式の image の写し）から取る。digest は `docker buildx imagetools inspect public.ecr.aws/docker/library/rust:<バージョン>-alpine` の `Digest`。
 - CI の job `advisories` の cargo-deny は、release の binary をバージョンと checksum で固定して置く。上げる時は `.github/workflows/ci.yml` の `CARGO_DENY_VERSION` と `CARGO_DENY_SHA256` を一緒に替える（checksum は、[cargo-deny の release](https://github.com/EmbarkStudios/cargo-deny/releases) に付いている `…-x86_64-unknown-linux-musl.tar.gz.sha256` の値）。どちらも自動では上がらない（この repo は Dependabot を使っていない）。
-- 本は mdBook（`mdbook build docs`）。本の図は [Archify](https://github.com/tt-a1i/archify) で描く（下の「本の図を描き直す」）。「API」の頁は Redoc で描く（下の「API の頁」）。
-- mdBook のバージョンは `.github/workflows/docs.yml` の `MDBOOK_VERSION` と `MDBOOK_SHA256`。上げる時は、作った本の `api-reference/index.html` が Redoc の頁のまま残るかを見る（mdBook は `api-reference/index.md` から作る頁を、同じ名の `index.html` で上書きさせて置く。0.5.4 では残る。残らなければ `ci/docs-api-check.sh` が落とす）。
+- 本は mdBook（`mdbook build docs`）。本の図は [Archify](https://github.com/tt-a1i/archify) で描く（下の「本の図を描き直す」）。「API」のページは Redoc で描く（下の「API のページ」）。
+- mdBook のバージョンは `.github/workflows/docs.yml` の `MDBOOK_VERSION` と `MDBOOK_SHA256`。上げる時は、作った本の `api-reference/index.html` が Redoc のページのまま残るかを見る（mdBook は `api-reference/index.md` から作るページを、同じ名の `index.html` で上書きさせて置く。0.5.4 では残る。残らなければ `ci/docs-api-check.sh` が落とす）。
 
 ## 確かめ
 
@@ -27,8 +27,8 @@
 | image | `ci/check-image.sh`（中身の一覧・設定・秘密の走査）・`ci/smoke-image.sh`（空の image で起き、書いて読め、断り、起こし直せるか） | CI の job `image` と release（docker を要る。[release を出す](release.md)） |
 | 本 | `mdbook build docs` | push の前と CI |
 | 本の図 | `ci/docs-figures.sh --check`（`docs/src/figures/` の HTML が、元の `docs/figures/` の file の今の中身から描いた物か） | push の前と CI |
-| API の頁の Redoc | `ci/docs-redoc.sh --check`（`docs/src/api-reference/redoc/` が、固めたバージョンの Redoc と同じか） | push の前と CI |
-| API&nbsp;の頁に<wbr>操作がみな出るか | `ci/docs-api-check.sh docs/book`（作った本を 127.0.0.1 で出し、headless の Chrome で開いて、OpenAPI の操作がみな描かれたか）・`ci/test-docs-api-check.sh`（DOM を読む所の試験。Chrome は要らない） | CI（Chrome が要るので、push の前には試験だけ） |
+| API のページの Redoc | `ci/docs-redoc.sh --check`（`docs/src/api-reference/redoc/` が、固めたバージョンの Redoc と同じか） | push の前と CI |
+| API&nbsp;のページに<wbr>操作がみな出るか | `ci/docs-api-check.sh docs/book`（作った本を 127.0.0.1 で出し、headless の Chrome で開いて、OpenAPI の操作がみな描かれたか）・`ci/test-docs-api-check.sh`（DOM を読む所の試験。Chrome は要らない） | CI（Chrome が要るので、push の前には試験だけ） |
 | 弱点と license | `cargo deny check advisories licenses` | CI（PR ごとと週に 1 度） |
 
 push の前に流す物は `.claude/roles/config.jsonc` の `push` の欄に書く。
@@ -75,15 +75,17 @@ curl -s http://127.0.0.1:8807/healthz
    Maven の物（pom の見出しと jar）の取り先は、`model/smithy-build.json` の `maven.repositories` の並び（1 番目が Google の Maven Central のミラー、2 番目が Maven Central）。`ci/gen.sh` はこの順に聞く。ミラーは Maven Central のような 429 を返さないが、写しが数時間遅れるので、まだ無い物（404）は Maven Central から取る。404 のほかで落ちた取り先は、その run の間はもう聞かない。jar の sha1 が一覧と違えば、次の取り先へは進まずに止まる。`ci/gen.sh` は終わりに、取り先ごとに取った jar の数を出す。
 3. 作り直した crate と OpenAPI を、定義と同じ commit に入れる（CI の `ci/gen.sh --check` が合うかを見る）。
 
-## API の頁
+<a id="api-の頁"></a>
 
-本の「API」の頁（`docs/src/api-reference/`）は、`ci/gen.sh` が定義から作った OpenAPI（`four-keys.openapi.json`）を、[Redoc](https://github.com/Redocly/redoc) で描く。説明の文はみな定義（`model/model/four-keys.smithy` の `///` の注と `@tags`、分類の説明は `model/smithy-build.json` の `openapi` の `jsonAdd`）に書き、頁に手書きの文は持たない。定義を替えれば、`ci/gen.sh` で頁も替わる。
+## API のページ
+
+本の「API」のページ（`docs/src/api-reference/`）は、`ci/gen.sh` が定義から作った OpenAPI（`four-keys.openapi.json`）を、[Redoc](https://github.com/Redocly/redoc) で描く。説明の文はみな定義（`model/model/four-keys.smithy` の `///` の注と `@tags`、分類の説明は `model/smithy-build.json` の `openapi` の `jsonAdd`）に書き、ページに手書きの文は持たない。定義を替えれば、`ci/gen.sh` でページも替わる。
 
 | file | 中身 |
 |---|---|
-| `index.html` | Redoc の頁。Content-Security-Policy で、読む人の browser から外へ取りに行くのを止める |
+| `index.html` | Redoc のページ。Content-Security-Policy で、読む人の browser から外へ取りに行くのを止める |
 | `init.js`・`style.css` | Redoc を起こす設定と、上の帯 |
-| `index.md` | 目次と検索に載せるための置き字。mdBook が作る同じ名の頁は、`index.html` が上書きする |
+| `index.md` | 目次と検索に載せるための置き字。mdBook が作る同じ名のページは、`index.html` が上書きする |
 | `redoc/` | Redoc の standalone と許しの文（`ci/docs-redoc.sh` が置く。手で直さない） |
 
 - Redoc を上げる時は、`ci/docs-redoc.sh` の `REDOC_VERSION`・`REDOC_INTEGRITY`（npm の registry の `dist.integrity`）と 3 つの sha256 を一緒に替え、`ci/docs-redoc.sh` を流して commit する。公開から 2 日たっていないバージョンは使わない。3.x は、読む人の browser から Redocly へ使われ方を送るので使わない。
@@ -91,14 +93,14 @@ curl -s http://127.0.0.1:8807/healthz
 
 ## 本の図を描き直す
 
-本の図の頁は 2 つで、どちらも [Archify](https://github.com/tt-a1i/archify) で描いた HTML を commit した物（本を作る時も CI も、Archify を取りに行かない）。`ci/docs-figures.sh` が、元の `docs/figures/` から `docs/src/figures/` に描く（1 つの file で閉じ、外から何も取りに行かない）。
+本の図のページは 2 つで、どちらも [Archify](https://github.com/tt-a1i/archify) で描いた HTML を commit した物（本を作る時も CI も、Archify を取りに行かない）。`ci/docs-figures.sh` が、元の `docs/figures/` から `docs/src/figures/` に描く（1 つの file で閉じ、外から何も取りに行かない）。
 
-| 頁 | 元 | 中身 |
+| ページ | 元 | 中身 |
 |---|---|---|
 | [DB の作り](figures/erd.html) | `docs/figures/erd.json`（Archify の ERD の JSON。書き方は Archify の `schemas/erd.schema.json`） | 操作できる ERD。表と列と結びのほか、DB の置き場所・表ごとの解説への link・点線の結び・表の決まりを、図の脇の札（`cards`）に書く |
-| [表ごとの解説](figures/tables.html) | `docs/figures/tables.archify.md`（Archify の解説の頁の下書き。書き方は Archify の `references/explainer-authoring.md`） | 表ごとの列の型と意味・行を足す時・結ぶ表の小さな図（1 つの頁に図は 4 つまでなので、図は組ごと） |
+| [表ごとの解説](figures/tables.html) | `docs/figures/tables.archify.md`（Archify の解説のページの下書き。書き方は Archify の `references/explainer-authoring.md`） | 表ごとの列の型と意味・行を足す時・結ぶ表の小さな図（1 つのページに図は 4 つまでなので、図は組ごと） |
 
-md の頁でないので `SUMMARY.md` には載せず、目次の「作る」の終わりの「DB の作り」は `docs/sidebar-figures.js`（`docs/book.toml` の `additional-js`）が足す。表ごとの解説は目次に載せず、ERD の札「表ごとの解説」の表の名から、その表の欄へ飛ぶ。札は字だけなので、札の中の `[字](tables.html#<欄>)` を `ci/docs-figures.sh` が描く時に link にする。前の `db.html` は、ERD へ転送する（`[output.html.redirect]`）。
+md のページでないので `SUMMARY.md` には載せず、目次の「作る」の終わりの「DB の作り」は `docs/sidebar-figures.js`（`docs/book.toml` の `additional-js`）が足す。表ごとの解説は目次に載せず、ERD の札「表ごとの解説」の表の名から、その表の欄へ飛ぶ。札は字だけなので、札の中の `[字](tables.html#<欄>)` を `ci/docs-figures.sh` が描く時に link にする。前の `db.html` は、ERD へ転送する（`[output.html.redirect]`）。
 
 1. 表や列を足したら（`crates/server/migrations/` に移行を足したら）、同じ PR で `docs/figures/erd.json` と `docs/figures/tables.archify.md` を直す。
 2. Archify を取って置き、`ARCHIFY` にその `bin/archify.mjs` の path を入れて描く（node が要る。Archify のバージョンは `ci/docs-figures.sh` の `ARCHIFY_VERSION` に固めてあり、違うと落ちる）。

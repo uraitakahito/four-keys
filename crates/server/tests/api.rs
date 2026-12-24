@@ -280,7 +280,7 @@ async fn デプロイは_image_から_repo_と版を引き_同じ_id_は_1_件()
 }
 
 #[tokio::test]
-async fn デプロイは動き始めた順に頁で並ぶ() {
+async fn デプロイは動き始めた順にページで並ぶ() {
     let app = App::new().await;
     app.add_repo("uraitakahito/roster", json!({"deployFrom": "merge"}))
         .await;

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 作った本（mdbook build docs の出力）の「API」のページを Chrome で開き、OpenAPI のすべての操作が描かれたかを見る。
-# Redoc が読めない・OpenAPI を読めない・mdBook が API のページを index.md の頁で上書きした、を公開の前に落とす。
+# Redoc が読めない・OpenAPI を読めない・mdBook が API のページを index.md のページで上書きした、を公開の前に落とす。
 #   ci/docs-api-check.sh <本の folder>                    本を 127.0.0.1 で出し、ページを開いて見る（CI の docs の job が、build の後に流す）
 #   ci/docs-api-check.sh --dom <DOM の file> <OpenAPI>   描いた DOM の写しを読む所だけを流す（Chrome は要らない。試験 ci/test-docs-api-check.sh が使う）
 # 開くのは headless の Chrome の --dump-dom。init.js は OpenAPI を取ってから描くので、--virtual-time-budget で描き終わりまで待たせ、
@@ -53,7 +53,7 @@ page=api-reference/index.html
 spec=$book/api-reference/four-keys.openapi.json
 [ -f "$book/$page" ] || ng "$book/$page が無い（mdbook build docs の後に流す）"
 [ -f "$spec" ] || ng "$spec が無い"
-grep -q 'id="redoc-container"' "$book/$page" || ng "$book/$page が API のページでない（mdBook が index.md の頁で上書きした？）"
+grep -q 'id="redoc-container"' "$book/$page" || ng "$book/$page が API のページでない（mdBook が index.md のページで上書きした？）"
 
 if [ -n "${DOCS_API_CHROME:-}" ]; then
   read -ra chrome <<<"$DOCS_API_CHROME"
