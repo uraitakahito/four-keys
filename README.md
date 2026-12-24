@@ -2,9 +2,8 @@
 
 開発の Four Keys（デプロイの頻度・変更のリードタイム・変更障害率・復元時間）を数えて SQLite に残すサーバーと CLI。画面は持たず、API と CLI だけを持つ（画面は、API を読む側が描く）。
 
-v0.3.0 を出した（image は `ghcr.io/uraitakahito/four-keys:v0.3.0`。CLI は image に入れず、手元で `cargo install` する）。変えたことは [CHANGELOG.md](CHANGELOG.md)。
-
 - 本: https://uraitakahito.github.io/four-keys/ （release の後に出る。原文は [docs/src/](docs/src/)）
 - 動かすのと CLI の入れ方: [docs/src/run.md](docs/src/run.md)・release を出す: [docs/src/release.md](docs/src/release.md)
 - 開発のしかた: [docs/src/development.md](docs/src/development.md)
+- 変えたこと: [CHANGELOG.md](CHANGELOG.md)
 - license: MIT（[LICENSE](LICENSE)）

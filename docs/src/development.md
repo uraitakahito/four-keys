@@ -23,7 +23,7 @@
 | tag&nbsp;とバージョンの<wbr>突き合わせ | `ci/test-check-release-version.sh`（release の workflow が使う `ci/check-release-version.sh` の試験） | push の前と CI |
 | 同じ tag の image&nbsp;が<wbr>無いかの確かめ | `ci/test-check-image-absent.sh`（release の workflow が使う `ci/check-image-absent.sh` の試験） | push の前と CI |
 | 400 の書き漏れ | `ci/check-api-errors.sh`（生成した骨が値の誤りの 400 を返す操作と、OpenAPI で 400 を持つ操作が同じか）・`ci/test-check-api-errors.sh` | push の前と CI |
-| 書き写した<wbr>バージョン | `ci/check-docs-version.sh`（README.md・run.md のバージョンが `Cargo.toml` のバージョンと同じか）・`ci/test-check-docs-version.sh` | push の前と CI |
+| 書き写した<wbr>バージョン | `ci/check-docs-version.sh`（run.md の image のバージョンが `Cargo.toml` のバージョンと同じか）・`ci/test-check-docs-version.sh` | push の前と CI |
 | image | `ci/check-image.sh`（中身の一覧・設定・秘密の走査）・`ci/smoke-image.sh`（空の image で起き、書いて読め、断り、起こし直せるか） | CI の job `image` と release（docker を要る。[release を出す](release.md)） |
 | 本 | `mdbook build docs` | push の前と CI |
 | 本の図 | `ci/docs-figures.sh --check`（`docs/src/figures/` の HTML が、元の `docs/figures/` の file の今の中身から描いた物か） | push の前と CI |
