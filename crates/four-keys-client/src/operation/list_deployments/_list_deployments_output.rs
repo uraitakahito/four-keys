@@ -5,7 +5,7 @@
 pub struct ListDeploymentsOutput {
     #[allow(missing_docs)] // documentation missing in model
     pub deployments: ::std::vec::Vec<crate::types::Deployment>,
-    /// 次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。
+    /// 次のページの印。中は読まず、前の答えの `nextToken` をそのまま渡す。
     pub next_token: ::std::option::Option<::std::string::String>,
 }
 impl ListDeploymentsOutput {
@@ -14,7 +14,7 @@ impl ListDeploymentsOutput {
         use std::ops::Deref;
         self.deployments.deref()
     }
-    /// 次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。
+    /// 次のページの印。中は読まず、前の答えの `nextToken` をそのまま渡す。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
     }
@@ -60,17 +60,17 @@ impl ListDeploymentsOutputBuilder {
     ) -> &::std::option::Option<::std::vec::Vec<crate::types::Deployment>> {
         &self.deployments
     }
-    /// 次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。
+    /// 次のページの印。中は読まず、前の答えの `nextToken` をそのまま渡す。
     pub fn next_token(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.next_token = ::std::option::Option::Some(input.into());
         self
     }
-    /// 次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。
+    /// 次のページの印。中は読まず、前の答えの `nextToken` をそのまま渡す。
     pub fn set_next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.next_token = input;
         self
     }
-    /// 次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。
+    /// 次のページの印。中は読まず、前の答えの `nextToken` をそのまま渡す。
     pub fn get_next_token(&self) -> &::std::option::Option<::std::string::String> {
         &self.next_token
     }

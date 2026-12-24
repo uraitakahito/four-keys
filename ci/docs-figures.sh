@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # 本の図を描く・描いた物が元より古くないかを見る。
 #   元: docs/figures/<名>.json（Archify の図の JSON。今は ERD の erd.json）
-#       docs/figures/<名>.archify.md（Archify の解説の頁の下書き。今は表ごとの解説の tables.archify.md）
-#   描いた物: docs/src/figures/<名>.html（Archify の操作できる頁。1 つの file で閉じ、本の目次から開く）
+#       docs/figures/<名>.archify.md（Archify の解説のページの下書き。今は表ごとの解説の tables.archify.md）
+#   描いた物: docs/src/figures/<名>.html（Archify の操作できるページ。1 つの file で閉じ、本の目次から開く）
 # 使い方:
 #   ARCHIFY=<Archify の bin/archify.mjs の path> ci/docs-figures.sh   描き直す（node が要る。Archify のバージョンは下の ARCHIFY_VERSION）
 #   ci/docs-figures.sh --check                                    HTML が元と合うかを見るだけ（node も Archify も要らない。push の前と CI）
@@ -27,7 +27,7 @@ if ! $check; then
   archify=${ARCHIFY:?ARCHIFY に Archify の bin/archify.mjs の path を入れる}
   have=$(node -p 'require(process.argv[1]).version' "$(dirname "$archify")/../package.json")
   if [ "$have" != "$ARCHIFY_VERSION" ]; then
-    echo "NG: Archify のバージョンが $have（$ARCHIFY_VERSION で描く。上げる時は、この file の ARCHIFY_VERSION を直して、図をみな描き直す）" >&2
+    echo "NG: Archify のバージョンが ${have}（$ARCHIFY_VERSION で描く。上げる時は、この file の ARCHIFY_VERSION を直して、図をみな描き直す）" >&2
     exit 1
   fi
 fi
@@ -50,7 +50,7 @@ for src in "${sources[@]}"; do
       echo "NG: docs/src/figures/$name.html が無い（ci/docs-figures.sh で描く）" >&2
       status=1
     elif [ "$(sed -n 2p "$file")" != "$note" ]; then
-      echo "NG: docs/src/figures/$name.html が、元（$rel）の今の中身から描いた物でない（ci/docs-figures.sh で描き直して、元と一緒に commit する）" >&2
+      echo "NG: docs/src/figures/$name.html が、元（${rel}）の今の中身から描いた物でない（ci/docs-figures.sh で描き直して、元と一緒に commit する）" >&2
       status=1
     fi
     continue
@@ -58,7 +58,7 @@ for src in "${sources[@]}"; do
   tmp=$(mktemp -d)
   case "$base" in
     *.archify.md)
-      # 解説の頁は、本の中の置き場に直に描く（頁に入る元の path が、置き場からの相対の path になり、描く機械によらない）。
+      # 解説のページは、本の中の置き場に直に描く（ページに入る元の path が、置き場からの相対の path になり、描く機械によらない）。
       # 描いた物の横に出る記録（*.delivery.json など）は要らないので消す。
       rm -f "$file"
       node "$archify" finalize explainer "$src" "$file" --json >"$tmp/out.json" 2>&1 \
@@ -69,8 +69,8 @@ for src in "${sources[@]}"; do
     *)
       type=$(node -p 'require(process.argv[1]).diagram_type' "$src")
       node "$archify" render "$type" "$src" "$tmp/$name.html" --quality showcase >/dev/null 2>&1
-      # 図の脇の札（cards）は字だけなので、札の行の `[字](<頁>.html#<欄>)` を、同じ置き場の頁への link にする
-      # （ERD の札「表ごとの解説」から、表ごとの解説の頁の表の欄へ飛ぶ）。
+      # 図の脇の札（cards）は字だけなので、札の行の `[字](<ページ>.html#<欄>)` を、同じ置き場のページへの link にする
+      # （ERD の札「表ごとの解説」から、表ごとの解説のページの表の欄へ飛ぶ）。
       sed -E '/^ *<li>/ s/\[([^]]+)\]\(([A-Za-z0-9._-]+\.html(#[A-Za-z0-9_-]+)?)\)/<a href="\2">\1<\/a>/g' "$tmp/$name.html" > "$tmp/linked.html"
       mv "$tmp/linked.html" "$tmp/$name.html"
       ;;

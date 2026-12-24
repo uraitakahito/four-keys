@@ -178,9 +178,9 @@ pub struct ListDeploymentsInput {
     pub from: ::std::option::Option<::aws_smithy_types::DateTime>,
     /// この時より前に動き始めた物（含まない）。
     pub to: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// 1 頁の数。
+    /// 1 ページの数。
     pub max_results: ::std::option::Option<i32>,
-    /// 次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。
+    /// 次のページの印。中は読まず、前の答えの `nextToken` をそのまま渡す。
     pub next_token: ::std::option::Option<::std::string::String>,
 }
 impl ListDeploymentsInput {
@@ -201,11 +201,11 @@ impl ListDeploymentsInput {
     pub fn to(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.to.as_ref()
     }
-    /// 1 頁の数。
+    /// 1 ページの数。
     pub fn max_results(&self) -> ::std::option::Option<i32> {
         self.max_results
     }
-    /// 次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。
+    /// 次のページの印。中は読まず、前の答えの `nextToken` をそのまま渡す。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
     }
@@ -1802,7 +1802,7 @@ pub(crate) mod list_deployments_input_internal {
             self.to = input.map(|v| v.into());
             self
         }
-        /// 1 頁の数。
+        /// 1 ページの数。
         pub(crate) fn set_max_results(
             mut self,
             input: Option<
@@ -1814,7 +1814,7 @@ pub(crate) mod list_deployments_input_internal {
             self.max_results = input.map(|v| v.into());
             self
         }
-        /// 次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。
+        /// 次のページの印。中は読まず、前の答えの `nextToken` をそのまま渡す。
         pub(crate) fn set_next_token(
             mut self,
             input: Option<
@@ -1907,12 +1907,12 @@ pub mod list_deployments_input {
             self.to = input;
             self
         }
-        /// 1 頁の数。
+        /// 1 ページの数。
         pub fn max_results(mut self, input: ::std::option::Option<i32>) -> Self {
             self.max_results = input;
             self
         }
-        /// 次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。
+        /// 次のページの印。中は読まず、前の答えの `nextToken` をそのまま渡す。
         pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.next_token = input;
             self

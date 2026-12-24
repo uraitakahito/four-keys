@@ -18,6 +18,6 @@ additional-js = ["sidebar-figures.js", "table-stack.js"]
 # 表の 1 列目の名を語の途中で折り返さず、長い文の入った表は電話の幅で縦に積む（中身は docs/table.css）。
 additional-css = ["table.css"]
 
-# 前の「DB の作り」の頁（db.html）は、操作できる ERD に移した。前の URL から開いた人を移す。
+# 前の「DB の作り」のページ（db.html）は、操作できる ERD に移した。前の URL から開いた人を移す。
 [output.html.redirect]
 "/db.html" = "figures/erd.html"

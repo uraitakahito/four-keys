@@ -49,7 +49,7 @@ impl Tools for Fake {
                 if repo != "roster" {
                     return Ok(json!({"data": {"repository": {"defaultBranchRef": {"name": "main"}, "pullRequests": {"nodes": []}}}}).to_string());
                 }
-                // 2 頁（--paginate は JSON を続けて出す）。
+                // 2 ページ（--paginate は JSON を続けて出す）。
                 let p1 = json!({"data": {"repository": {"defaultBranchRef": {"name": "main"}, "pullRequests": {"nodes": [
                     {"number": 2, "title": "直す", "headRefName": "abc-12/fix", "baseRefName": "main", "createdAt": "2026-12-02T10:00:00Z",
                      "mergedAt": "2026-12-02T11:00:00Z", "author": {"__typename": "User", "login": "u"}, "mergeCommit": {"oid": M2},

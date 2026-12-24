@@ -157,23 +157,23 @@
           {
             "name": "maxResults",
             "in": "query",
-            "description": "1 頁の数。",
+            "description": "1 ページの数。",
             "schema": {
               "type": "number",
               "maximum": 1000,
               "minimum": 1,
-              "description": "1 頁の数。"
+              "description": "1 ページの数。"
             }
           },
           {
             "name": "nextToken",
             "in": "query",
-            "description": "次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。",
+            "description": "次のページの印。中は読まず、前の答えの `nextToken` をそのまま渡す。",
             "schema": {
               "type": "string",
               "maxLength": 512,
               "minLength": 1,
-              "description": "次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。"
+              "description": "次のページの印。中は読まず、前の答えの `nextToken` をそのまま渡す。"
             }
           }
         ],
@@ -2658,7 +2658,7 @@
             "type": "string",
             "maxLength": 512,
             "minLength": 1,
-            "description": "次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。"
+            "description": "次のページの印。中は読まず、前の答えの `nextToken` をそのまま渡す。"
           }
         },
         "required": [

@@ -1,6 +1,6 @@
-// 目次（左の欄）の「作る」の終わりに、Archify で描いた頁（docs/src/figures/ の HTML）への link を足す。
+// 目次（左の欄）の「作る」の終わりに、Archify で描いたページ（docs/src/figures/ の HTML）への link を足す。
 // 表ごとの解説（figures/tables.html）は目次に載せず、ERD の札「表ごとの解説」から開く。
-// どれも md の頁でないので SUMMARY.md には載せられない
+// どれも md のページでないので SUMMARY.md には載せられない
 // （載せると mdBook が md として読み、print.html に HTML をまるごと入れる）。docs/book.toml の additional-js。
 (function () {
     var pages = [

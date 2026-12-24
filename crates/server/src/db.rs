@@ -199,7 +199,7 @@ pub struct DeploymentFilter<'a> {
     pub repo: Option<&'a str>,
     pub from: Option<String>,
     pub to: Option<String>,
-    /// 前の頁の最後の行（started_at・id）。この後から。
+    /// 前のページの最後の行（started_at・id）。この後から。
     pub after: Option<(String, String)>,
     pub limit: i64,
 }
