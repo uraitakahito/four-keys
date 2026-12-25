@@ -39,7 +39,7 @@ GitHub の ruleset「main: CI が通らないと merge できない」（Setting
 
 workflow のどの job にも、時間の上限（`timeout-minutes`）を付ける。付けないと、runner が固まった job は落ちず、GitHub の既定の 6 時間まで「動いている」と出続ける。値は、ふだんの長さに余裕を足して決める。step でなく job に付ける（step の上限は runner が数えるので、runner ごと固まると効かない）。
 
-急ぎで通したい時（CI の外の障害で必須の check が通らない など）は、repo の admin が自分の terminal で ruleset を一時に止め、通したい 1 本を merge したら、すぐ戻す（止めている間は、どの PR も check 無しで merge できる）。戻したら、3 行目で `active` が出るのを見る。担当の席からは打たない。
+急ぎで通したい時（CI の外の障害で必須の check が通らない など）は、repo の admin が自分の terminal で ruleset を一時に止め、通したい 1 本を merge したら、すぐ戻す（止めている間は、どの PR も check 無しで merge できる）。戻したら、3 行目で `active` が出るのを見る。メンバーの居場所からは打たない。
 
 ```sh
 gh api -X PUT repos/uraitakahito/four-keys/rulesets/28760199 -f enforcement=disabled   # 止める
@@ -118,7 +118,7 @@ md のページでないので `SUMMARY.md` には載せず、目次の「作る
 
 | 手順 | 中身 |
 |---|---|
-| 1 | 骨（workspace・CI・本・担当の設定（`.claude/roles/config.jsonc`）） |
+| 1 | 骨（workspace・CI・本・メンバーの設定（`.claude/roles/config.jsonc`）） |
 | 2 | Smithy の定義と、そこから作る骨 |
 | 3 | 表と受ける API |
 | 4 | CLI（`repo`・`deploy`・`incident`） |
