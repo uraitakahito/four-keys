@@ -1,9 +1,9 @@
 # 動かす
 
-release の image を、host（four-keys を動かす環境）の container の道具で動かす。道具は、OCI の image を動かせる物ならよい（Apple Container・Docker・Podman など。下の「container の道具」）。host の `127.0.0.1` だけに出し、LAN にもインターネットにも開かない。CLI（`four-keys`）は image に入れず、使う環境に入れる（下の「CLI を入れる」）。
+four-keys は、公開済みの image を Docker などの container ランタイムで起動して使う。ランタイムは、OCI の image を動かせる物ならよい（Apple Container・Docker・Podman など。下の「container ランタイム」）。host（four-keys を動かす環境）の `127.0.0.1` だけに出し、LAN にもインターネットにも開かない。CLI（`four-keys`）は image に入れず、使う環境に入れる（下の「CLI を入れる」）。
 
 > [!WARNING]
-> four-keys の container を起こす・止める・バージョンを上げる・消すのと、data の volume（`four-keys-data-v1`）に触るのは、**決まったメンバーだけ**がする。repo の `.claude/roles/config.jsonc` の環境 `four-keys` で、`--name four-keys.box`・`container stop four-keys.box`・`docker stop four-keys.box`・`podman stop four-keys.box`・`-v four-keys-data…` などに当たる命令は、ほかのメンバーには断られる（Apple Container・Docker・Podman の命令を見る）。ほかの道具の命令と、`docker run --name=four-keys.box` のように旗と値を `=` でつないだ命令は、断られないことがあるが、決まりは同じ。
+> four-keys の container を起こす・止める・バージョンを上げる・消すのと、data の volume（`four-keys-data-v1`）に触るのは、**決まったメンバーだけ**がする。repo の `.claude/roles/config.jsonc` の環境 `four-keys` で、`--name four-keys.box`・`container stop four-keys.box`・`docker stop four-keys.box`・`podman stop four-keys.box`・`-v four-keys-data…` などに当たる命令は、ほかのメンバーには断られる（Apple Container・Docker・Podman の命令を見る）。ほかの container ランタイムの命令と、`docker run --name=four-keys.box` のように旗と値を `=` でつないだ命令は、断られないことがあるが、決まりは同じ。
 >
 > 止めると、起こし直しを送る側の記録が溜めに回り、API を読む側の画面の数が出なくなる。volume を消すと、記した障害が戻らない。
 
@@ -15,16 +15,16 @@ release の image を、host（four-keys を動かす環境）の container の�
 | DB | 名前つきの volume `four-keys-data-v1`（中の `/data/four-keys.db`）。host の folder は mount しない |
 | 設定 | 環境変数 `FOUR_KEYS_DB`（既定 `/data/four-keys.db`）・`FOUR_KEYS_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい |
 
-## container の道具
+## container ランタイム
 
 このページの命令は、Apple Container の `container` で書く。Docker と Podman では、頭の `container` を `docker`・`podman` に替えて打つ。替えるだけでは通らないのは、次の 2 つ:
 
 - `container list`: Docker・Podman では、`docker ps`・`podman ps`。
-- `container system …`: Apple Container だけの命令。Docker・Podman では打たない（道具は、それぞれの起こし方で起こす。名前で引くための用意は、下の「container の名前と DNS」）。
+- `container system …`: Apple Container だけの命令。Docker・Podman では打たない（ランタイムは、それぞれの起こし方で起こす。名前で引くための用意は、下の「container の名前と DNS」）。
 
 ## container の名前と DNS
 
-名前は `four-keys.box`。API を読む container と同じ network に置き、名前で引かせる。IP アドレスは起こし直すと替わりうるので、IP アドレスでは書かない。名前で引くための用意は、道具で違う:
+名前は `four-keys.box`。API を読む container と同じ network に置き、名前で引かせる。IP アドレスは起こし直すと替わりうるので、IP アドレスでは書かない。名前で引くための用意は、container ランタイムによって違う:
 
 - **Apple Container**: 名前の `.` の後ろ（`box`）を DNS の domain として、同じ network（`default`）の container に名前で答える。domain `box` は、host に前からある物を使う（`container system dns list` に出る）。無い host では、`sudo container system dns create box` で作る（管理者のパスワードが要る）。
 - **Docker・Podman**: 名前で引けるのは、自分で作った network の中だけ（初めからある network では引けない）。`docker network create <network>` で作り、four-keys と、API を読む container の両方の `run` に `--network <network>` を足す（バージョンを上げる時の `run` にも）。host からだけ読むなら、要らない。
@@ -61,19 +61,19 @@ container start four-keys.box
 ```
 
 - 止める合図（SIGTERM）で、走っている問い合わせを終えてから閉じる。
-- host を起こし直すと止まったままになる。道具を起こした（Apple Container は `container system start`）後に `container start four-keys.box` を打ち、「確かめる」をする。
+- host を起こし直すと止まったままになる。container ランタイムを起こした（Apple Container は `container system start`）後に `container start four-keys.box` を打ち、「確かめる」をする。
 
 ## 確かめる
 
 1. `container list` で `four-keys.box` が `running`（Docker・Podman は `docker ps`・`podman ps` で `Up …`）。
 2. `curl -s http://127.0.0.1:8807/healthz` が `{"status":"ok","version":"<version>","now":"…"}` を返す（`version` が起こしたバージョン）。
-3. `lsof -nP -iTCP:8807 -sTCP:LISTEN` が `127.0.0.1:8807` だけを出す（`*:` で始まる行があれば LAN に開いている）。何も出ない時は `sudo` を付ける（Linux の Docker のように、root の process が待ち受ける道具では、付けないと出ない）。
+3. `lsof -nP -iTCP:8807 -sTCP:LISTEN` が `127.0.0.1:8807` だけを出す（`*:` で始まる行があれば LAN に開いている）。何も出ない時は `sudo` を付ける（Linux の Docker のように、root の process が待ち受ける container ランタイムでは、付けないと出ない）。
 4. `container logs four-keys.box` に、`four-keys <version> listen=0.0.0.0:8080 db=/data/four-keys.db` の行がある。
 5. `four-keys repo list`（CLI）か `curl -s http://127.0.0.1:8807/api/repos` が、足した repo を返す。
-6. ほかの container から名 `four-keys.box` が引ける（Apple Container の時。名で呼ぶ lightboard などのため）。起こし直した後は、host の port が戻っても、DNS が新しい IP を答えるまで 1 分を超えることがある（2026-12-25 に、ほかの container の起こし直しで約 76 秒）。下の 2 行目が、`container list` に出る `four-keys.box` の IP を返せば引けた。何も返らない・前の IP が返る間は、10 秒ほど置いて打ち直す。3 分を過ぎても返らなければ、バージョンは戻さない（作り直すと同じ待ちがまた起きる）。`container system dns list` に `box` が在るかと、名で呼ぶ側がつながるかを見て、つながらなければ落ちとして知らせる（roster を使う host では `roster ask tpm`）。
+6. ほかの container から名 `four-keys.box` が引ける（Apple Container の時。four-keys を名で呼ぶ container のため）。起こし直した後は、host の port が戻っても、DNS が新しい IP を答えるまで 1 分を超えることがある（2026-12-25 に、ほかの container の起こし直しで約 76 秒）。下の 2 行目が、`container list` に出る `four-keys.box` の IP を返せば引けた。何も返らない・前の IP が返る間は、10 秒ほど置いて打ち直す。3 分を過ぎても返らなければ、バージョンは戻さない（作り直すと同じ待ちがまた起きる）。`container system dns list` に `box` が在るかと、名で呼ぶ側がつながるかを見て、つながらなければ落ちとして知らせる。
 
    ```sh
-   container network inspect default | grep ipv4Gateway   # DNS の番地（status.ipv4Gateway）
+   container network inspect default | grep ipv4Gateway   # DNS の IP アドレス（status.ipv4Gateway）
    dig +short @<dns-address> four-keys.box
    ```
 
@@ -101,7 +101,7 @@ container run --rm -v four-keys-data-v1:/data -v "<写しの folder>:/out" docke
 container start four-keys.box
 ```
 
-- `<写しの folder>` は絶対 path で書く（名前だけを書くと、folder でなく、その名の volume と読む道具がある）。
+- `<写しの folder>` は絶対 path で書く（名前だけを書くと、folder でなく、その名の volume と読む container ランタイムがある）。
 - 動かす image は空で `cp` も無いので、写す時だけ、shell のある image を借りる（上は `Containerfile` の build の段と同じ物。何でもよい）。
 - 写しには、記した障害・デプロイ・取り込んだ履歴のすべてが入る。この repo にも CI にも置かない（`.gitignore` と `.dockerignore` が `*.db` を外す）。
 
