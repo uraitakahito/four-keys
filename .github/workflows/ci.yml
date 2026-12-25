@@ -72,7 +72,7 @@ jobs:
       # 生成器とその依存の jar（model/smithy-lock.json の一覧。ci/gen.sh が毎回 sha1 を見る）を cache に置き、毎回は取りに行かない。
       # Smithy の CLI には Maven で依存を解かせないので、~/.m2 は使わない（無い版の問い合わせが毎回出て、落ちる元になる。訳は ci/gen.sh の 3）。
       # zip は今は CI の token を付けて取る（下の ci/gen.sh --check の段）が、Maven Central（pom・jar）は token で上限が上がらないので、cache は要る。
-      # cache の key の頭に Smithy の版を入れる（下の restore-keys で、同じ版の cache だけを戻すため。pagetray と同じ）。
+      # cache の key の頭に Smithy の版を入れる（下の restore-keys で、同じ版の cache だけを戻すため。message-records と同じ）。
       - name: Smithy の版を読む
         id: smithy
         run: |

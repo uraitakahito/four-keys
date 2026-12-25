@@ -2,7 +2,7 @@
 
 `four-keys` は server の [API](api-reference/index.md) を呼ぶ。server の URL は環境変数 `FOUR_KEYS_URL`（既定 `http://127.0.0.1:8807`）か `--url`。
 
-- repo は `owner/name` か、名の最後の部分（`pagetray`。足した repo の中で 1 つに決まる時だけ）。
+- repo は `owner/name` か、名の最後の部分（`message-records`。足した repo の中で 1 つに決まる時だけ）。
 - 時刻（`--at`）は RFC 3339（`2026-12-04T12:40:00Z`）か、手元の時差で読む `2026-12-04 21:40`。書かなければ、打った時（`close` は server が受けた時）。
   `2026-12-04 21:40` の形は、打った時の時差で読む（夏時間をまたぐ時刻は 1 時間ずれる。日本では起きない）。
 - 時間切れ・503 は、命令の中で 3 回まで送り直す（同じ 1 件として届く）。それでも時間切れで終わったら、届いたかもしれない。出た「同じ 1 件として打ち直すなら」の命令で打ち直す。
@@ -10,7 +10,7 @@
 ## repo
 
 ```sh
-four-keys repo add uraitakahito/pagetray --deploy container --image ghcr.io/uraitakahito/pagetray
+four-keys repo add uraitakahito/message-records --deploy container --image ghcr.io/uraitakahito/message-records
 four-keys repo add uraitakahito/castlist --deploy container --image ghcr.io/uraitakahito/castlist --alias <image の前の名>
 four-keys repo add uraitakahito/four-keys --deploy release
 four-keys repo list
@@ -36,7 +36,7 @@ four-keys deploy authzdesk --digest sha256:…     # digest だけで起こし�
 打つ順: 気づいたら `open` → 直したバージョンを起こす → 動いたのを見て `close`。
 
 ```sh
-four-keys incident open pagetray "置き場が 503 を返す"          # 番号が出る
+four-keys incident open message-records "記録が 503 を返す"   # 番号が出る
 four-keys incident close 13 --version v3.0.1                    # 終わり = v3.0.1 が動き始めた時
 four-keys incident close 14                                     # 設定だけ直した時など: 終わり = 閉じた時
 four-keys incident list --open
@@ -51,7 +51,7 @@ four-keys incident list --open
 ```sh
 four-keys init --since 2026-11-21          # 初め: この日より後に merge した変更から
 four-keys sync                             # 次から: 前の回の続きから（数を見る前に 1 行）
-four-keys sync --repo pagetray             # 1 つの repo だけ
+four-keys sync --repo message-records      # 1 つの repo だけ
 ```
 
 - GitHub は手元の `gh api` で読む（`gh` の token。server には渡さない）。git の履歴は、repo ごとの bare clone（`~/.local/share/four-keys/git/<owner>/<名>.git`。`--git-dir` で替えられる）で読む。clone は資格を持たないので、公開の repo だけを読む（端末で名を聞いて止まらないよう、`GIT_TERMINAL_PROMPT=0` で打つ）。
@@ -69,7 +69,7 @@ four-keys sync --repo pagetray             # 1 つの repo だけ
 ```sh
 four-keys sync                     # 先に取り込む
 four-keys report                   # 今の週を含む 4 週
-four-keys report --weeks 12 --repo pagetray
+four-keys report --weeks 12 --repo message-records
 four-keys report --json            # 段も含む
 four-keys report --recorded-only   # 推し量りを使わない
 four-keys gaps                     # 記し忘れの候補
