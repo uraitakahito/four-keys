@@ -41,7 +41,7 @@
       "tags": true,
       "jsonAdd": {
         "/tags": [
-          { "name": "測る repo", "description": "数える repo と、そのデプロイの元（container・release・merge）。" },
+          { "name": "計測対象のリポジトリ", "description": "Four Keys を計測するリポジトリを登録・一覧する。何をデプロイと数えるか（container の起動・release の公開・main への merge）は、リポジトリごとに決める。" },
           { "name": "デプロイ", "description": "デプロイを記す・並べる・取り消す。" },
           { "name": "障害", "description": "障害を開く・閉じる・並べる・取り消す。" },
           { "name": "数を見る", "description": "Four Keys の数、変更のリードタイム、記し忘れの候補。" },

@@ -22,7 +22,7 @@ impl crate::operation::list_repos::builders::ListReposInputBuilder {
 }
 /// Fluent builder constructing a request to `ListRepos`.
 ///
-/// 測る repo を並べる。
+/// 計測対象のリポジトリを並べる。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct ListReposFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,

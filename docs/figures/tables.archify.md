@@ -31,7 +31,7 @@ four-keys の DB は SQLite の表 10 個で、どの表も **行を足すだけ
 | `seq` | `integer` | 足した順の番号（主キー）。`image_versions` と `dismissed_versions` には無い |
 | `received_at` | `text` | server が行を受けた時 |
 
-## repos: 測る repo {#repos}
+## repos: 計測対象のリポジトリ {#repos}
 
 repo を足すか中身を替えるたびに 1 行を足す。1 つの名に行がいくつもあり、`seq` の大きい行が今の中身。今と同じ中身を送っても行は足さない。[](source:m-repos)
 

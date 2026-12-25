@@ -48,7 +48,7 @@ pub struct Cli {
 
 #[derive(Subcommand, Debug)]
 pub enum Command {
-    /// 測る repo を足す・替える・並べる。
+    /// 計測対象のリポジトリを足す・替える・並べる。
     #[command(subcommand)]
     Repo(RepoCommand),
     /// デプロイを記す（手で起こした container の版など。roster の起こし直しは roster が送る）。

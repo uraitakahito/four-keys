@@ -1,4 +1,4 @@
-//! PutRepo・ListRepos: 測る repo。
+//! PutRepo・ListRepos: 計測対象のリポジトリ。
 use std::sync::Arc;
 
 use four_keys_sdk::error::{ListReposError, PutRepoError};

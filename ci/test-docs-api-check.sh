@@ -59,7 +59,7 @@ api spec.json ListRepos PutRepo GetHealth
 api prefix.json List ListRepos
 api empty.json
 dom both.html operation/ListRepos operation/PutRepo operation/GetHealth \
-  "tag/測る repo/operation/ListRepos" "tag/測る repo/operation/PutRepo" "tag/動いているか/operation/GetHealth"
+  "tag/計測対象のリポジトリ/operation/ListRepos" "tag/計測対象のリポジトリ/operation/PutRepo" "tag/動いているか/operation/GetHealth"
 dom tagged.html "tag/repo/operation/ListRepos" "tag/repo/operation/PutRepo" "tag/health/operation/GetHealth"
 dom short.html operation/ListRepos operation/PutRepo
 dom longer.html operation/ListRepos

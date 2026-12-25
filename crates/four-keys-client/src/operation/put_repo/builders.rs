@@ -22,7 +22,7 @@ impl crate::operation::put_repo::builders::PutRepoInputBuilder {
 }
 /// Fluent builder constructing a request to `PutRepo`.
 ///
-/// 測る repo を足す・替える。替えた時も行を足し、repo ごとに新しい行を読む（同じ中身なら何も足さない）。
+/// 計測対象のリポジトリを足す・替える。替えた時も行を足し、repo ごとに新しい行を読む（同じ中身なら何も足さない）。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct PutRepoFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,

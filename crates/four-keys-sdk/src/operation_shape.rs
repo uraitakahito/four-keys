@@ -38,7 +38,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Get
     }
 }
 
-/// 測る repo を足す・替える。替えた時も行を足し、repo ごとに新しい行を読む（同じ中身なら何も足さない）。
+/// 計測対象のリポジトリを足す・替える。替えた時も行を足し、repo ごとに新しい行を読む（同じ中身なら何も足さない）。
 pub struct PutRepo;
 
 impl ::aws_smithy_http_server::operation::OperationShape for PutRepo {
@@ -76,7 +76,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-/// 測る repo を並べる。
+/// 計測対象のリポジトリを並べる。
 pub struct ListRepos;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListRepos {

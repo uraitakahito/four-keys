@@ -19,7 +19,7 @@
     {
       "id": "repos",
       "label": "repos",
-      "sublabel": "測る repo",
+      "sublabel": "計測対象のリポジトリ",
       "tag": "repo",
       "row": 3,
       "col": 0,
@@ -523,7 +523,7 @@
       "title": "表ごとの解説",
       "items": [
         "列の型と意味、行を足す時は、[表ごとの解説のページ](tables.html)にある。表の名から、その表の欄へ飛ぶ。",
-        "[repos](tables.html#repos): 測る repo",
+        "[repos](tables.html#repos): 計測対象のリポジトリ",
         "[deployments](tables.html#deployments): デプロイ",
         "[deployment_commits](tables.html#deployment-commits): デプロイに入った commit",
         "[image_versions](tables.html#image-versions): digest のバージョン",
