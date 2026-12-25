@@ -70,6 +70,12 @@ container start four-keys.box
 3. `lsof -nP -iTCP:8807 -sTCP:LISTEN` が `127.0.0.1:8807` だけを出す（`*:` で始まる行があれば LAN に開いている）。何も出ない時は `sudo` を付ける（Linux の Docker のように、root の process が待ち受ける道具では、付けないと出ない）。
 4. `container logs four-keys.box` に、`four-keys <version> listen=0.0.0.0:8080 db=/data/four-keys.db` の行がある。
 5. `four-keys repo list`（CLI）か `curl -s http://127.0.0.1:8807/api/repos` が、足した repo を返す。
+6. ほかの container から名 `four-keys.box` が引ける（Apple Container の時。名で呼ぶ lightboard などのため）。起こし直した後は、host の port が戻っても、DNS が新しい IP を答えるまで 1 分を超えることがある（2026-12-25 に、ほかの container の起こし直しで約 76 秒）。下の 2 行目が、`container list` に出る `four-keys.box` の IP を返せば引けた。何も返らない・前の IP が返る間は、10 秒ほど置いて打ち直す。3 分を過ぎても返らなければ、バージョンは戻さない（作り直すと同じ待ちがまた起きる）。`container system dns list` に `box` が在るかと、名で呼ぶ側がつながるかを見て、つながらなければ落ちとして知らせる（roster を使う host では `roster ask tpm`）。
+
+   ```sh
+   container network inspect default | grep ipv4Gateway   # DNS の番地（status.ipv4Gateway）
+   dig +short @<dns-address> four-keys.box
+   ```
 
 ## CLI を入れる
 
