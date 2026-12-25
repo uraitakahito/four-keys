@@ -1,7 +1,7 @@
 //! four-keys の CLI（`four-keys`）。server の API を呼ぶ。
 //!
 //! - server の URL は `FOUR_KEYS_URL`（既定 `http://127.0.0.1:8807`）か `--url`。
-//! - repo は `owner/name` か、名の最後の部分（`pagetray`）。最後の部分は、足した repo の中で 1 つに決まる時だけ使える。
+//! - repo は `owner/name` か、名の最後の部分（`message-records`）。最後の部分は、足した repo の中で 1 つに決まる時だけ使える。
 //! - 時刻（`--at`）は RFC 3339（`2026-12-04T12:40:00Z`）か、手元の時差で読む `2026-12-04 21:40`（秒は書いてもよい）。
 pub mod sync;
 

@@ -172,7 +172,7 @@ unzip -q -o "$zip" -d "$cache"
 now=$(date -u +%s)
 deps=$(jq -r '.maven.dependencies // [] | .[]' "$root/model/smithy-build.json") || ng "model/smithy-build.json を JSON として読めない"
 [ -n "$deps" ] || ng "model/smithy-build.json に Maven の依存が無い"
-# 置き場の名に決まりの秒を入れる（CI は前の cache を戻すので、決まりを変えた時に前の印を使わないため。pagetray と同じ）。
+# 置き場の名に決まりの秒を入れる（CI は前の cache を戻すので、決まりを変えた時に前の印を使わないため。message-records と同じ）。
 aged="$cache/maven-aged-$MIN_AGE_SECONDS"
 mkdir -p "$aged"
 for dep in $deps; do
