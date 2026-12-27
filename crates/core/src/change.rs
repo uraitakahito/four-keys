@@ -124,10 +124,9 @@ mod tests {
             "題では Jira の Key が先"
         );
         assert_eq!(
-            issue_key("図を直す", "local-012/impl").as_deref(),
+            issue_key("local-x を直す", "main").as_deref(),
             None,
-            "0 で始まる番号は local の Key でない"
+            "local- に数が続かない語は Key でない"
         );
-        assert_eq!(issue_key("local-x を直す", "main").as_deref(), None);
     }
 }

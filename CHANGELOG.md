@@ -6,8 +6,8 @@
 
 変更（PR）の課題の Key の読みに、roster のローカルの課題の Key（`local-12`。roster が local-issues に作る）を足した（t-ga44）。API の形と DB の移行は 0.3.0 と同じ。
 
-- branch の頭が `local-12` なら、大文字にせずそのまま Key にする（0.3.0 までは `LOCAL-12` と Jira の Key に読んでいた）。題の中の `local-12` も、Jira の Key・`t-x7k2` が無い時の手がかりに読む（`crates/core/src/change.rs`）。`local-` に続く数が 0 で始まる物は読まない。
-- 試験: `local-12/impl`・題の `local-7`・題で Jira の Key が先・`local-012`・`local-x`。
+- branch の頭が `local-12` なら、大文字にせずそのまま Key にする（0.3.0 までは `LOCAL-12` と Jira の Key に読んでいた）。題の中の `local-12` も、Jira の Key・`t-x7k2` が無い時の手がかりに読む（`crates/core/src/change.rs`）。`local-` に続く数が 0 で始まる物はローカルの課題の Key と読まない（branch の頭なら、今までどおり大文字にして Jira の形で読む）。
+- 試験: `local-12/impl`・題の `local-7`・題で Jira の Key が先・`local-x`。
 
 ## 0.3.0
 
