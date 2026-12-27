@@ -42,6 +42,9 @@ jobs:
       - run: ci/test-check-release-version.sh
       # release の workflow が image を置く前に使う、同じ tag が無いかの確かめ（ci/check-image-absent.sh）の試験。
       - run: ci/test-check-image-absent.sh
+      # 元の image の取りのやり直し（ci/pull-image.sh。job image と release が使う）の試験。偽の docker で、途中で落ちる・止まる・在らない・
+      # 量の上限で断られて予備から取る、を見る。
+      - run: ci/test-pull-image.sh
       # 出した版を書き写した所（run.md）が、Cargo.toml の版と同じか（release の手順の 1）。
       - run: ci/check-docs-version.sh
       # その確かめが、古い版と書き写す所の無い file を本当に当てるか。
@@ -106,12 +109,19 @@ jobs:
     if: github.event_name != 'schedule'
     # 動かす環境（Apple Container の動く Apple silicon）と同じ CPU の種類（arm64）で作る。
     runs-on: ubuntu-24.04-arm
-    # ふだんは 3 分ほど（長くて 4 分あまり）。
+    # ふだんは 3 分ほど（長くて 4 分あまり）。image の取り直し（ci/pull-image.sh。8 分まで）が入っても切れない長さ。
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # ECR Public が取り元の IP の取りの量の上限で断ったら、予備の取り先（mirror.gcr.io）から同じ digest で取り、
+      # build に渡す旗（--build-context）を contexts.txt に書く（ci/pull-image.sh の --contexts）。
+      - name: 元の image を先に取る（registry との通信が切れたら、取りだけをやり直す）
+        run: ci/pull-image.sh --contexts "$RUNNER_TEMP/contexts.txt" Containerfile
       # 出どころの記録（provenance・SBOM）は付けない。付ける時は、中身を見てから。
-      - run: docker build --provenance=false --sbom=false -t four-keys:ci -f Containerfile .
+      - name: image を作る（予備から取った元の image は、--build-context で FROM の名に替える）
+        run: |
+          mapfile -t contexts <"$RUNNER_TEMP/contexts.txt"
+          docker build "${contexts[@]}" --provenance=false --sbom=false -t four-keys:ci -f Containerfile .
       - name: gitleaks を入れる（版と checksum を固定）
         run: |
           curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" \

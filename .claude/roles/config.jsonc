@@ -42,6 +42,10 @@
         "run": ["ci/test-check-image-absent.sh"],
       },
       {
+        "name": "test-pull-image",
+        "run": ["ci/test-pull-image.sh"],
+      },
+      {
         "name": "check-docs-version",
         "run": ["ci/check-docs-version.sh"],
       },
