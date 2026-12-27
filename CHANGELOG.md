@@ -2,6 +2,13 @@
 
 版ごとに、API（定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。出した移行の file は替えない（`ci/check-migrations.sh`）。
 
+## 0.3.1
+
+変更（PR）の課題の Key の読みに、roster のローカルの課題の Key（`local-12`。roster が local-issues に作る）を足した（t-ga44）。API の形と DB の移行は 0.3.0 と同じ。
+
+- branch の頭が `local-12` なら、大文字にせずそのまま Key にする（0.3.0 までは `LOCAL-12` と Jira の Key に読んでいた）。題の中の `local-12` も、Jira の Key・`t-x7k2` が無い時の手がかりに読む（`crates/core/src/change.rs`）。`local-` に続く数が 0 で始まる物は読まない。
+- 試験: `local-12/impl`・題の `local-7`・題で Jira の Key が先・`local-012`・`local-x`。
+
 ## 0.3.0
 
 本に「API」の頁を足した（https://uraitakahito.github.io/four-keys/api-reference/ 。定義から作った OpenAPI を Redoc で描く）。server の振る舞いと DB の移行は 0.2.1 と同じ。

@@ -39,10 +39,10 @@ four-keys が受けるのは、`Host` が `127.0.0.1`・`localhost` の要求だ
 
 ```sh
 container system dns list                    # Apple Container だけ。domain box が出るか（出なければ、上の節）
-container image pull ghcr.io/uraitakahito/four-keys:v0.3.0
-container image inspect ghcr.io/uraitakahito/four-keys:v0.3.0 | grep -o 'sha256:[0-9a-f]*'   # release の digest がこの中にあるか
+container image pull ghcr.io/uraitakahito/four-keys:v0.3.1
+container image inspect ghcr.io/uraitakahito/four-keys:v0.3.1 | grep -o 'sha256:[0-9a-f]*'   # release の digest がこの中にあるか
 container volume create four-keys-data-v1
-container run -d --name four-keys.box -p 127.0.0.1:8807:8080 -v four-keys-data-v1:/data -m 200M --cpus 1 ghcr.io/uraitakahito/four-keys:v0.3.0
+container run -d --name four-keys.box -p 127.0.0.1:8807:8080 -v four-keys-data-v1:/data -m 200M --cpus 1 ghcr.io/uraitakahito/four-keys:v0.3.1
 ```
 
 - digest の見方: `container image inspect` の行が出す値のどれかが、release の digest と同じならよい（ほかは、image の層などの digest）。Apple Container の `container image list` に出る digest は、Apple Container が付ける別の値なので、比べるのに使わない。
