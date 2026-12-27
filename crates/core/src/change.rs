@@ -1,18 +1,19 @@
 //! merge した変更（PR）から読む物。
 //!
-//! 課題の Key は、AI の使用量（アクターの名と課題の Key）と変更を結べるように持つ。
+//! 課題の Key は、ほかの道具が変更と課題を結べるように持つ（定義の `issueKey`）。
 
 /// branch の名か題から、課題の Key を読む。読む順:
-/// 1. branch の名の初めの `/` の前（roster の決まりの `<Key を小文字に>/<段>`。`abc-12/impl` は `ABC-12`、`t-x7k2/impl` は `t-x7k2`）。
+/// 1. branch の名の初めの `/` の前（roster の決まりの `<Key を小文字に>/<段>`。`abc-12/impl` は `ABC-12`、`t-x7k2/impl` は `t-x7k2`、
+///    ローカルの課題の `local-12/impl` は `local-12`（大文字にしない。`LOCAL-12` と Jira の Key に読まない））。
 /// 2. 題の中の Jira の Key（`ABC-12`・`DEMO-345`。英大文字で始まる語 + `-` + 数）。
-/// 3. 題の中の roster の課題の Key（`t-x7k2`。`t-` + 英小文字と数字の 4 字）。
+/// 3. 題の中の roster の課題の Key（`t-x7k2`。`t-` + 英小文字と数字の 4 字）か、ローカルの課題の Key（`local-12`。`local-` + 0 で始まらない数）。
 ///
 /// 題の 2 は、`UTF-8` のような語も Key と読む（branch が決まりの形でない時だけの手がかり）。
 pub fn issue_key(title: &str, head_ref: &str) -> Option<String> {
     head_ref
         .split_once('/')
         .and_then(|(head, _)| {
-            if is_task(head) {
+            if is_task(head) || is_local(head) {
                 Some(head.to_owned())
             } else {
                 let upper = head.to_ascii_uppercase();
@@ -20,7 +21,11 @@ pub fn issue_key(title: &str, head_ref: &str) -> Option<String> {
             }
         })
         .or_else(|| words(title).find(|w| is_jira(w)).map(str::to_owned))
-        .or_else(|| words(title).find(|w| is_task(w)).map(str::to_owned))
+        .or_else(|| {
+            words(title)
+                .find(|w| is_task(w) || is_local(w))
+                .map(str::to_owned)
+        })
 }
 
 /// 英数字と `-` の続き（ほかの字で割る）。
@@ -49,6 +54,13 @@ fn is_task(w: &str) -> bool {
             && rest
                 .bytes()
                 .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+    })
+}
+
+/// `local-12` の形（roster が local-issues に作るローカルの課題の Key。小文字の `local-` と、0 で始まらない数）。
+fn is_local(w: &str) -> bool {
+    w.strip_prefix("local-").is_some_and(|n| {
+        n.starts_with(|c: char| ('1'..='9').contains(&c)) && n.bytes().all(|b| b.is_ascii_digit())
     })
 }
 
@@ -91,6 +103,30 @@ mod tests {
             issue_key("UTF-8 を直す", "abc-56/utf8").as_deref(),
             Some("ABC-56"),
             "branch が先"
+        );
+    }
+
+    #[test]
+    fn reads_local_issue_keys_without_upper_casing() {
+        assert_eq!(
+            issue_key("図を直す", "local-12/impl").as_deref(),
+            Some("local-12"),
+            "LOCAL-12 と Jira の Key に読まない"
+        );
+        assert_eq!(
+            issue_key("local-7: 段 1", "x/y").as_deref(),
+            Some("local-7"),
+            "branch が決まりの形でなければ題"
+        );
+        assert_eq!(
+            issue_key("ABC-12 と local-7", "main").as_deref(),
+            Some("ABC-12"),
+            "題では Jira の Key が先"
+        );
+        assert_eq!(
+            issue_key("local-x を直す", "main").as_deref(),
+            None,
+            "local- に数が続かない語は Key でない"
         );
     }
 }
