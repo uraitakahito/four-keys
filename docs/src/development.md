@@ -5,7 +5,7 @@
 - Rust は `rust-toolchain.toml` のバージョン（rustup が入れる）。
 - Rust のバージョンを上げる時は、`Containerfile` の build の段の image（`rust:<バージョン>-alpine`）の tag と digest も一緒に替える。この image は、Docker Hub でなく ECR Public（`public.ecr.aws/docker/library/rust`。Docker の公式の image の写し）から取る。ECR Public が、取り元の IP の取りの量の上限（login 無しは IP ごとに月 500 GB。GitHub の runner は IP を分け合うので、待っても直らない）で断った時だけ、CI と release は、同じ digest の物を mirror.gcr.io（`mirror.gcr.io/library/rust`。Google の Docker Hub の写し）から取り、`docker build --build-context` で `FROM` の名をそれに替える（`ci/pull-image.sh --contexts`）。digest は `docker buildx imagetools inspect public.ecr.aws/docker/library/rust:<バージョン>-alpine` の `Digest`。バージョンを上げたら、mirror.gcr.io にも同じ digest があるかを `docker buildx imagetools inspect mirror.gcr.io/library/rust:<バージョン>-alpine` で見る（無くても、ふだんの ECR Public の取りは変わらない。断られた時の予備が「在らない」で落ちるだけ）。
 - CI の job `advisories` の cargo-deny は、release の binary をバージョンと checksum で固定して置く。上げる時は `.github/workflows/ci.yml` の `CARGO_DENY_VERSION` と `CARGO_DENY_SHA256` を一緒に替える（checksum は、[cargo-deny の release](https://github.com/EmbarkStudios/cargo-deny/releases) に付いている `…-x86_64-unknown-linux-musl.tar.gz.sha256` の値）。どちらも自動では上がらない（この repo は Dependabot を使っていない）。
-- 本は mdBook（`mdbook build docs`）。本の図は [Archify](https://github.com/tt-a1i/archify) で描く（下の「本の図を描き直す」）。「API」のページは Redoc で描く（下の「API のページ」）。
+- 本は mdBook（`ci/docs-build.sh` で作る。中で `mdbook build docs` を流し、ERROR・WARN の行が出たら落とす）。本の図は [Archify](https://github.com/tt-a1i/archify) で描く（下の「本の図を描き直す」）。「API」のページは Redoc で描く（下の「API のページ」）。
 - mdBook のバージョンは `.github/workflows/docs.yml` の `MDBOOK_VERSION` と `MDBOOK_SHA256`。上げる時は、作った本の `api-reference/index.html` が Redoc のページのまま残るかを見る（mdBook は `api-reference/index.md` から作るページを、同じ名の `index.html` で上書きさせて置く。0.5.4 では残る。残らなければ `ci/docs-api-check.sh` が落とす）。
 
 ## 確かめ
@@ -26,7 +26,7 @@
 | 400 の書き漏れ | `ci/check-api-errors.sh`（生成した骨が値の誤りの 400 を返す操作と、OpenAPI で 400 を持つ操作が同じか）・`ci/test-check-api-errors.sh` | push の前と CI |
 | 書き写した<wbr>バージョン | `ci/check-docs-version.sh`（run.md の image のバージョンが `Cargo.toml` のバージョンと同じか）・`ci/test-check-docs-version.sh` | push の前と CI |
 | image | `ci/check-image.sh`（中身の一覧・設定・秘密の走査）・`ci/smoke-image.sh`（空の image で起き、書いて読め、断り、起こし直せるか）。元の image は `ci/pull-image.sh` で先に取る（ECR Public から。取りの量の上限で断られたら mirror.gcr.io から同じ digest で取り、`--build-context` で build に渡す） | CI の job `image` と release（docker を要る。[release を出す](release.md)） |
-| 本 | `mdbook build docs` | push の前と CI |
+| 本 | `ci/docs-build.sh`（`mdbook build docs` の出力に ERROR・WARN の行が出たら落とす。mdbook は `\{{#include …}}` の先が無くても exit 0 で終わる。SUMMARY.md の章の file が無い時は、`book.toml` の `create-missing = false` で mdbook が落ちる）・`ci/test-docs-build.sh`（偽の mdbook で打つ試験。`--with-mdbook` では、本物の mdbook で、この本の写し（そのまま・include の先が無い・章の file が無い）も作る） | push の前と CI |
 | 本の図 | `ci/docs-figures.sh --check`（`docs/src/figures/` の HTML が、元の `docs/figures/` の file の今の中身から描いた物か） | push の前と CI |
 | API のページの Redoc | `ci/docs-redoc.sh --check`（`docs/src/api-reference/redoc/` が、固めたバージョンの Redoc と同じか） | push の前と CI |
 | API&nbsp;のページに<wbr>操作がみな出るか | `ci/docs-api-check.sh docs/book`（作った本を 127.0.0.1 で出し、headless の Chrome で開いて、OpenAPI の操作がみな描かれたか）・`ci/test-docs-api-check.sh`（DOM を読む所の試験。Chrome は要らない） | CI（Chrome が要るので、push の前には試験だけ） |

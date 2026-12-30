@@ -55,6 +55,8 @@ jobs:
       - run: ci/test-check-api-errors.sh
       # 本の API のページに操作がみな出るかを見る確かめ（docs.yml が流す ci/docs-api-check.sh）の、DOM を読む所の試験。
       - run: ci/test-docs-api-check.sh
+      # 本の作りの検査（ci/docs-build.sh。docs.yml が使う）の試験。偽の mdbook で、ERROR・WARN の行と exit を見る。
+      - run: ci/test-docs-build.sh
       # 定義の例（@httpRequestTests・@httpResponseTests）から作った、生成した骨の中の試験（protocol の試験）。
       - run: cargo test --locked -p four_keys_sdk
       # 呼ぶ側の crate が build できるか（既定の member の外なので、名指す）。
