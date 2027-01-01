@@ -113,7 +113,7 @@ pub async fn put_image_versions(
     input: PutImageVersionsInput,
 ) -> Result<PutImageVersionsOutput, PutImageVersionsError> {
     let repo = known_repo(&db, "PutImageVersions", &input.owner, &input.name).await?;
-    // 版は、ほかの書く操作と同じく core で読み、頭に v を付けて残す（読めない版は断る）。
+    // バージョンは、ほかの書く操作と同じく core で読み、頭に v を付けて残す（読めないバージョンは断る）。
     let versions = input
         .versions
         .into_iter()

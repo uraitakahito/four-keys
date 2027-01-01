@@ -190,7 +190,7 @@ async fn repo_は替えた時だけ行を足し_今の中身を返す() {
 }
 
 #[tokio::test]
-async fn デプロイは_image_から_repo_と版を引き_同じ_id_は_1_件() {
+async fn デプロイは_image_から_repo_とバージョンを引き_同じ_id_は_1_件() {
     let app = App::new().await;
     app.add_repo(
         "uraitakahito/hexascope",
@@ -236,7 +236,7 @@ async fn デプロイは_image_から_repo_と版を引き_同じ_id_は_1_件()
     assert_eq!(status, StatusCode::OK, "{value}");
     assert_eq!(value["deployment"]["repo"], "uraitakahito/hexascope");
 
-    // digest だけでも受ける（版は無い）。
+    // digest だけでも受ける（バージョンは無い）。
     let (status, value) = app
         .deploy(
             "r-2",
@@ -247,7 +247,7 @@ async fn デプロイは_image_から_repo_と版を引き_同じ_id_は_1_件()
     assert_eq!(value["deployment"]["digest"], DIGEST);
     assert!(value["deployment"].get("version").is_none());
 
-    // CLI の deploy: repo と版を名指す（頭の v の無い版もそろえる）。
+    // CLI の deploy: repo とバージョンを名指す（頭の v の無いバージョンもそろえる）。
     let (status, value) = app
         .deploy(
             "c-1",
@@ -267,7 +267,7 @@ async fn デプロイは_image_から_repo_と版を引き_同じ_id_は_1_件()
     assert_eq!(
         status,
         StatusCode::BAD_REQUEST,
-        "版も digest も無い: {value}"
+        "バージョンも digest も無い: {value}"
     );
     let (status, value) = app
         .deploy("x-3", json!({"imageRef": "ghcr.io/uraitakahito/authzdesk:latest", "startedAt": "2026-12-02T16:00:00Z", "source": "roster"}))
@@ -275,7 +275,7 @@ async fn デプロイは_image_から_repo_と版を引き_同じ_id_は_1_件()
     assert_eq!(
         status,
         StatusCode::BAD_REQUEST,
-        "版でない tag だけ: {value}"
+        "バージョンでない tag だけ: {value}"
     );
 }
 
@@ -337,7 +337,7 @@ async fn デプロイは動き始めた順にページで並ぶ() {
 }
 
 #[tokio::test]
-async fn 障害は直前のデプロイに結び_直した版か閉じた時で終わる() {
+async fn 障害は直前のデプロイに結び_直したバージョンか閉じた時で終わる() {
     let app = App::new().await;
     app.add_repo(
         "uraitakahito/pagetray",
@@ -389,7 +389,7 @@ async fn 障害は直前のデプロイに結び_直した版か閉じた時で�
     assert_eq!(value["incident"]["fixedVersion"], "v3.0.1");
     assert_eq!(
         value["incident"]["endedAt"], "2026-12-04T12:00:00Z",
-        "直した版が動き始めた時"
+        "直したバージョンが動き始めた時"
     );
 
     let (status, value) = app
@@ -405,7 +405,7 @@ async fn 障害は直前のデプロイに結び_直した版か閉じた時で�
         .await;
     assert_eq!(open["incidents"].as_array().unwrap().len(), 0);
 
-    // 版を書かずに閉じれば、閉じた時が終わり。
+    // バージョンを書かずに閉じれば、閉じた時が終わり。
     let (_, value) = app
         .send(
             Method::POST,
@@ -413,7 +413,7 @@ async fn 障害は直前のデプロイに結び_直した版か閉じた時で�
             Some(json!({"repo": "uraitakahito/pagetray", "title": "設定だけ直した", "startedAt": "2026-12-04T14:00:00Z", "version": "v3.0.0"})),
         )
         .await;
-    assert_eq!(value["incident"]["causedBy"]["id"], "p-1", "名指した版");
+    assert_eq!(value["incident"]["causedBy"]["id"], "p-1", "名指したバージョン");
     let (_, value) = app
         .send(
             Method::POST,
@@ -462,7 +462,7 @@ async fn 障害は直前のデプロイに結び_直した版か閉じた時で�
 }
 
 #[tokio::test]
-async fn 送り直しの印で障害を_2_件にせず_読めない版を断る() {
+async fn 送り直しの印で障害を_2_件にせず_読めないバージョンを断る() {
     let app = App::new().await;
     app.add_repo("uraitakahito/roster", json!({"deployFrom": "merge"}))
         .await;
@@ -529,7 +529,7 @@ async fn 送られた物どうしの食い違いと_repo_の形の誤りを断�
             json!({"version": "v1.0.0", "imageRef": "ghcr.io/uraitakahito/callboard:v2.0.0", "startedAt": "2026-12-04T00:00:00Z", "source": "roster"}),
         )
         .await;
-    assert_eq!(status, StatusCode::BAD_REQUEST, "版と tag が違う: {value}");
+    assert_eq!(status, StatusCode::BAD_REQUEST, "バージョンと tag が違う: {value}");
     let (status, value) = app
         .deploy(
             "a-2",
@@ -612,7 +612,7 @@ async fn 閉じた障害の同じ中身の打ち直しは_200() {
     assert_eq!(
         status,
         StatusCode::OK,
-        "閉じた時を名指さない打ち直しは、版だけを比べる"
+        "閉じた時を名指さない打ち直しは、バージョンだけを比べる"
     );
     let (status, value) = app
         .send(
@@ -621,7 +621,7 @@ async fn 閉じた障害の同じ中身の打ち直しは_200() {
             Some(json!({"version": "v1.0.2"})),
         )
         .await;
-    assert_eq!(status, StatusCode::CONFLICT, "違う版: {value}");
+    assert_eq!(status, StatusCode::CONFLICT, "違うバージョン: {value}");
 }
 
 const SHA1: &str = "6548261d91f6d65508d6091447fe3d82655f9eb9";
@@ -788,7 +788,7 @@ async fn 数は週ごとに出て_変更ごとのリードタイムも読める(
     let r = &value["repos"][0];
     assert_eq!(r["weeks"][0]["week"], "2026-W49");
     let n = &r["total"];
-    assert_eq!(n["deployments"], 1, "p3 は同じ版の起こし直し。p1 は窓の前");
+    assert_eq!(n["deployments"], 1, "p3 は同じバージョンの起こし直し。p1 は窓の前");
     assert_eq!(
         n["failedDeployments"], 1,
         "障害は p3 に結ばれ、その前の数えたデプロイ p2 へ"
@@ -833,7 +833,7 @@ async fn 推し量りは変更障害率に入り_候補と取り消しが効く(
         json!({"deployFrom": "container", "image": "ghcr.io/uraitakahito/castlist", "recordingSince": "2026-12-01T00:00:00Z"}),
     )
     .await;
-    // release だけ（起こし直しの記録が無い）: v2.0.0・v2.0.1（記し始める前の直しの版）。
+    // release だけ（起こし直しの記録が無い）: v2.0.0・v2.0.1（記し始める前の直しのバージョン）。
     app.send(
         Method::POST,
         "/api/repos/uraitakahito/castlist/releases",
@@ -880,7 +880,7 @@ async fn 推し量りは変更障害率に入り_候補と取り消しが効く(
         .await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
 
-    // 記し始めた後: v2.0.2（直しの版）を起こしたが、障害を記していない → 候補。
+    // 記し始めた後: v2.0.2（直しのバージョン）を起こしたが、障害を記していない → 候補。
     app.deploy("c-1", json!({"repo": "uraitakahito/castlist", "version": "v2.0.1", "startedAt": "2026-12-02T00:00:00Z", "source": "cli"})).await;
     app.deploy("c-2", json!({"repo": "uraitakahito/castlist", "version": "v2.0.2", "startedAt": "2026-12-03T00:00:00Z", "source": "cli"})).await;
     let (_, gaps) = app.send(Method::GET, "/api/gaps", None).await;
@@ -959,7 +959,7 @@ async fn 推し量りは変更障害率に入り_候補と取り消しが効く(
 }
 
 #[tokio::test]
-async fn 取り消した版は推し量りで生き返らず_記し始めた後の_release_は推し量らない() {
+async fn 取り消したバージョンは推し量りで生き返らず_記し始めた後の_release_は推し量らない() {
     let app = App::new().await;
     // recordingSince を書かない: 記し始めた時は、repo を初めて足した時（今）。
     app.add_repo(
@@ -1016,7 +1016,7 @@ async fn 取り消した版は推し量りで生き返らず_記し始めた後�
 }
 
 #[tokio::test]
-async fn digest_だけのデプロイは送られた版で数え_同じ版の_release_を推し量らない() {
+async fn digest_だけのデプロイは送られたバージョンで数え_同じバージョンの_release_を推し量らない() {
     let app = App::new().await;
     app.add_repo(
         "uraitakahito/authzdesk",
@@ -1041,7 +1041,7 @@ async fn digest_だけのデプロイは送られた版で数え_同じ版の_re
     let (_, before) = app.send(Method::GET, metrics, None).await;
     assert_eq!(
         before["repos"][0]["total"]["deployments"], 2,
-        "版を送る前は、digest の記録と release の推し量りが重なる: {before}"
+        "バージョンを送る前は、digest の記録と release の推し量りが重なる: {before}"
     );
 
     let (status, put) = app
@@ -1063,13 +1063,13 @@ async fn digest_だけのデプロイは送られた版で数え_同じ版の_re
     assert_eq!(
         again,
         json!({"added": 0, "known": 1, "conflicts": 1}),
-        "同じ物は 1 件・違う版は前の物を残す"
+        "同じ物は 1 件・違うバージョンは前の物を残す"
     );
 
     let (_, after) = app.send(Method::GET, metrics, None).await;
     assert_eq!(
         after["repos"][0]["total"]["deployments"], 1,
-        "送った版で見ると、v0.1.0 は記録があるので推し量らない: {after}"
+        "送ったバージョンで見ると、v0.1.0 は記録があるので推し量らない: {after}"
     );
     let (_, list) = app
         .send(
@@ -1080,10 +1080,10 @@ async fn digest_だけのデプロイは送られた版で数え_同じ版の_re
         .await;
     assert_eq!(
         list["deployments"][0]["version"], "v0.1.0",
-        "一覧も送った版で見せる: {list}"
+        "一覧も送ったバージョンで見せる: {list}"
     );
 
-    // 版は core で読む: 頭の v の無い版は v を付けて残し、core の読めない版は断る。
+    // バージョンは core で読む: 頭の v の無いバージョンは v を付けて残し、core の読めないバージョンは断る。
     const OTHER: &str = "sha256:0000000000000000000000000000000000000000000000000000000000000001";
     let (status, _) = app
         .send(
@@ -1092,7 +1092,7 @@ async fn digest_だけのデプロイは送られた版で数え_同じ版の_re
             Some(json!({"versions": [{"digest": OTHER, "version": "01.2.3"}]})),
         )
         .await;
-    assert_eq!(status, StatusCode::BAD_REQUEST, "core の読めない版");
+    assert_eq!(status, StatusCode::BAD_REQUEST, "core の読めないバージョン");
     let (_, plain) = app
         .send(
             Method::POST,
@@ -1103,7 +1103,7 @@ async fn digest_だけのデプロイは送られた版で数え_同じ版の_re
     assert_eq!(
         plain,
         json!({"added": 1, "known": 1, "conflicts": 0}),
-        "0.3.0 と v0.3.0 は同じ版"
+        "0.3.0 と v0.3.0 は同じバージョン"
     );
 
     let (status, _) = app
@@ -1117,7 +1117,7 @@ async fn digest_だけのデプロイは送られた版で数え_同じ版の_re
 }
 
 #[tokio::test]
-async fn 障害でないと記した直しの版は候補から外れ_デプロイと数は変わらない() {
+async fn 障害でないと記した直しのバージョンは候補から外れ_デプロイと数は変わらない() {
     let app = App::new().await;
     app.add_repo(
         "uraitakahito/castlist",
@@ -1131,7 +1131,7 @@ async fn 障害でないと記した直しの版は候補から外れ_デプロ�
     let (_, gaps) = app.send(Method::GET, "/api/gaps", None).await;
     assert_eq!(gaps["gaps"][0]["what"], "v2.1.1", "{gaps}");
 
-    // 版は頭の v が無くても同じ版。
+    // バージョンは頭の v が無くても同じバージョン。
     let (status, _) = app
         .send(
             Method::POST,
@@ -1153,7 +1153,7 @@ async fn 障害でないと記した直しの版は候補から外れ_デプロ�
         .await;
     assert_eq!(list["deployments"].as_array().unwrap().len(), 2, "{list}");
 
-    // 2 度目は 409。デプロイの無い版・無い repo は 404。読めない版は 400。
+    // 2 度目は 409。デプロイの無いバージョン・無い repo は 404。読めないバージョンは 400。
     for (repo, version, want) in [
         ("castlist", "v2.1.1", StatusCode::CONFLICT),
         ("castlist", "v2.1.9", StatusCode::NOT_FOUND),

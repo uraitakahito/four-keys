@@ -167,14 +167,14 @@ fn stored_time(name: &str, t: &aws_smithy_types::DateTime) -> Result<String, Str
         .ok_or_else(|| format!("{name} の時刻が扱える幅（0〜9999 年）の外"))
 }
 
-/// 版を `v` 付きの形にそろえる。core が読めない版（定義の pattern は通るが、頭に 0 の付いた数など）は断る
-/// （受けると、並べられず、直しの版の判じにも乗らないため）。
+/// バージョンを `v` 付きの形にそろえる。core が読めないバージョン（定義の pattern は通るが、頭に 0 の付いた数など）は断る
+/// （受けると、並べられず、直しのバージョンの判じにも乗らないため）。
 fn normalized(version: Option<&str>) -> Result<Option<String>, String> {
     version
         .map(|v| {
             four_keys_core::version::Version::parse(v)
                 .map(|p| format!("v{p}"))
-                .ok_or_else(|| format!("版を読めない（semver の x.y.z の形にする）: {v}"))
+                .ok_or_else(|| format!("バージョンを読めない（semver の x.y.z の形にする）: {v}"))
         })
         .transpose()
 }

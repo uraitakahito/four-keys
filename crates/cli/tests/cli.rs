@@ -144,7 +144,7 @@ async fn repo_を足し_デプロイと障害を記して読む() {
     .unwrap();
     assert!(
         out.contains(
-            "開いた: 障害 1（uraitakahito/pagetray・壊した版の見立て uraitakahito/pagetray v3.0.0"
+            "開いた: 障害 1（uraitakahito/pagetray・壊したバージョンの見立て uraitakahito/pagetray v3.0.0"
         ),
         "{out}"
     );
@@ -215,7 +215,7 @@ async fn 誤りは_server_の訳を見せる() {
     let e = four_keys(&s, &["deploy", "uraitakahito/callboard"])
         .await
         .unwrap_err();
-    assert!(e.contains("版か --digest"), "{e}");
+    assert!(e.contains("バージョンか --digest"), "{e}");
     let e = four_keys(
         &s,
         &[
@@ -335,7 +335,7 @@ async fn 打ち直しが_1_件になる条件() {
     assert!(a.contains("開いた: 障害 1"), "{a}");
     assert!(b.contains("開いた: 障害 1"), "{b}");
 
-    // close: --at を書かずに打ち直せば、同じ版なら 200（2 度目も「閉じた」）。
+    // close: --at を書かずに打ち直せば、同じバージョンなら 200（2 度目も「閉じた」）。
     four_keys(
         &s,
         &[
@@ -359,7 +359,7 @@ async fn 打ち直しが_1_件になる条件() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn 直した版のデプロイが閉じた時と同じ時刻でも_動き始めた時と言う() {
+async fn 直したバージョンのデプロイが閉じた時と同じ時刻でも_動き始めた時と言う() {
     let s = server().await;
     four_keys(
         &s,
@@ -536,7 +536,7 @@ async fn gaps_と_void_と_report_の推し量り() {
     .unwrap();
     let out = four_keys(&s, &["gaps"]).await.unwrap();
     assert!(
-        out.contains("uraitakahito/castlist  v2.1.1  直しの版だが、記した障害に結ばれていない"),
+        out.contains("uraitakahito/castlist  v2.1.1  直しのバージョンだが、記した障害に結ばれていない"),
         "{out}"
     );
     assert!(

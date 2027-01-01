@@ -1,10 +1,10 @@
 //! 障害を、壊したデプロイと終わりに結ぶ。
 //!
-//! - 壊したデプロイ: 版を名指せば、その版のデプロイのうち始まりより前で最後の物（無ければ、その版の最初の物）。
+//! - 壊したデプロイ: バージョンを名指せば、そのバージョンのデプロイのうち始まりより前で最後の物（無ければ、そのバージョンの最初の物）。
 //!   名指さなければ、始まりより前にその repo で最後に動き始めたデプロイ（DevLake の規則）。
-//! - 終わり: 閉じる時に直した版を名指せば、その版のデプロイのうち始まりより後で最初の物が動き始めた時。
-//!   名指さない・その版のデプロイがまだ無い時は、閉じた時。開いている間は無い。
-//!   直した版のデプロイが閉じた後に来れば、終わりはその時に替わる（閉じた時より後にもなる）。読む時に結ぶので、
+//! - 終わり: 閉じる時に直したバージョンを名指せば、そのバージョンのデプロイのうち始まりより後で最初の物が動き始めた時。
+//!   名指さない・そのバージョンのデプロイがまだ無い時は、閉じた時。開いている間は無い。
+//!   直したバージョンのデプロイが閉じた後に来れば、終わりはその時に替わる（閉じた時より後にもなる）。読む時に結ぶので、
 //!   復元時間は、閉じた後でも替わりうる。
 //!
 //! 時刻は、DB に残す字（UTC・ミリ秒まで・24 字）で渡す。字の順で比べられる。
@@ -23,10 +23,10 @@ pub struct DeploymentAt<'a> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IncidentAt<'a> {
     pub started_at: &'a str,
-    /// 開く時に名指した壊した版。
+    /// 開く時に名指した壊したバージョン。
     pub version: Option<&'a str>,
     pub closed_at: Option<&'a str>,
-    /// 閉じる時に名指した直した版。
+    /// 閉じる時に名指した直したバージョン。
     pub fixed_version: Option<&'a str>,
 }
 
@@ -72,7 +72,7 @@ pub fn ended_at<'a>(
     Some(fixed.unwrap_or(closed_at))
 }
 
-/// 頭の `v` の有る無しを問わず、同じ版か（読めない版は字のまま比べる）。
+/// 頭の `v` の有る無しを問わず、同じバージョンか（読めないバージョンは字のまま比べる）。
 pub fn same_version(a: &str, b: &str) -> bool {
     match (Version::parse(a), Version::parse(b)) {
         (Some(a), Some(b)) => a == b,
@@ -124,7 +124,7 @@ mod tests {
         let mut i = open(T3);
         i.version = Some("1.0.0");
         assert_eq!(caused_by(&i, &ds), Some("a"), "頭の v の有る無しを問わない");
-        // 名指した版が始まりより後にしか無ければ、その版の最初の物。
+        // 名指したバージョンが始まりより後にしか無ければ、そのバージョンの最初の物。
         let mut early = open("2026-11-30T00:00:00.000Z");
         early.version = Some("v1.1.0");
         assert_eq!(caused_by(&early, &ds), Some("b"));
@@ -141,14 +141,14 @@ mod tests {
         i.closed_at = Some(T4);
         assert_eq!(ended_at(&i, &ds), Some(T4), "名指さなければ閉じた時");
         i.fixed_version = Some("v1.0.1");
-        assert_eq!(ended_at(&i, &ds), Some(T3), "直した版が動き始めた時");
+        assert_eq!(ended_at(&i, &ds), Some(T3), "直したバージョンが動き始めた時");
         i.fixed_version = Some("v1.0.2");
         assert_eq!(
             ended_at(&i, &ds),
             Some(T4),
-            "直した版のデプロイがまだ無ければ閉じた時"
+            "直したバージョンのデプロイがまだ無ければ閉じた時"
         );
-        // 始まりより前に動いた同じ版は、直した版としない。
+        // 始まりより前に動いた同じバージョンは、直したバージョンとしない。
         let early = [d("x", "v1.0.1", T1)];
         i.fixed_version = Some("v1.0.1");
         assert_eq!(ended_at(&i, &early), Some(T4));

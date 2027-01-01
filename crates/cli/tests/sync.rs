@@ -77,7 +77,7 @@ impl Tools for Fake {
                     {"tag_name": "v1.0.0", "draft": false, "prerelease": false, "published_at": "2026-12-01T12:00:00Z"}
                 ]).to_string());
             }
-            // packages の版の一覧（gh の --jq の後の形: digest と tag を , で並べた物）。
+            // packages のバージョンの一覧（gh の --jq の後の形: digest と tag を , で並べた物）。
             if joined.contains("/users/uraitakahito/packages/container/authzdesk/versions") {
                 return Ok(format!(
                     "sha256:{D1} latest,v1.0.1\nsha256:{D0} v1.0.0\nsha256:{D9} \n"
@@ -210,8 +210,8 @@ async fn merge_と_release_を取り込み_デプロイの間の_commit_を結�
         "最初の merge も初めの親から結ぶ: {out}"
     );
     assert!(
-        out.contains("uraitakahito/callboard: 変更 0 件（新しく 0）・release 3 件・デプロイとして送った 2 件・commit を結んだデプロイ 1・commit を引けない tag を飛ばした 1・版と読めない tag の release を飛ばした 1・commit を結べなかったデプロイ 1"),
-        "最初の release は前の版が無いので結べない: {out}"
+        out.contains("uraitakahito/callboard: 変更 0 件（新しく 0）・release 3 件・デプロイとして送った 2 件・commit を結んだデプロイ 1・commit を引けない tag を飛ばした 1・バージョンと読めない tag の release を飛ばした 1・commit を結べなかったデプロイ 1"),
+        "最初の release は前のバージョンが無いので結べない: {out}"
     );
     let calls = fake.calls.lock().unwrap().clone();
     assert!(
@@ -347,7 +347,7 @@ async fn release_が落ちた回の_merge_のデプロイは次の回に送る()
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn digest_だけのデプロイは_packages_の_tag_を版として_commit_を結ぶ() {
+async fn digest_だけのデプロイは_packages_の_tag_をバージョンとして_commit_を結ぶ() {
     let s = server().await;
     let fake = Fake {
         calls: Mutex::new(Vec::new()),
@@ -373,7 +373,7 @@ async fn digest_だけのデプロイは_packages_の_tag_を版として_commit
     for (id, digest, at) in [
         ("roster:a", D0, "2026-12-01T13:00:00Z"),
         ("roster:b", D1, "2026-12-02T13:00:00Z"),
-        // packages に tag の無い digest は、版の無いまま。
+        // packages に tag の無い digest は、バージョンの無いまま。
         ("roster:c", D9, "2026-12-02T14:00:00Z"),
     ] {
         c.put_deployment()
@@ -398,14 +398,14 @@ async fn digest_だけのデプロイは_packages_の_tag_を版として_commit
     )
     .await
     .unwrap();
-    // a は最初の版（前の版の release が無い）で結べない。b は v1.0.0..v1.0.1 を結ぶ。c は版が読めない。
+    // a は最初のバージョン（前のバージョンの release が無い）で結べない。b は v1.0.0..v1.0.1 を結ぶ。c はバージョンが読めない。
     assert!(
         out.contains(
             "commit を結んだデプロイ 1・commit を結べなかったデプロイ 1・sha の読めないデプロイ 1"
         ),
         "{out}"
     );
-    // 読んだ版は server に残り、一覧（と数・推し量り・候補）がその版で見る。
+    // 読んだバージョンは server に残り、一覧（と数・推し量り・候補）がそのバージョンで見る。
     let listed = c
         .list_deployments()
         .repo("uraitakahito/authzdesk")

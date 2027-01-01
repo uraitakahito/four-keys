@@ -3,7 +3,7 @@ name: docs
 # docs/ の本（mdBook）を作り、GitHub Pages（https://uraitakahito.github.io/four-keys/）に出す。
 #   - PR・main への push: 作れるかを見るだけ（job docs）。出さない。
 #   - release の workflow（release.yml）が image を置いた後に呼ぶ（workflow_call）・手動の起動: 作った物を Pages に出す（job deploy）。
-#     tag の push では、ここは動かない。release の check か push が落ちれば呼ばれず、出ていない版を指す本は出ない。
+#     tag の push では、ここは動かない。release の check か push が落ちれば呼ばれず、出ていないバージョンを指す本は出ない。
 #     呼ばれた時の github.ref は呼んだ workflow の物（refs/tags/v…）なので、下の if は tag の時に出す、のまま当たる。
 # PR で動く job には pages・id-token の権限を渡さない（PR の branch から本物の site に出さないため）。
 # path で絞らない: job docs を main を守る ruleset の必須の check にした時、docs を触らない PR で結果が出なくなる。
@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 env:
-  # 道具の版。上げる時は、release の file（linux x86_64）の SHA-256 も一緒に上げる。
+  # 道具のバージョン。上げる時は、release の file（linux x86_64）の SHA-256 も一緒に上げる。
   MDBOOK_VERSION: 0.5.4
   MDBOOK_SHA256: 3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7
 
@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: mdbook を入れる（版と checksum を固定）
+      - name: mdbook を入れる（バージョンと checksum を固定）
         run: |
           mkdir -p "$HOME/docs-tools/bin"
           curl -fsSL -o "$RUNNER_TEMP/mdbook.tar.gz" \
@@ -45,7 +45,7 @@ jobs:
       # mdbook は include の先が無くても ERROR の行を出すだけで exit 0 なので、ERROR・WARN の行が出たら落とす（ci/docs-build.sh）。
       - name: 本を作る
         run: ci/docs-build.sh
-      # 上の検査が、本物の mdbook の出力で欠けを当てるか（mdbook の版を上げて出力の形が変わった時に、黙って通らないように）。
+      # 上の検査が、本物の mdbook の出力で欠けを当てるか（mdbook のバージョンを上げて出力の形が変わった時に、黙って通らないように）。
       - name: 欠けた本で落ちるかを見る
         run: ci/test-docs-build.sh --with-mdbook
       - name: API のページに操作がみな出るかを見る（headless の Chrome で開く）

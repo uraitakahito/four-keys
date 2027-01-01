@@ -51,11 +51,11 @@ pub enum Command {
     /// 計測対象のリポジトリを足す・替える・並べる。
     #[command(subcommand)]
     Repo(RepoCommand),
-    /// デプロイを記す（手で起こした container の版など。roster の起こし直しは roster が送る）。
+    /// デプロイを記す（手で起こした container のバージョンなど。roster の起こし直しは roster が送る）。
     Deploy {
         /// repo（`owner/name` か名の最後の部分）。
         repo: String,
-        /// 動き始めた版（`v2.2.2`）。digest だけで起こした時は `--digest` を書く。
+        /// 動き始めたバージョン（`v2.2.2`）。digest だけで起こした時は `--digest` を書く。
         version: Option<String>,
         /// image の digest（`sha256:…`）。
         #[arg(long)]
@@ -64,7 +64,7 @@ pub enum Command {
         #[arg(long)]
         at: Option<String>,
     },
-    /// 障害を記す。打つ順: 気づいたら open → 直した版を起こす → 動いたのを見て close。
+    /// 障害を記す。打つ順: 気づいたら open → 直したバージョンを起こす → 動いたのを見て close。
     #[command(subcommand)]
     Incident(IncidentCommand),
     /// 4 つの数を、repo ごと・週ごと（ISO の週・UTC）に出す（数を見る前に four-keys sync を打つ）。
@@ -78,14 +78,14 @@ pub enum Command {
         /// JSON で出す（段も含む）。
         #[arg(long)]
         json: bool,
-        /// 推し量り（起こし直しの記録が無い release・記し始める前の直しの版）を使わず、記した物だけで数える。
+        /// 推し量り（起こし直しの記録が無い release・記し始める前の直しのバージョン）を使わず、記した物だけで数える。
         #[arg(long, conflicts_with = "with_inferred")]
         recorded_only: bool,
         /// 推し量りの障害を、復元時間にも混ぜる。
         #[arg(long)]
         with_inferred: bool,
     },
-    /// 記し忘れの候補（直しの版で障害に結ばれていない・7 日を過ぎて閉じていない・版の読めないデプロイ）。
+    /// 記し忘れの候補（直しのバージョンで障害に結ばれていない・7 日を過ぎて閉じていない・バージョンの読めないデプロイ）。
     Gaps {
         /// この repo だけ（owner/name か名の最後の部分）。
         #[arg(long)]
@@ -94,11 +94,11 @@ pub enum Command {
     /// 間違えて記した物を取り消す（行は消さず、数・一覧・候補から除く）。
     #[command(subcommand)]
     Void(VoidCommand),
-    /// 記し忘れの候補の直しの版を、障害でないと記して候補から外す（デプロイと数は変えない。戻す手は無い）。
+    /// 記し忘れの候補の直しのバージョンを、障害でないと記して候補から外す（デプロイと数は変えない。戻す手は無い）。
     Dismiss {
         /// repo（`owner/name` か名の最後の部分）。
         repo: String,
-        /// 直しの版（`four-keys gaps` に出た版）。
+        /// 直しのバージョン（`four-keys gaps` に出たバージョン）。
         version: String,
         /// 障害でない訳。
         reason: String,
@@ -141,7 +141,7 @@ pub enum RepoCommand {
         /// 前の image の名（何度でも）。
         #[arg(long = "alias")]
         aliases: Vec<String>,
-        /// 記し始めた時。これより前の直しの版は、推し量りで障害とする。
+        /// 記し始めた時。これより前の直しのバージョンは、推し量りで障害とする。
         #[arg(long)]
         recording_since: Option<String>,
     },
@@ -182,21 +182,21 @@ pub enum IncidentCommand {
         /// 始まり（既定は今）。
         #[arg(long)]
         at: Option<String>,
-        /// 壊した版（書かなければ、始まりより前に最後に動き始めた版と見立てる）。
+        /// 壊したバージョン（書かなければ、始まりより前に最後に動き始めたバージョンと見立てる）。
         #[arg(long)]
         version: Option<String>,
         /// 送り直しの印（時間切れで終わった時に出る打ち直しの命令が付ける。ふつうは書かない）。
         #[arg(long, hide = true)]
         token: Option<String>,
     },
-    /// 障害を閉じる（直した版が動いたのを見てから）。
+    /// 障害を閉じる（直したバージョンが動いたのを見てから）。
     Close {
         /// 障害の番号。
         number: i64,
         /// 閉じた時（既定は、server が受けた時。打ち直しても同じ 1 件として受ける）。
         #[arg(long)]
         at: Option<String>,
-        /// 直した版（書けば、その版が動き始めた時が終わり。書かなければ閉じた時）。
+        /// 直したバージョン（書けば、そのバージョンが動き始めた時が終わり。書かなければ閉じた時）。
         #[arg(long)]
         version: Option<String>,
     },
@@ -364,14 +364,14 @@ pub async fn run_with(
         } => {
             let repo = resolve(&client, &repo).await?;
             if version.is_none() && digest.is_none() {
-                return Err(Failure("版か --digest のどちらかを書く".to_owned()));
+                return Err(Failure("バージョンか --digest のどちらかを書く".to_owned()));
             }
             let started_at = match started {
                 Some(s) => at(&s, offset)?,
                 None => to_datetime(now)?,
             };
             let stamp = stamp(&started_at)?;
-            // id は動き始めた時と、repo・版か digest の短い hash から作る（長い repo の名でも切れない）。
+            // id は動き始めた時と、repo・バージョンか digest の短い hash から作る（長い repo の名でも切れない）。
             // 同じ --at で打ち直せば 1 件。--at を書かずに打ち直すと、打った時が替わるので別の 1 件になる。
             let key = version
                 .clone()
@@ -458,7 +458,7 @@ pub async fn run_with(
                 .caused_by()
                 .map_or_else(|| "（前のデプロイが無い）".to_owned(), deployment_label);
             Ok(format!(
-                "開いた: 障害 {}（{}・壊した版の見立て {}・始まり {}）\n直した版が動いたのを見てから: four-keys incident close {} --version <直した版>\n",
+                "開いた: 障害 {}（{}・壊したバージョンの見立て {}・始まり {}）\n直したバージョンが動いたのを見てから: four-keys incident close {} --version <直したバージョン>\n",
                 i.number(),
                 i.repo(),
                 caused,
@@ -552,7 +552,7 @@ pub async fn run_with(
                         let fix = g.what().unwrap_or("-");
                         let _ = writeln!(
                             s,
-                            "{}  {fix}  直しの版だが、記した障害に結ばれていない（{at} に動き始めた）",
+                            "{}  {fix}  直しのバージョンだが、記した障害に結ばれていない（{at} に動き始めた）",
                             g.repo()
                         );
                         match g.previous_version() {
@@ -582,18 +582,18 @@ pub async fn run_with(
                             g.repo()
                         );
                         let _ =
-                            writeln!(s, "    → four-keys incident close {n} --version <直した版>");
+                            writeln!(s, "    → four-keys incident close {n} --version <直したバージョン>");
                     }
                     "unknown-version" => {
                         let what: String = g.what().unwrap_or("-").chars().take(19).collect();
                         let _ = writeln!(
                             s,
-                            "{}  {what}…  版の読めないデプロイ（digest だけ。{at} に動き始めた）",
+                            "{}  {what}…  バージョンの読めないデプロイ（digest だけ。{at} に動き始めた）",
                             g.repo()
                         );
                         let _ = writeln!(
                             s,
-                            "    → 版が分かれば four-keys deploy {short} <版> --at '<同じ時刻>' で記し、このデプロイは four-keys void deployment {} '<訳>' で取り消す",
+                            "    → バージョンが分かれば four-keys deploy {short} <バージョン> --at '<同じ時刻>' で記し、このデプロイは four-keys void deployment {} '<訳>' で取り消す",
                             g.deployment_id().unwrap_or("-")
                         );
                     }
@@ -711,7 +711,7 @@ pub async fn run_with(
                     .map_or_else(|| "-".to_owned(), deployment_label);
                 let _ = writeln!(
                     s,
-                    "{:>4}  {}  {}  始まり {}  壊した版 {}  {}",
+                    "{:>4}  {}  {}  始まり {}  壊したバージョン {}  {}",
                     i.number(),
                     i.repo(),
                     i.title(),
@@ -834,7 +834,7 @@ fn show(t: &DateTime, offset: UtcOffset) -> String {
     )
 }
 
-/// 直した版のデプロイが、障害の始まりより後に在るか（終わりの字を選ぶため。時刻の比べでなく一覧で見る）。
+/// 直したバージョンのデプロイが、障害の始まりより後に在るか（終わりの字を選ぶため。時刻の比べでなく一覧で見る）。
 async fn fixed_deployed(client: &Client, i: &Incident) -> Result<bool, Failure> {
     let Some(fixed) = i.fixed_version() else {
         return Ok(false);
@@ -846,7 +846,7 @@ async fn fixed_deployed(client: &Client, i: &Incident) -> Result<bool, Failure> 
         .max_results(1000)
         .send()
         .await
-        .map_err(|e| sdk("直した版のデプロイを見る", e))?;
+        .map_err(|e| sdk("直したバージョンのデプロイを見る", e))?;
     Ok(out.deployments().iter().any(|d| {
         d.version()
             .is_some_and(|v| v.trim_start_matches('v') == fixed.trim_start_matches('v'))
@@ -1085,7 +1085,7 @@ mod tests {
     }
 
     #[test]
-    fn id_の_hash_は_repo_と版で替わる() {
+    fn id_の_hash_は_repo_とバージョンで替わる() {
         assert_ne!(fnv("a/b\nv1.0.0"), fnv("a/b\nv1.0.1"));
         assert_eq!(fnv(""), 0xcbf2_9ce4_8422_2325);
     }

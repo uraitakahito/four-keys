@@ -2,16 +2,16 @@
 //!
 //! 推し量り（読む時に今の規則で作り、表には置かない。規則を直せば過去も直る）:
 //! - デプロイ: container の repo で、起こし直しの記録が無い release は、release の公開の時に動き始めたと推し量る（id は tag）。
-//! - 障害: 記し始めた時（repo の recordingSince。無ければ記していないとみなし、みな）より前に出た直しの版（x.y.Z の Z が 1 以上）は、
-//!   前の版（それより小さい最も大きい版）のデプロイの障害と推し量る。始まりは前の版のデプロイの時。
-//!   終わりは直しの版のデプロイの時だが、前の版の動いていた時間がそのまま復元の時間になるので、既定では復元時間に混ぜない
+//! - 障害: 記し始めた時（repo の recordingSince。無ければ記していないとみなし、全て）より前に出た直しのバージョン（x.y.Z の Z が 1 以上）は、
+//!   前のバージョン（それより小さい最も大きいバージョン）のデプロイの障害と推し量る。始まりは前のバージョンのデプロイの時。
+//!   終わりは直しのバージョンのデプロイの時だが、前のバージョンの動いていた時間がそのまま復元の時間になるので、既定では復元時間に混ぜない
 //!   （`with_inferred` の時だけ終わりを持たせる）。変更障害率には使う。
 //! - `recorded_only` の時は、推し量りをみな使わない。
 //!
 //! 記し忘れの候補（記し始めた時より後の物だけ）:
-//! - 直しの版のデプロイで、記した障害に結ばれていない物（前の版の障害の直しを、記し忘れたかもしれない）。
+//! - 直しのバージョンのデプロイで、記した障害に結ばれていない物（前のバージョンの障害の直しを、記し忘れたかもしれない）。
 //! - 7 日を過ぎても閉じていない障害。
-//! - 版の読めないデプロイ（digest だけで起こした）。
+//! - バージョンの読めないデプロイ（digest だけで起こした）。
 use std::collections::HashSet;
 
 use crate::metrics::{Deploy, IncidentIn, RepoIn};
@@ -35,8 +35,8 @@ pub struct Options {
     pub with_inferred: bool,
 }
 
-/// 推し量りを足した数の元を返す（元は替えない）。`recorded_versions` は、記録のあるデプロイの版をみな（取り消した
-/// デプロイの版も含む。取り消した版を、release から推し量りで生き返らせないため）。
+/// 推し量りを足した数の元を返す（元は替えない）。`recorded_versions` は、記録のあるデプロイのバージョンを全て（取り消した
+/// デプロイのバージョンも含む。取り消したバージョンを、release から推し量りで生き返らせないため）。
 pub fn prepare<'a>(
     repo: &RepoIn<'a>,
     releases: &[ReleaseIn<'a>],
@@ -48,7 +48,7 @@ pub fn prepare<'a>(
     if options.recorded_only {
         return out;
     }
-    // 1. 推し量りのデプロイ（container の repo で、その版の記録が無い、記し始める前に公開した release）。
+    // 1. 推し量りのデプロイ（container の repo で、そのバージョンの記録が無い、記し始める前に公開した release）。
     //    記し始めた後の記録の無い release は「まだ起こしていない」物なので、推し量らない。
     if repo.deploy_from == "container" {
         let known: HashSet<Version> = recorded_versions
@@ -74,11 +74,11 @@ pub fn prepare<'a>(
             }
         }
     }
-    // 2. 推し量りの障害（記し始める前の直しの版）。
+    // 2. 推し量りの障害（記し始める前の直しのバージョン）。
     let mut versions: Vec<(Version, &Deploy<'a>)> = Vec::new();
     for d in &out.deployments {
         if let Some(v) = d.version.and_then(Version::parse) {
-            // 同じ版は、最初に動き始めたデプロイ。
+            // 同じバージョンは、最初に動き始めたデプロイ。
             match versions.iter_mut().find(|(w, _)| *w == v) {
                 Some((_, first)) if (d.started_at, d.id) < (first.started_at, first.id) => {
                     *first = d
@@ -111,11 +111,11 @@ pub fn prepare<'a>(
 /// 記し忘れの候補の種類。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GapKind {
-    /// 直しの版のデプロイで、記した障害に結ばれていない。
+    /// 直しのバージョンのデプロイで、記した障害に結ばれていない。
     FixWithoutIncident,
     /// 7 日を過ぎても閉じていない障害。
     OpenTooLong,
-    /// 版の読めないデプロイ（digest だけ）。
+    /// バージョンの読めないデプロイ（digest だけ）。
     UnknownVersion,
 }
 
@@ -137,11 +137,11 @@ pub struct Gap<'a> {
     pub at: &'a str,
     /// デプロイの id（障害の候補は空）。
     pub deployment_id: Option<&'a str>,
-    /// 版（直しの版の候補）か digest（版の読めない候補）。
+    /// バージョン（直しのバージョンの候補）か digest（バージョンの読めない候補）。
     pub what: Option<&'a str>,
     /// 障害の番号（閉じていない候補）。
     pub incident: Option<i64>,
-    /// 前の版（直しの版の候補。open で名指す版）。
+    /// 前のバージョン（直しのバージョンの候補。open で名指すバージョン）。
     pub previous_version: Option<&'a str>,
 }
 
@@ -156,7 +156,7 @@ pub struct RecordedIncident<'a> {
 }
 
 /// 記し忘れの候補（記し始めた時より後の物だけ。記し始めた時が無ければ、7 日を過ぎた障害だけ）。`now` は字の時刻。
-/// 直しの版は、その版が記し始めた時より後に初めて出た時だけ（その前に release されていた版の起こし直しは、新しい直しでない）。
+/// 直しのバージョンは、そのバージョンが記し始めた時より後に初めて出た時だけ（その前に release されていたバージョンの起こし直しは、新しい直しでない）。
 pub fn gaps<'a>(
     deployments: &[Deploy<'a>],
     incidents: &[RecordedIncident<'a>],
@@ -182,14 +182,14 @@ pub fn gaps<'a>(
                     previous_version: None,
                 }),
                 Some(v) if v.is_fix() => {
-                    // 同じ版の 2 度目の起こし直しは見ない（最初の物だけ）。
+                    // 同じバージョンの 2 度目の起こし直しは見ない（最初の物だけ）。
                     let first_of_version = !sorted[..i]
                         .iter()
                         .any(|e| e.version.and_then(Version::parse).as_ref() == Some(&v))
                         && !releases.iter().any(|r| {
                             r.published_at < since && Version::parse(r.tag).as_ref() == Some(&v)
                         });
-                    // 前の版: prepare と同じ規則（それより小さい中で最も大きい、正式の版）。release も見る。
+                    // 前のバージョン: prepare と同じ規則（それより小さい中で最も大きい、正式のバージョン）。release も見る。
                     let previous: Option<&'a str> = sorted[..i]
                         .iter()
                         .filter_map(|e| e.version)
@@ -199,7 +199,7 @@ pub fn gaps<'a>(
                         .max_by(|a, b| a.0.cmp(&b.0))
                         .map(|(_, s)| s);
                     let previous_v = previous.and_then(Version::parse);
-                    // 結ばれているか: 直した版がこの版の障害か、壊したデプロイの版が前の版の障害（起こし直しのどれでもよい）。
+                    // 結ばれているか: 直したバージョンがこのバージョンの障害か、壊したデプロイのバージョンが前のバージョンの障害（起こし直しのどれでもよい）。
                     let linked = incidents.iter().any(|x| {
                         x.fixed_version.and_then(Version::parse).as_ref() == Some(&v)
                             || x.caused_by
@@ -262,7 +262,7 @@ mod tests {
     }
 
     #[test]
-    fn 起こし直しの無い_release_を推し量りのデプロイにし_直しの版を障害にする() {
+    fn 起こし直しの無い_release_を推し量りのデプロイにし_直しのバージョンを障害にする() {
         let repo = RepoIn {
             deploy_from: "container",
             deployments: vec![d("roster:1", "v1.0.0", "2026-11-20T00:00:00Z")],
@@ -283,7 +283,7 @@ mod tests {
         assert_eq!(
             ids,
             ["roster:1", "inferred:v1.0.1", "inferred:v1.1.0"],
-            "記録のある版と pre-release は足さない"
+            "記録のあるバージョンと pre-release は足さない"
         );
         assert_eq!(out.incidents.len(), 1);
         assert_eq!(out.incidents[0].caused_by, Some("roster:1"));
@@ -319,7 +319,7 @@ mod tests {
             (recorded.deployments.len(), recorded.incidents.len()),
             (1, 0)
         );
-        // 記し始めた後の直しの版は、推し量らない（候補に出す）。
+        // 記し始めた後の直しのバージョンは、推し量らない（候補に出す）。
         let since = prepare(
             &repo,
             &releases,
@@ -347,7 +347,7 @@ mod tests {
             },
         ];
         let incidents = [
-            // v1.0.2 の直しは記してある（直した版で）。
+            // v1.0.2 の直しは記してある（直したバージョンで）。
             RecordedIncident {
                 number: 1,
                 started_at: "2026-12-02T12:00:00Z",
@@ -388,7 +388,7 @@ mod tests {
             vec![],
             "記し始めた時が無ければ、デプロイの候補は出さない"
         );
-        // 記し始める前に release されていた版の起こし直しは、新しい直しでない。
+        // 記し始める前に release されていたバージョンの起こし直しは、新しい直しでない。
         let before = [ReleaseIn {
             tag: "v1.0.1",
             published_at: "2026-11-30T00:00:00Z",
@@ -405,7 +405,7 @@ mod tests {
     }
 
     #[test]
-    fn 候補の前の版は正式の版で_起こし直しのどれに結ばれていてもよい() {
+    fn 候補の前のバージョンは正式のバージョンで_起こし直しのどれに結ばれていてもよい() {
         let ds = [
             d("a", "v1.0.0", "2026-12-01T00:00:00Z"),
             d("a2", "v1.0.0", "2026-12-01T06:00:00Z"),
@@ -418,9 +418,9 @@ mod tests {
         assert_eq!(
             g[0].previous_version,
             Some("v1.0.0"),
-            "pre-release でなく正式の版"
+            "pre-release でなく正式のバージョン"
         );
-        // 障害が前の方の起こし直し（a）に結ばれていても、前の版の障害として結ばれている。
+        // 障害が前の方の起こし直し（a）に結ばれていても、前のバージョンの障害として結ばれている。
         let x = [RecordedIncident {
             number: 1,
             started_at: "2026-12-01T03:00:00Z",
