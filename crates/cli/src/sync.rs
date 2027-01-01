@@ -6,10 +6,10 @@
 //! 2. merge した変更（既定の branch へ merge した PR）を、前の回の印（merge の時）の少し前から取って送る。
 //! 3. release（下書きでも pre-release でもない物）を取り、tag の commit を手元の git で引いて送る。
 //! 4. deploy_from が merge なら merge を、release なら release をデプロイとして送る（container は roster と CLI が送る）。
-//! 5. デプロイを動き始めた順に並べ、前に動いた版と違う commit の間の commit を、手元の git で出して送る。
+//! 5. デプロイを動き始めた順に並べ、前に動いたバージョンと違う commit の間の commit を、手元の git で出して送る。
 //! 6. 種類ごとに、取り込みの回を記す（changes の印は、merge のデプロイを送り終えた後）。
 //!
-//! 1 つの変わった物（版と読めない tag・付け替えた tag・手元に無い commit）は、数えて飛ばし、repo の取り込みを止めない。
+//! 1 つの変わった物（バージョンと読めない tag・付け替えた tag・手元に無い commit）は、数えて飛ばし、repo の取り込みを止めない。
 use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::future::Future;
@@ -172,7 +172,10 @@ impl Tally {
         for (n, what) in [
             (self.other_branch, "既定でない branch への merge を除いた"),
             (self.unreadable_tags, "commit を引けない tag を飛ばした"),
-            (self.not_version, "版と読めない tag の release を飛ばした"),
+            (
+                self.not_version,
+                "バージョンと読めない tag の release を飛ばした",
+            ),
             (self.conflicts, "前と中身の違うデプロイ（409）を飛ばした"),
             (self.unlinked, "commit を結べなかったデプロイ"),
             (self.no_sha, "sha の読めないデプロイ"),
@@ -597,7 +600,7 @@ async fn put_deployment(
 }
 
 /// デプロイを動き始めた順に並べ、前に動いた commit と違えば、その間の commit を送る。
-/// 並べた最初のデプロイは、merge なら初めの親から（`sha^1..sha`）、版のあるデプロイなら前の版の release の tag から結ぶ。
+/// 並べた最初のデプロイは、merge なら初めの親から（`sha^1..sha`）、バージョンのあるデプロイなら前のバージョンの release の tag から結ぶ。
 async fn deployment_commits(
     client: &Client,
     tools: &dyn Tools,
@@ -636,7 +639,7 @@ async fn deployment_commits(
     }
     let (digest_tags, unread) = digest_tags(tools, &deployments).await;
     tally.packages_unread += unread;
-    // 読んだ版を server に残す（数・推し量り・候補が、digest だけのデプロイをその版で見る）。
+    // 読んだバージョンを server に残す（数・推し量り・候補が、digest だけのデプロイをそのバージョンで見る）。
     let mut found: Vec<(String, String)> = deployments
         .iter()
         .filter(|d| d.version().is_none())
@@ -669,12 +672,12 @@ async fn deployment_commits(
                 .set_versions(Some(batch.to_vec()))
                 .send()
                 .await
-                .map_err(|e| sdk("image の版を送る", e).0)?;
+                .map_err(|e| sdk("image のバージョンを送る", e).0)?;
         }
     }
     let mut prev: Option<String> = None;
     for d in &deployments {
-        // digest だけで起こしたデプロイは、ghcr の packages の記録の tag を版とする。
+        // digest だけで起こしたデプロイは、ghcr の packages の記録の tag をバージョンとする。
         let version = d
             .version()
             .map(str::to_owned)
@@ -728,8 +731,8 @@ async fn deployment_commits(
     Ok(())
 }
 
-/// 版も sha も無い、digest で起こしたデプロイの digest を、ghcr の packages の記録の版の tag に読み替える表。
-/// gh の token に `read:packages` が要る。読めない package（scope が無い・package が無い）は飛ばし、そのデプロイは版の無いまま。
+/// バージョンも sha も無い、digest で起こしたデプロイの digest を、ghcr の packages の記録のバージョンの tag に読み替える表。
+/// gh の token に `read:packages` が要る。読めない package（scope が無い・package が無い）は飛ばし、そのデプロイはバージョンの無いまま。
 /// 返すのは表と、読めなかった package の数。
 async fn digest_tags(
     tools: &dyn Tools,
@@ -768,7 +771,7 @@ async fn digest_tags(
                 let Some((digest, list)) = line.split_once(' ') else {
                     continue;
                 };
-                // 版と読める tag（`v1.2.3`）だけ。latest などは使わない。
+                // バージョンと読める tag（`v1.2.3`）だけ。latest などは使わない。
                 if let Some(tag) = list.split(',').find(|t| Version::parse(t).is_some()) {
                     tags.insert(digest.to_owned(), tag.to_owned());
                 }
@@ -811,7 +814,7 @@ async fn record(
     Ok(())
 }
 
-/// 版の字を、頭の v を付けた形にそろえる（読めない版はそのまま）。
+/// バージョンの字を、頭の v を付けた形にそろえる（読めないバージョンはそのまま）。
 fn canonical(v: &str) -> String {
     Version::parse(v).map_or_else(|| v.to_owned(), |p| format!("v{p}"))
 }

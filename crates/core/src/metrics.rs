@@ -1,12 +1,12 @@
 //! 4 つの数。DB も網も持たず、1 つの repo の行から、週ごと（ISO の週・UTC）と窓の全体の数を出す。
 //!
-//! - デプロイ: deploy_from が container の repo は、前に動いていた版（か digest・sha）と違う物が動き始めた時だけ数える
-//!   （同じ版の起こし直しは、設定を替えただけのことが多い）。merge・release の repo は、みな数える。
+//! - デプロイ: deploy_from が container の repo は、前に動いていたバージョン（か digest・sha）と違う物が動き始めた時だけ数える
+//!   （同じバージョンの起こし直しは、設定を替えただけのことが多い）。merge・release の repo は、全て数える。
 //! - リードタイム: 変更（bot を除く）の最初の commit から、その merge の commit を含む最初の数えたデプロイが動き始めるまで。
 //!   含むかは、デプロイの間の commit（取り込みが git の履歴から出す）か、デプロイの sha そのもので見る。
 //!   4 区間（DevLake）: 書く（最初の commit → PR）・拾う（PR → 最初の review）・見る（→ merge）・出す（merge → デプロイ）。
 //!   review が無ければ、拾うは無く、見るは PR を開いた時から。
-//! - 変更障害率: 障害が結ばれた数えたデプロイ ÷ 数えたデプロイ。障害が数えないデプロイ（同じ版の起こし直し）に結ばれて
+//! - 変更障害率: 障害が結ばれた数えたデプロイ ÷ 数えたデプロイ。障害が数えないデプロイ（同じバージョンの起こし直し）に結ばれて
 //!   いれば、その前の数えたデプロイに結ぶ。
 //! - 復元時間: 障害の始まりから終わりまで（終わりは core の incident が決める）。閉じた物だけ。
 //! - 段（DORA 2023。DevLake の閾値）: 頻度は週の平均、ほかは中央値。
@@ -50,7 +50,7 @@ pub struct IncidentIn<'a> {
     pub ended_at: Option<&'a str>,
     /// 壊したデプロイの id（core の incident が見立てた物）。
     pub caused_by: Option<&'a str>,
-    /// 推し量りの障害（core の infer が足した、記し始める前の直しの版）。
+    /// 推し量りの障害（core の infer が足した、記し始める前の直しのバージョン）。
     pub inferred: bool,
 }
 
@@ -135,7 +135,7 @@ pub struct Levels {
     pub recovery_time: Option<Level>,
 }
 
-/// 数えるデプロイ（動き始めた順）。container の repo は、前と違う版（か digest・sha）だけ。
+/// 数えるデプロイ（動き始めた順）。container の repo は、前と違うバージョン（か digest・sha）だけ。
 pub fn counted<'a>(deploy_from: &str, deployments: &[Deploy<'a>]) -> Vec<Deploy<'a>> {
     let mut sorted: Vec<Deploy<'a>> = deployments.to_vec();
     sorted.sort_by(|a, b| (a.started_at, a.id).cmp(&(b.started_at, b.id)));
@@ -155,7 +155,7 @@ pub fn counted<'a>(deploy_from: &str, deployments: &[Deploy<'a>]) -> Vec<Deploy<
     out
 }
 
-/// 何が動いているか（版は頭の v をそろえる。無ければ digest、無ければ sha）。
+/// 何が動いているか（バージョンは頭の v をそろえる。無ければ digest、無ければ sha）。
 fn identity(d: &Deploy<'_>) -> Option<String> {
     d.version
         .map(|v| Version::parse(v).map_or_else(|| v.to_owned(), |p| p.to_string()))
@@ -477,7 +477,7 @@ mod tests {
     }
 
     #[test]
-    fn container_の同じ版の起こし直しは数えない() {
+    fn container_の同じバージョンの起こし直しは数えない() {
         let ds = [
             d("a", "v1.0.0", "2026-12-01T00:00:00Z"),
             d("b", "1.0.0", "2026-12-01T01:00:00Z"),

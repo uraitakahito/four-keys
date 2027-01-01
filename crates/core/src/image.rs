@@ -1,4 +1,4 @@
-//! container の image の参照（`ghcr.io/<owner>/<名>:v<版>`・`…@sha256:<64 字>`・`…:v<版>@sha256:<64 字>`）を、
+//! container の image の参照（`ghcr.io/<owner>/<名>:v<バージョン>`・`…@sha256:<64 字>`・`…:v<バージョン>@sha256:<64 字>`）を、
 //! 名・tag・digest に分ける。roster が送る起こし直しと、CLI の `four-keys deploy` が使う。
 
 /// 分けた image の参照。

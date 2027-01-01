@@ -1,6 +1,6 @@
 # 変えたこと
 
-版ごとに、API（定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。出した移行の file は替えない（`ci/check-migrations.sh`）。
+バージョンごとに、API（定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。release の workflow は、tag のバージョンの節（`## <バージョン>`）が無いと何も出さない（`ci/check-release-version.sh`）。出した移行の file は替えない（`ci/check-migrations.sh`）。
 
 ## 0.3.1
 

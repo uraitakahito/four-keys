@@ -588,7 +588,7 @@ impl Db {
         Ok((added, i64::try_from(releases.len()).unwrap_or(0) - added))
     }
 
-    /// image の digest の版を足す（repo と digest で 1 件）。足した数・同じ物がもうあった数・違う版がもうあった数を返す。
+    /// image の digest のバージョンを足す（repo と digest で 1 件）。足した数・同じ物がもうあった数・違うバージョンがもうあった数を返す。
     pub async fn put_image_versions(
         &self,
         repo: &str,
@@ -769,7 +769,7 @@ impl Db {
         Ok(())
     }
 
-    /// 1 つの repo の、記録のあるデプロイの版をみな（取り消した物も含む）。
+    /// 1 つの repo の、記録のあるデプロイのバージョンを全て（取り消した物も含む）。
     pub async fn recorded_versions_of(&self, repo: &str) -> Result<Vec<String>, sqlx::Error> {
         let rows: Vec<(String,)> = sqlx::query_as(
             "select distinct coalesce(d.version, iv.version) from deployments d
@@ -782,7 +782,7 @@ impl Db {
         Ok(rows.into_iter().map(|(v,)| v).collect())
     }
 
-    /// 直しの版を障害でないと記す（repo と版で 1 件）。その repo に、その版の記したデプロイが無ければ断る。2 度目は 409。
+    /// 直しのバージョンを障害でないと記す（repo とバージョンで 1 件）。その repo に、そのバージョンの記したデプロイが無ければ断る。2 度目は 409。
     pub async fn put_dismissed_version(
         &self,
         repo: &str,
@@ -823,7 +823,7 @@ impl Db {
         Ok(())
     }
 
-    /// 1 つの repo の、障害でないと記した版。
+    /// 1 つの repo の、障害でないと記したバージョン。
     pub async fn dismissed_versions_of(&self, repo: &str) -> Result<Vec<String>, sqlx::Error> {
         let rows: Vec<(String,)> =
             sqlx::query_as("select version from dismissed_versions where repo = ?1")

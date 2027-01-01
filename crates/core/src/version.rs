@@ -1,17 +1,17 @@
-//! release の tag と image の tag の版（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）を読む。
+//! release の tag と image の tag のバージョン（`v1.2.3`・`1.2.3`・`v1.2.3-rc.1`）を読む。
 //!
-//! 推し量り（記し始める前の直しの版を、前の版の障害とみなす）と、デプロイの並べ替えに使う。
+//! 推し量り（記し始める前の直しのバージョンを、前のバージョンの障害とみなす）と、デプロイの並べ替えに使う。
 
 use std::cmp::Ordering;
 use std::fmt;
 
-/// 読んだ版。並びは semver と同じ（`1.2.3-rc.1` は `1.2.3` より前）。
+/// 読んだバージョン。並びは semver と同じ（`1.2.3-rc.1` は `1.2.3` より前）。
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Version {
     pub major: u64,
     pub minor: u64,
     pub patch: u64,
-    /// `-` の後ろ（`rc.1` など）。無ければ正式の版。
+    /// `-` の後ろ（`rc.1` など）。無ければ正式のバージョン。
     pub pre: Option<String>,
 }
 
@@ -40,7 +40,7 @@ impl Version {
         })
     }
 
-    /// 直しの版（`x.y.Z` の Z が 1 以上の正式の版）か。推し量りは、これを前の版の障害の直しとみなす。
+    /// 直しのバージョン（`x.y.Z` の Z が 1 以上の正式のバージョン）か。推し量りは、これを前のバージョンの障害の直しとみなす。
     pub fn is_fix(&self) -> bool {
         self.patch > 0 && self.pre.is_none()
     }

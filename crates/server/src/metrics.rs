@@ -37,7 +37,7 @@ struct Rows {
     releases: Vec<(String, String)>,
     /// release から推し量るデプロイの id（`inferred:<tag>`。releases と同じ並び）。
     inferred_ids: Vec<String>,
-    /// 記録のあるデプロイの版（取り消した物も含む）。
+    /// 記録のあるデプロイのバージョン（取り消した物も含む）。
     recorded_versions: Vec<String>,
     /// 記し始めた時（repo の recordingSince。無ければ repo を初めて足した時）。
     recording_since: Option<String>,
@@ -346,7 +346,7 @@ pub async fn list_gaps(
             rows.recording_since.as_deref(),
             &now,
         ) {
-            // 障害でないと記した直しの版は、候補から外す（DismissGap）。
+            // 障害でないと記した直しのバージョンは、候補から外す（DismissGap）。
             if g.kind == GapKind::FixWithoutIncident
                 && g.what
                     .and_then(Version::parse)
@@ -383,7 +383,7 @@ pub async fn dismiss_gap(
             Failure::NotFound(format!("repo {repo} は無い（four-keys repo add で足す）")).into(),
         );
     }
-    // 版は、ほかの書く操作と同じく core で読み、頭に v を付けて比べる（読めない版は断る）。
+    // バージョンは、ほかの書く操作と同じく core で読み、頭に v を付けて比べる（読めないバージョンは断る）。
     let version = crate::normalized(Some(&input.version))
         .map_err(Failure::Invalid)?
         .unwrap_or(input.version);

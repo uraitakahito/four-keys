@@ -28,7 +28,7 @@ pub async fn put_deployment(
         })?),
         None => None,
     };
-    // 版: 送られた物、無ければ image の tag（版として読める時だけ）。
+    // バージョン: 送られた物、無ければ image の tag（バージョンとして読める時だけ）。
     let version = crate::normalized(
         input
             .version
@@ -53,7 +53,7 @@ pub async fn put_deployment(
     {
         return Err(Failure::Invalid("digest と imageRef の digest が違う".to_owned()).into());
     }
-    // 送られた版と image の tag（版として読める時）が違えば断る（表は足すだけで、後から直せないため）。
+    // 送られたバージョンと image の tag（バージョンとして読める時）が違えば断る（表は足すだけで、後から直せないため）。
     if let (Some(sent), Some(tag)) = (
         input.version.as_deref(),
         image
@@ -69,7 +69,7 @@ pub async fn put_deployment(
     }
     if version.is_none() && digest.is_none() && input.sha.is_none() {
         return Err(Failure::Invalid(
-            "版・digest・sha のどれかが要る（version・digest・sha か、版の tag か digest の付いた imageRef）".to_owned(),
+            "バージョン・digest・sha のどれかが要る（version・digest・sha か、バージョンの tag か digest の付いた imageRef）".to_owned(),
         )
         .into());
     }

@@ -69,7 +69,7 @@ pub async fn close_incident(
         .ok_or_else(|| Failure::NotFound(format!("障害 {} は無い", input.number)))?;
     let version = crate::normalized(input.version.as_deref()).map_err(Failure::Invalid)?;
     if let Some(closed_at) = &open.closed_at {
-        // 同じ中身の 2 度目（時間切れの後の打ち直し）は、閉じた障害を返す。閉じた時を名指さなかった打ち直しは、版だけを比べる。
+        // 同じ中身の 2 度目（時間切れの後の打ち直し）は、閉じた障害を返す。閉じた時を名指さなかった打ち直しは、バージョンだけを比べる。
         let same_time = input.closed_at.is_none() || closed_at == &at;
         if same_time && open.fixed_version == version {
             return Ok(CloseIncidentOutput {
@@ -77,7 +77,7 @@ pub async fn close_incident(
             });
         }
         return Err(Failure::Conflict(format!(
-            "障害 {} はもう閉じている（閉じた時 {closed_at}・直した版 {}）",
+            "障害 {} はもう閉じている（閉じた時 {closed_at}・直したバージョン {}）",
             input.number,
             open.fixed_version.as_deref().unwrap_or("-")
         ))
