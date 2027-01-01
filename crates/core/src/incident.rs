@@ -141,7 +141,11 @@ mod tests {
         i.closed_at = Some(T4);
         assert_eq!(ended_at(&i, &ds), Some(T4), "名指さなければ閉じた時");
         i.fixed_version = Some("v1.0.1");
-        assert_eq!(ended_at(&i, &ds), Some(T3), "直したバージョンが動き始めた時");
+        assert_eq!(
+            ended_at(&i, &ds),
+            Some(T3),
+            "直したバージョンが動き始めた時"
+        );
         i.fixed_version = Some("v1.0.2");
         assert_eq!(
             ended_at(&i, &ds),

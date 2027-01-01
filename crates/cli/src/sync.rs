@@ -172,7 +172,10 @@ impl Tally {
         for (n, what) in [
             (self.other_branch, "既定でない branch への merge を除いた"),
             (self.unreadable_tags, "commit を引けない tag を飛ばした"),
-            (self.not_version, "バージョンと読めない tag の release を飛ばした"),
+            (
+                self.not_version,
+                "バージョンと読めない tag の release を飛ばした",
+            ),
             (self.conflicts, "前と中身の違うデプロイ（409）を飛ばした"),
             (self.unlinked, "commit を結べなかったデプロイ"),
             (self.no_sha, "sha の読めないデプロイ"),

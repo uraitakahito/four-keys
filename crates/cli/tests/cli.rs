@@ -536,7 +536,9 @@ async fn gaps_と_void_と_report_の推し量り() {
     .unwrap();
     let out = four_keys(&s, &["gaps"]).await.unwrap();
     assert!(
-        out.contains("uraitakahito/castlist  v2.1.1  直しのバージョンだが、記した障害に結ばれていない"),
+        out.contains(
+            "uraitakahito/castlist  v2.1.1  直しのバージョンだが、記した障害に結ばれていない"
+        ),
         "{out}"
     );
     assert!(

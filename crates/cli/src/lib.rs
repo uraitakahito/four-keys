@@ -581,8 +581,10 @@ pub async fn run_with(
                             "{}  障害 {n}  7 日を過ぎても閉じていない（始まり {at}）",
                             g.repo()
                         );
-                        let _ =
-                            writeln!(s, "    → four-keys incident close {n} --version <直したバージョン>");
+                        let _ = writeln!(
+                            s,
+                            "    → four-keys incident close {n} --version <直したバージョン>"
+                        );
                     }
                     "unknown-version" => {
                         let what: String = g.what().unwrap_or("-").chars().take(19).collect();

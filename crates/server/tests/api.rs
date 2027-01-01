@@ -413,7 +413,10 @@ async fn 障害は直前のデプロイに結び_直したバージョンか閉�
             Some(json!({"repo": "uraitakahito/pagetray", "title": "設定だけ直した", "startedAt": "2026-12-04T14:00:00Z", "version": "v3.0.0"})),
         )
         .await;
-    assert_eq!(value["incident"]["causedBy"]["id"], "p-1", "名指したバージョン");
+    assert_eq!(
+        value["incident"]["causedBy"]["id"], "p-1",
+        "名指したバージョン"
+    );
     let (_, value) = app
         .send(
             Method::POST,
@@ -529,7 +532,11 @@ async fn 送られた物どうしの食い違いと_repo_の形の誤りを断�
             json!({"version": "v1.0.0", "imageRef": "ghcr.io/uraitakahito/callboard:v2.0.0", "startedAt": "2026-12-04T00:00:00Z", "source": "roster"}),
         )
         .await;
-    assert_eq!(status, StatusCode::BAD_REQUEST, "バージョンと tag が違う: {value}");
+    assert_eq!(
+        status,
+        StatusCode::BAD_REQUEST,
+        "バージョンと tag が違う: {value}"
+    );
     let (status, value) = app
         .deploy(
             "a-2",
@@ -788,7 +795,10 @@ async fn 数は週ごとに出て_変更ごとのリードタイムも読める(
     let r = &value["repos"][0];
     assert_eq!(r["weeks"][0]["week"], "2026-W49");
     let n = &r["total"];
-    assert_eq!(n["deployments"], 1, "p3 は同じバージョンの起こし直し。p1 は窓の前");
+    assert_eq!(
+        n["deployments"], 1,
+        "p3 は同じバージョンの起こし直し。p1 は窓の前"
+    );
     assert_eq!(
         n["failedDeployments"], 1,
         "障害は p3 に結ばれ、その前の数えたデプロイ p2 へ"
